@@ -81,6 +81,7 @@ const tests = [
   'v238-account-media-accessibility.test.js',
   'ticket-71-onboarding-copy-i18n.test.js',
   'settings-search-and-preset.test.js',
+  'personal-typography.test.js',
   'check-injection-syntax.js',
   'verify-ready-asar.js',
   'lf-line-endings.test.js',
