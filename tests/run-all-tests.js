@@ -82,6 +82,7 @@ const tests = [
   'ticket-71-onboarding-copy-i18n.test.js',
   'settings-search-and-preset.test.js',
   'personal-typography.test.js',
+  'personal-zh-polish.test.js',
   'check-injection-syntax.js',
   'verify-ready-asar.js',
   'lf-line-endings.test.js',

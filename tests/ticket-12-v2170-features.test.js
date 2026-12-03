@@ -59,7 +59,7 @@ check('menu.js setApplicationMenu 注入 translateMenu 包装', menuSource.inclu
 // 4. WSL 部署弹窗 provisionSplash 汉化校验
 console.log('\n--- WSL 部署弹窗 provisionSplash 汉化校验 ---');
 const splashSource = fs.readFileSync(path.join(distDir, 'provisionSplash.js'), 'utf-8');
-check('provisionSplash.js 包含 正在配置 WSL 标题', splashSource.includes('<div>正在配置 WSL: ${escapeHtml(distro)}</div>'), true);
+check('provisionSplash.js 包含 正在配置 WSL 标题', splashSource.includes('<div>正在配置 WSL：${escapeHtml(distro)}</div>'), true);
 check('provisionSplash.js setStatus 状态动态汉化', splashSource.includes('正在下载 Antigravity 二进制组件…'), true);
 
 // 5. IPC 弹窗与 WSL 对话框汉化校验
@@ -88,7 +88,7 @@ check('main.js 包含 WSL 配置失败 错误框', mainSource.includes("await el
 check('main.js 包含 启动失败 错误框', mainSource.includes("await electron_1.dialog.showErrorBox('启动失败', msg);"), true);
 check('main.js 包含 未找到核心二进制组件 错误框', mainSource.includes("await electron_1.dialog.showErrorBox('未找到核心二进制组件', msg);"), true);
 check('main.js 包含 确认退出 弹窗标题', mainSource.includes("title: '确认退出',"), true);
-check('main.js 包含 您确定要退出吗 提示文案', mainSource.includes("message: '您确定要退出吗？',"), true);
+check('main.js 包含 你确定要退出吗 提示文案', mainSource.includes("message: '你确定要退出吗？',"), true);
 check('main.js 包含 确认退出 取消/退出 按钮', mainSource.includes("buttons: ['取消', '退出'],"), true);
 
 // 7.1 原生自动更新弹窗校验
@@ -133,13 +133,13 @@ vm.runInContext(preloadScript, hostSandbox);
 const translateString = hostSandbox.globalThis.__test_translateString;
 
 check('正则: Setting up WSL: Ubuntu', translateString('Setting up WSL: Ubuntu'), '正在配置 WSL: Ubuntu');
-check('正则: Installing into Debian…', translateString('Installing into Debian…'), '正在安装到 Debian…');
+check('正则: Installing into Debian…', translateString('Installing into Debian…'), '正在安装到 Debian……');
 check('正则: This folder belongs to the WSL distro "Ubuntu", but this window is connected to "Debian".', 
   translateString('This folder belongs to the WSL distro "Ubuntu", but this window is connected to "Debian".'), 
   '此文件夹属于 WSL 发行版“Ubuntu”，但当前窗口连接到“Debian”。');
 check('正则: This location cannot be opened in WSL: C:\\foo', 
   translateString('This location cannot be opened in WSL: C:\\foo'), 
-  '无法在 WSL 中打开此位置: C:\\foo');
+  '无法在 WSL 中打开此位置：C:\\foo');
 check('正则: The WSL distro "Ubuntu" is no longer installed.', 
   translateString('The WSL distro "Ubuntu" is no longer installed.'), 
   'WSL 发行版“Ubuntu”已不再安装。');
@@ -148,7 +148,7 @@ check('正则: Antigravity opened on Windows instead.',
   'Antigravity 已改为在 Windows 本地打开。');
 check('正则: Connected to WSL: Ubuntu', 
   translateString('Connected to WSL: Ubuntu'), 
-  '已连接到 WSL: Ubuntu');
+  '已连接到 WSL：Ubuntu');
 
 // 10. 智能体行为：计划审核 (Plan Review) 及策略设置汉化测试
 console.log('\n--- 智能体行为：计划审核与策略提示汉化测试 ---');

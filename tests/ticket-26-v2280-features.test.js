@@ -133,8 +133,8 @@ const translate = sandbox.globalThis.__test_translateString;
 assert.ok(typeof translate === 'function', 'translateString 必须在 VM 沙箱内可正常调用');
 
 // 验证 2.28.0 新增词条
-check('2.28.0 词条: Choose a Passkey', translate('Choose a Passkey'), '选择通行密钥 (Passkey)');
-check('2.28.0 词条: Select a passkey account to continue:', translate('Select a passkey account to continue:'), '选择通行密钥账户以继续：');
+check('2.28.0 词条: Choose a Passkey', translate('Choose a Passkey'), '选择通行密钥（Passkey）');
+check('2.28.0 词条: Select a passkey account to continue:', translate('Select a passkey account to continue:'), '选择通行密钥账号以继续：');
 check('2.28.0 词条: Passkey', translate('Passkey'), '通行密钥');
 check('2.28.0 词条: Passkeys', translate('Passkeys'), '通行密钥');
 check('2.28.0 词条: Passkey QR code', translate('Passkey QR code'), '通行密钥二维码');
@@ -142,7 +142,7 @@ check('2.28.0 词条: Scan with your phone', translate('Scan with your phone'), 
 check('2.28.0 词条: Security State', translate('Security State'), '安全状态');
 check('2.28.0 词条: Secure Connection', translate('Secure Connection'), '安全连接');
 check('2.28.0 词条: Insecure Connection', translate('Insecure Connection'), '不安全连接');
-check('2.28.0 词条: Script Jail', translate('Script Jail'), '脚本安全沙箱');
+check('2.28.0 词条: Script Jail', translate('Script Jail'), '脚本安全沙盒');
 check('2.28.0 词条: Webview Browser', translate('Webview Browser'), '内置浏览器');
 check('2.28.0 词条: Open in Browser', translate('Open in Browser'), '在浏览器中打开');
 check('2.28.0 词条: Open Link in New Tab', translate('Open Link in New Tab'), '在新标签页中打开链接');

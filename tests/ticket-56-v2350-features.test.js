@@ -150,7 +150,7 @@ const staticChecks = [
   ['Constrain voice dictation to selected languages in priority order. Leave empty to auto-detect.', '按优先级顺序将语音听写限制为所选语言。留空则自动检测。'],
   ['Reset to auto', '重置为自动'],
   ['Auto-detect (browser defaults)', '自动检测（浏览器默认）'],
-  ['Search languages to add (e.g. English, Spanish, 中文, yue)...', '搜索要添加的语言（如 English、Spanish、中文、yue）...'],
+  ['Search languages to add (e.g. English, Spanish, 中文, yue)...', '搜索要添加的语言（如 English、Spanish、中文、yue）……'],
   ['Click items to multi-select · Drag or ‹/› pills to reorder', '点击条目可多选 · 拖动或点击 ‹/› 按钮调整顺序'],
   ['#1 Primary', '#1 首选'],
   ['Chinese (Mandarin)', '汉语（普通话）'],
@@ -219,9 +219,9 @@ const staticChecks = [
   ['WIF Config', 'WIF 配置'],
   ['Use this if your admin gave you a WIF config. Paste it below to sign in.', '如果管理员向你提供了 WIF 配置，请将其粘贴到下方以登录。'],
   ['Last Used', '上次使用'],
-  ['Sorry, this account is ineligible to use', '抱歉，此账户无权使用'],
+  ['Sorry, this account is ineligible to use', '抱歉，此账号无权使用'],
   ['Verify', '前往验证'],
-  ['There was an unexpected issue setting up your account.', '设置账户时遇到意外问题。'],
+  ['There was an unexpected issue setting up your account.', '设置账号时遇到意外问题。'],
   ['We apologize for the inconvenience. Please try again later.', '很抱歉带来不便，请稍后再试。'],
   // 权限决策、MCP 表单、排队、Google Drive 与 CEL
   ['Permission decision', '权限决策'],
@@ -237,9 +237,9 @@ const staticChecks = [
   ['Chosen', '已选择'],
   ['Required', '必填'],
   ['Loading messages', '正在加载消息'],
-  ['Loading messages…', '正在加载消息…'],
+  ['Loading messages…', '正在加载消息……'],
   ['Loading newer messages', '正在加载更新的消息'],
-  ['Loading newer messages…', '正在加载更新的消息…'],
+  ['Loading newer messages…', '正在加载更新的消息……'],
   ['Searching older messages', '正在搜索更早的消息'],
   ['Failed to send queued message', '发送排队消息失败'],
   ['Queued message sent', '排队消息已发送'],
@@ -282,7 +282,7 @@ const dynamicChecks = [
   ['Text viewer (Not running)', '文本查看器（未运行）'],
   ['Notebook viewer (Sidecar disabled)', 'Notebook 查看器（Sidecar 已禁用）'],
   ['3 waiting on you', '3 项正在等待你处理'],
-  ['Sorry, this account is ineligible to use Antigravity', '抱歉，此账户无权使用 Antigravity'],
+  ['Sorry, this account is ineligible to use Antigravity', '抱歉，此账号无权使用 Antigravity'],
   ['Further action is required to use Antigravity', '需要完成进一步操作才能使用 Antigravity'],
   ['Waiting for approval to write: /tmp/foo', '正在等待批准写入：/tmp/foo'],
   ['Waiting for approval to execute', '正在等待批准执行'],
@@ -316,7 +316,7 @@ const dynamicChecks = [
   // PR #77 及其官方完整 AI 点数 / 配额用尽 / 超额使用多变体家族
   [
     "You need at least 10 AI Credits to send messages. To continue using Gemini 3.1 Pro now, purchase more AI Credits. Your plan's baseline quota will refresh on 2026/11/25 12:00:00.",
-    '发送消息至少需要 10 个 AI 点数。若要立即继续使用 Gemini 3.1 Pro，请购买更多 AI 点数。您当前方案的基础配额将于 2026/11/25 12:00:00 刷新。',
+    '发送消息至少需要 10 个 AI 点数。若要立即继续使用 Gemini 3.1 Pro，请购买更多 AI 点数。你当前方案的基础配额将于 2026/11/25 12:00:00 刷新。',
   ],
   [
     'You need more AI Credits to send messages. To continue using this model now, purchase more AI Credits.',
@@ -324,15 +324,15 @@ const dynamicChecks = [
   ],
   [
     "You need at least 5 AI Credits to send messages. To continue using Claude 4.5 Sonnet now, purchase more AI Credits. Your plan's baseline quota will refresh on Nov. 25, 2026, 2:30 p.m.. To continue using this model now, enable AI Credit overages.",
-    '发送消息至少需要 5 个 AI 点数。若要立即继续使用 Claude 4.5 Sonnet，请购买更多 AI 点数。您当前方案的基础配额将于 Nov. 25, 2026, 2:30 p.m. 刷新。若要立即继续使用此模型，请开启 AI 点数超限使用。',
+    '发送消息至少需要 5 个 AI 点数。若要立即继续使用 Claude 4.5 Sonnet，请购买更多 AI 点数。你当前方案的基础配额将于 Nov. 25, 2026, 2:30 p.m. 刷新。若要立即继续使用此模型，请开启 AI 点数超额使用。',
   ],
   [
     "Your plan's baseline quota will refresh on 11/25/2026, 8:00:00 AM. To continue using this model now, enable AI Credit overages.",
-    '您当前方案的基础配额将于 11/25/2026, 8:00:00 AM 刷新。若要立即继续使用此模型，请开启 AI 点数超限使用。',
+    '你当前方案的基础配额将于 11/25/2026, 8:00:00 AM 刷新。若要立即继续使用此模型，请开启 AI 点数超额使用。',
   ],
   [
     'To continue using this model now, enable AI Credit overages.',
-    '若要立即继续使用此模型，请开启 AI 点数超限使用。',
+    '若要立即继续使用此模型，请开启 AI 点数超额使用。',
   ],
   [
     'Your quota for Gemini 3.1 Pro will reset on 2026/11/25 12:00:00. Switch to another available model to continue.',
@@ -369,7 +369,7 @@ const dynamicChecks = [
   ],
   [
     "You need at least 1,000 AI Credits to send messages. To continue using Gemini 3.1 Pro now, purchase more AI Credits. Your plan’s baseline quota will refresh on 2026/11/25 12:00:00.",
-    '发送消息至少需要 1,000 个 AI 点数。若要立即继续使用 Gemini 3.1 Pro，请购买更多 AI 点数。您当前方案的基础配额将于 2026/11/25 12:00:00 刷新。',
+    '发送消息至少需要 1,000 个 AI 点数。若要立即继续使用 Gemini 3.1 Pro，请购买更多 AI 点数。你当前方案的基础配额将于 2026/11/25 12:00:00 刷新。',
   ],
   [
     'Your quota for Gemini 3.1 Pro will reset on Nov. 25, 2026, 2:30 p.m.. Switch to another available model to continue.',
@@ -578,11 +578,11 @@ check(
   preloadJs.includes('收件箱模式') &&
     preloadJs.includes('听写语言') &&
     preloadJs.includes('确定将此对话移动到“') &&
-    preloadJs.includes('请开启 AI 点数超限使用。') &&
+    preloadJs.includes('请开启 AI 点数超额使用。') &&
     preloadJs.includes('MODEL_LEAVING_SUBJECT_RE') &&
     wizardPreloadJs.includes('收件箱模式') &&
     wizardPreloadJs.includes('WIF 配置') &&
-    wizardPreloadJs.includes('请开启 AI 点数超限使用。'),
+    wizardPreloadJs.includes('请开启 AI 点数超额使用。'),
   true
 );
 

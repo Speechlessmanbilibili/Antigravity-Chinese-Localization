@@ -81,6 +81,60 @@
     return (year ? year + ' 年 ' : '') + month + ' 月 ' + day + ' 日';
   }
 
+  // 个人特化：将常见英文相对时间（如 20h ago、5m ago、<1m ago、just now、2 hours ago、1h 20m ago）译为自然中文
+  const REL_TIME_UNIT_MAP = {
+    s: '秒', sec: '秒', secs: '秒', second: '秒', seconds: '秒',
+    m: '分钟', min: '分钟', mins: '分钟', minute: '分钟', minutes: '分钟',
+    h: '小时', hr: '小时', hrs: '小时', hour: '小时', hours: '小时',
+    d: '天', day: '天', days: '天',
+    w: '周', wk: '周', wks: '周', week: '周', weeks: '周',
+    mo: '个月', mos: '个月', month: '个月', months: '个月',
+    y: '年', yr: '年', yrs: '年', year: '年', years: '年',
+  };
+
+  function translateRelativeTimeCn(raw, options) {
+    const allowDayWords = !!(options && options.allowDayWords);
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    const low = s.toLowerCase();
+    if (low === 'just now' || low === 'a moment ago' || low === 'moments ago' || low === 'a few seconds ago' || low === 'a few secs ago' || low === 'less than a minute ago') {
+      return '刚刚';
+    }
+    if (allowDayWords) {
+      if (low === 'today') return '今天';
+      if (low === 'yesterday') return '昨天';
+      if (low === 'last week') return '上周';
+      if (low === 'last month') return '上个月';
+      if (low === 'last year') return '去年';
+    }
+    if (/^<\s*1\s*m(?:in(?:ute)?s?)?\s+ago$/i.test(s)) return '不到 1 分钟前';
+    if (/^<\s*1\s*s(?:ec(?:ond)?s?)?\s+ago$/i.test(s)) return '不到 1 秒前';
+    const singleArticle = s.match(/^(?:a|an)\s+(sec(?:ond)?|min(?:ute)?|h(?:ou)?r|day|week|wk|month|mo|year|yr)\s+ago$/i);
+    if (singleArticle) {
+      const unitCn = REL_TIME_UNIT_MAP[singleArticle[1].toLowerCase()];
+      if (unitCn) return '1 ' + unitCn + '前';
+    }
+    // 匹配单单位相对时间（如 20h ago、5m ago、1mo ago、3 days ago；mo 置于 m 之前避免前缀截断）
+    const singleNum = s.match(/^(\d+)\s*(mo(?:nths?|s)?|y(?:(?:ea)?rs?)?|w(?:(?:ee)?ks?)?|d(?:ays?)?|h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)\s+ago$/i);
+    if (singleNum) {
+      const unitCn = REL_TIME_UNIT_MAP[singleNum[2].toLowerCase()];
+      if (unitCn) return singleNum[1] + ' ' + unitCn + '前';
+    }
+    // 匹配多单位复合相对时间（如 1h 20m ago、2d 5h ago、1d 2h 30m ago）
+    const multiMatch = s.match(/^((?:\d+\s*(?:mo(?:nths?|s)?|y(?:(?:ea)?rs?)?|w(?:(?:ee)?ks?)?|d(?:ays?)?|h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)\s+){2,3})ago$/i);
+    if (multiMatch) {
+      const tokens = [];
+      const tokenRe = /(\d+)\s*(mo(?:nths?|s)?|y(?:(?:ea)?rs?)?|w(?:(?:ee)?ks?)?|d(?:ays?)?|h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)/gi;
+      let tm;
+      while ((tm = tokenRe.exec(multiMatch[1])) !== null) {
+        const unitCn = REL_TIME_UNIT_MAP[tm[2].toLowerCase()];
+        if (unitCn) tokens.push(tm[1] + ' ' + unitCn);
+      }
+      if (tokens.length >= 2) return tokens.join(' ') + '前';
+    }
+    return null;
+  }
+
   const MODEL_LEAVING_SUBJECT_RE = /^(?:this model|(?:Gemini|Claude|GPT|Gemma|Veo|Imagen|Hydrogen|Helium|Lithium|Sonnet|Opus|Haiku|DeepSeek|Qwen|Llama|Mistral|o[134])(?:[\s._/-]|$))/i;
 
   function formatLeavingSubjectCn(model) {
@@ -108,7 +162,7 @@
     'Ran 命令': '已运行命令',
     'Running 命令': '正在运行命令',
     'No 自动化 yet': '暂无自动化',
-    '搜索 shortcuts...': '搜索快捷键...',
+    '搜索 shortcuts...': '搜索快捷键……',
     '搜索 shortcuts': '搜索快捷键',
     '清除 and friendly': '清晰友好',
     '清除 and friendly.': '清晰友好。',
@@ -215,6 +269,64 @@
       const fixed = SELF_HEAL_MAP[trimmed];
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 个人特化：独立相对时间（如 20h ago、5m ago、<1m ago、just now、2 hours ago、1h 20m ago）
+    if (/(?:\bago$|^just\s+now$)/i.test(trimmed)) {
+      const relCn = translateRelativeTimeCn(trimmed);
+      if (relCn) {
+        cacheSet(trimmed, relCn);
+        return replaceTrimmed(text, trimmed, relCn);
+      }
+    }
+
+    // 个人特化：后台命令或工具折叠栏的中文任务摘要动作前缀（如 Running 采集…… / Ran 采集……；避开“命令”及“3 命令”计数夹生词交由后置命令规则补量词）
+    if (/^(?:Running|Ran)\s+[^\r\n]*[\u4e00-\u9fff]/.test(trimmed)) {
+      const toolSummaryMatch = trimmed.match(/^(Running|Ran)\s+([^\r\n]{1,160})$/);
+      if (toolSummaryMatch && !/^(?:\d+\s*)?命令(?:\s*[:：]|$)/.test(toolSummaryMatch[2])) {
+        const prefixCn = toolSummaryMatch[1] === 'Running' ? '正在运行 ' : '已运行 ';
+        const fixed = prefixCn + toolSummaryMatch[2];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }
+
+    // 个人特化：单文件工具步骤动作前缀（如 Editing webviewPopupSecurity.js / Reading dictionary.js）
+    if (/^(?:Editing|Edited|Reading|Read|Viewing|Viewed|Writing|Wrote|Creating|Created|Deleting|Deleted|Updating)\s+[^\s<>:"|?*]+\.[A-Za-z0-9]{1,12}(?:#L\d+(?:-L?\d+)?)?$/.test(trimmed)) {
+      const fileActMatch = trimmed.match(/^(Editing|Edited|Reading|Read|Viewing|Viewed|Writing|Wrote|Creating|Created|Deleting|Deleted|Updating)\s+(.+)$/);
+      if (fileActMatch) {
+        const fileVerbMap = {
+          Editing: '正在编辑 ',
+          Edited: '已编辑 ',
+          Reading: '正在读取 ',
+          Read: '已读取 ',
+          Viewing: '正在查看 ',
+          Viewed: '已查看 ',
+          Writing: '正在写入 ',
+          Wrote: '已写入 ',
+          Creating: '正在创建 ',
+          Created: '已创建 ',
+          Deleting: '正在删除 ',
+          Deleted: '已删除 ',
+          Updating: '正在更新 ',
+        };
+        const fixed = fileVerbMap[fileActMatch[1]] + fileActMatch[2];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }
+
+    // 个人特化：独立复合耗时标签（如 2m 47s、1h 2m、1h 2m 3s、1d 4h；要求至少两个时间单位避免误伤参数或缩写）
+    if (/^\d+[dhms](?:\s+\d+[hms]){1,3}$/.test(trimmed)) {
+      const compactDur = trimmed
+        .replace(/(\d+)d\b/g, '$1 天 ')
+        .replace(/(\d+)h\b/g, '$1 小时 ')
+        .replace(/(\d+)m\b/g, '$1 分 ')
+        .replace(/(\d+)s\b/g, '$1 秒 ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      cacheSet(trimmed, compactDur);
+      return replaceTrimmed(text, trimmed, compactDur);
     }
 
     // 4. 动态正则匹配管线（全部标准原生正则字面量，命中统一写入 stringCache）
@@ -433,14 +545,14 @@
 
       const overageMatch = rest.match(/(?:^|\s+)To continue using this model now,\s*enable AI Credit overages\.?$/i);
       if (overageMatch) {
-        overagePart = '若要立即继续使用此模型，请开启 AI 点数超限使用。';
+        overagePart = '若要立即继续使用此模型，请开启 AI 点数超额使用。';
         rest = rest.slice(0, rest.length - overageMatch[0].length).trim();
       }
 
       if (rest) {
         const refreshMatch = rest.match(/^Your plan['’]s baseline quota will refresh on\s+(.+?)\.?$/i);
         if (refreshMatch) {
-          refreshPart = `您当前方案的基础配额将于 ${refreshMatch[1].trim()} 刷新。`;
+          refreshPart = `你当前方案的基础配额将于 ${refreshMatch[1].trim()} 刷新。`;
           rest = '';
         }
       }
@@ -599,14 +711,14 @@
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    if (/^Search customizations\.{1,3}$/i.test(trimmed)) {
-      const fixed = '搜索自定义项...';
+    if (/^Search customizations(?:\.{1,3}|…{1,2})$/i.test(trimmed)) {
+      const fixed = '搜索自定义项……';
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    if (/^(?:Search|搜索)\s+shortcuts\.{1,3}$/i.test(trimmed)) {
-      const fixed = '搜索快捷键...';
+    if (/^(?:Search|搜索)\s+shortcuts(?:\.{1,3}|…{1,2})$/i.test(trimmed)) {
+      const fixed = '搜索快捷键……';
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -673,8 +785,8 @@
     }
 
     // ===== 远程 SSH 交互与连接状态动态保障（长句在前，防止被短句遮蔽） =====
-    if (/^Reconnecting to (.+?)(?:\.{1,3}|[…⋯])?$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Reconnecting to (.+?)(?:\.{1,3}|[…⋯])?$/i, '正在重新连接到 $1…');
+    if (/^Reconnecting to (.+?)(?:\.{1,3}|[…⋯]{1,2})?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Reconnecting to (.+?)(?:\.{1,3}|[…⋯]{1,2})?$/i, '正在重新连接到 $1……');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -711,7 +823,7 @@
 
     // ===== 对话排队发送、模型档位、侧边提问、Worktree 与工具动态匹配 =====
     if (/^Send\s+all\s*\((\d+)\)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Send\s+all\s*\((\d+)\)$/i, '全部发送 ($1)');
+      const fixed = trimmed.replace(/^Send\s+all\s*\((\d+)\)$/i, '全部发送（$1）');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -724,15 +836,15 @@
 
     // 项目选择器克隆子菜单副标题（gad(): `${repoLabel} · Clone locally` / `Open in Remote` / `Cloning locally…`）
     // 必须前置高于下方档位/状态 `·` 规则，并短路已译中文确保二次幂等且绝不误伤如 Max/Low/High/Compacting 等仓库名
-    if (trimmed.includes('·') && /^([^\r\n]*\S)\s*·\s*(Clone locally|Open in Remote|Cloning locally…|Cloning locally\.\.\.|克隆到本地|在远程打开|正在克隆到本地…|正在克隆到本地\.\.\.)$/.test(trimmed)) {
+    if (trimmed.includes('·') && /^([^\r\n]*\S)\s*·\s*(Clone locally|Open in Remote|Cloning locally…|Cloning locally\.\.\.|克隆到本地|在远程打开|正在克隆到本地……|正在克隆到本地…|正在克隆到本地\.\.\.)$/.test(trimmed)) {
       const cloneActMap = {
         'Clone locally': '克隆到本地',
         'Open in Remote': '在远程打开',
-        'Cloning locally…': '正在克隆到本地…',
-        'Cloning locally...': '正在克隆到本地...',
+        'Cloning locally…': '正在克隆到本地……',
+        'Cloning locally...': '正在克隆到本地……',
       };
       const fixed = trimmed.replace(
-        /^([^\r\n]*\S)\s*·\s*(Clone locally|Open in Remote|Cloning locally…|Cloning locally\.\.\.|克隆到本地|在远程打开|正在克隆到本地…|正在克隆到本地\.\.\.)$/,
+        /^([^\r\n]*\S)\s*·\s*(Clone locally|Open in Remote|Cloning locally…|Cloning locally\.\.\.|克隆到本地|在远程打开|正在克隆到本地……|正在克隆到本地…|正在克隆到本地\.\.\.)$/,
         (_m, repoLabel, act) => repoLabel + ' · ' + (cloneActMap[act] || act)
       );
       cacheSet(trimmed, fixed);
@@ -890,7 +1002,7 @@
     }
 
     if (/^Using browser\s*\((\d+s)\)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Using browser\s*\((\d+s)\)$/i, '正在使用浏览器 ($1)');
+      const fixed = trimmed.replace(/^Using browser\s*\((\d+s)\)$/i, (_m, d) => '正在使用浏览器（' + formatDurationCn(d) + '）');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -898,8 +1010,8 @@
     if (/^Using browser\s*·\s*(.+)$/i.test(trimmed)) {
       const fixed = trimmed.replace(/^Using browser\s*·\s*(.+)$/i, (_m, target) => {
         const t = target
-          .replace(/^Thinking\s*\((\d+s)\)[.…]*$/i, '思考中 ($1)…')
-          .replace(/^Thinking[.…]*$/i, '思考中…');
+          .replace(/^Thinking\s*\((\d+s)\)[.…]*$/i, (_mm, d) => '思考中（' + formatDurationCn(d) + '）……')
+          .replace(/^Thinking[.…]*$/i, '思考中……');
         return '正在使用浏览器 · ' + t;
       });
       cacheSet(trimmed, fixed);
@@ -1025,7 +1137,7 @@
     }
 
     if (/^Loading (?:plugin|skill|bundle)[.…]*$/i.test(trimmed)) {
-      const fixed = /bundle/i.test(trimmed) ? '正在加载插件组合包...' : (/skill/i.test(trimmed) ? '正在加载技能...' : '正在加载插件...');
+      const fixed = /bundle/i.test(trimmed) ? '正在加载插件组合包……' : (/skill/i.test(trimmed) ? '正在加载技能……' : '正在加载插件……');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1381,7 +1493,7 @@
       /^Sign-ins to (.+?) are kept in the cloud with your account\.?(?:\s+(Other credentials stay on this machine\.?))?(?:\s+(Credentials are only sent to the domains listed\.?))?$/i
     );
     if (cloudSignInsMatch) {
-      let fixed = '登录到 ' + cloudSignInsMatch[1] + ' 的凭据将随你的账户保存在云端。';
+      let fixed = '登录到 ' + cloudSignInsMatch[1] + ' 的凭据将随你的账号保存在云端。';
       if (cloudSignInsMatch[2]) fixed += '其他凭据仅保存在本机。';
       if (cloudSignInsMatch[3]) fixed += '凭据只会发送到下方列出的域名。';
       cacheSet(trimmed, fixed);
@@ -1409,7 +1521,7 @@
     }
 
     if (/^See all\s*\(([^)]+)\)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^See all\s*\(([^)]+)\)$/i, (_m, n) => '查看全部 (' + n + ')');
+      const fixed = trimmed.replace(/^See all\s*\(([^)]+)\)$/i, (_m, n) => '查看全部（' + n + '）');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1474,7 +1586,7 @@
     }
 
     if (/^Installing into\s*(.+?)[….]*$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Installing into\s*(.+?)[….]*$/i, (_m, d) => '正在安装到 ' + d + '…');
+      const fixed = trimmed.replace(/^Installing into\s*(.+?)[….]*$/i, (_m, d) => '正在安装到 ' + d + '……');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1486,7 +1598,7 @@
     }
 
     if (/^This location cannot be opened in WSL:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^This location cannot be opened in WSL:\s*(.+)$/i, (_m, loc) => '无法在 WSL 中打开此位置: ' + loc);
+      const fixed = trimmed.replace(/^This location cannot be opened in WSL:\s*(.+)$/i, (_m, loc) => '无法在 WSL 中打开此位置：' + loc);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1504,7 +1616,7 @@
     }
 
     if (/^Connected to WSL:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Connected to WSL:\s*(.+)$/i, (_m, d) => '已连接到 WSL: ' + d);
+      const fixed = trimmed.replace(/^Connected to WSL:\s*(.+)$/i, (_m, d) => '已连接到 WSL：' + d);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1525,35 +1637,52 @@
     }
 
     // ===== 思考耗时、文件统计与限额动态匹配 =====
+    const formatActionDurationCn = (rawDur) => {
+      const s = String(rawDur || '').trim();
+      if (/^<\s*1\s*s(?:ec(?:ond)?s?)?$/i.test(s)) return '不到 1 秒';
+      if (/^<\s*1\s*m(?:in(?:ute)?s?)?$/i.test(s)) return '不到 1 分钟';
+      if (/^\d+\s*[dhms](?:\s+\d+\s*[hms])*$/i.test(s)) {
+        const hasSec = /\d+\s*s\b/i.test(s);
+        return s
+          .replace(/(\d+)\s*d\b/gi, '$1 天 ')
+          .replace(/(\d+)\s*h\b/gi, '$1 小时 ')
+          .replace(/(\d+)\s*m\b/gi, hasSec ? '$1 分 ' : '$1 分钟 ')
+          .replace(/(\d+)\s*s\b/gi, '$1 秒 ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+      return formatDurationCn(s);
+    };
+
     if (/^Thought (?:for|持续) (.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Thought (?:for|持续) (.+)$/i, (_m, t) => '思考了 ' + t);
+      const fixed = trimmed.replace(/^Thought (?:for|持续) (.+)$/i, (_m, t) => '思考了 ' + formatActionDurationCn(t));
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Thinking (?:for|持续) (.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Thinking (?:for|持续) (.+)$/i, (_m, t) => '正在思考 ' + t);
+      const fixed = trimmed.replace(/^Thinking (?:for|持续) (.+)$/i, (_m, t) => '正在思考 ' + formatActionDurationCn(t));
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    if (/^Thinking\s*\((\d+(?:[smhd]|\s+\d+[smhd])*)\)(?:…|\.\.\.)?$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Thinking\s*\((\d+(?:[smhd]|\s+\d+[smhd])*)\)(?:…|\.\.\.)?$/i, (_m, t) => {
+    if (/^Thinking\s*\((\d+(?:[smhd]|\s+\d+[smhd])*)\)(?:…{1,2}|\.\.\.)?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Thinking\s*\((\d+(?:[smhd]|\s+\d+[smhd])*)\)(?:…{1,2}|\.\.\.)?$/i, (_m, t) => {
         const hasEllipsis = /(?:…|\.\.\.)$/.test(trimmed);
-        return '正在思考 (' + t + ')' + (hasEllipsis ? '…' : '');
+        return '正在思考（' + formatActionDurationCn(t) + '）' + (hasEllipsis ? '……' : '');
       });
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Working\s*·\s*(\d+(?:[smhd]|\s+\d+[smhd])*)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Working\s*·\s*(\d+(?:[smhd]|\s+\d+[smhd])*)$/i, (_m, t) => '正在处理 · ' + t);
+      const fixed = trimmed.replace(/^Working\s*·\s*(\d+(?:[smhd]|\s+\d+[smhd])*)$/i, (_m, t) => '正在处理 · ' + formatActionDurationCn(t));
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Worked (?:for|持续) (.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Worked (?:for|持续) (.+)$/i, (_m, t) => '总耗时 ' + t);
+      const fixed = trimmed.replace(/^Worked (?:for|持续) (.+)$/i, (_m, t) => '工作了 ' + formatActionDurationCn(t));
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1589,13 +1718,13 @@
     }
 
     // 配额用量与完全刷新提示（置于通用 Limit 规则之前，防止被 <prefix> <period> Limit 截胡为半中半英）
-    if (/^(?:You have used some of your|您已使用了部分)\s*(?:weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily|每周|每月|5\s*小时|五小时|每小时|每日)\s*(?:limit|限额)/i.test(trimmed)) {
+    if (/^(?:You have used some of your|[你您]已使用了部分)\s*(?:weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily|每周|每月|5\s*小时|五小时|每小时|每日)\s*(?:limit|限额)/i.test(trimmed)) {
       let fixed = trimmed
-        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:weekly|每周)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每周限额。')
-        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:monthly|每月)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每月限额。')
-        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:5[- ]hour|five[- ]hour|5\s*小时|五小时)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分 5 小时限额。')
-        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:hourly|每小时)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每小时限额。')
-        .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:daily|每日)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每日限额。');
+        .replace(/^(?:You have used some of your|[你您]已使用了部分)\s*(?:weekly|每周)\s*(?:limit|限额)[,，.。]?/i, '你已使用了部分每周限额。')
+        .replace(/^(?:You have used some of your|[你您]已使用了部分)\s*(?:monthly|每月)\s*(?:limit|限额)[,，.。]?/i, '你已使用了部分每月限额。')
+        .replace(/^(?:You have used some of your|[你您]已使用了部分)\s*(?:5[- ]hour|five[- ]hour|5\s*小时|五小时)\s*(?:limit|限额)[,，.。]?/i, '你已使用了部分 5 小时限额。')
+        .replace(/^(?:You have used some of your|[你您]已使用了部分)\s*(?:hourly|每小时)\s*(?:limit|限额)[,，.。]?/i, '你已使用了部分每小时限额。')
+        .replace(/^(?:You have used some of your|[你您]已使用了部分)\s*(?:daily|每日)\s*(?:limit|限额)[,，.。]?/i, '你已使用了部分每日限额。');
       fixed = fixed.replace(/\s*(?:It will fully refresh in|它将在以下时间后完全刷新)[：:\s]*(.+?)[.。]?$/i, (_m, rest) => {
         return '它将在以下时间后完全刷新：' + formatDurationCn(rest).replace(/\s*,\s*/g, ' ').trim();
       });
@@ -1629,7 +1758,7 @@
         /^You have hit your\s+(weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily)\s+limit\.?$/i
       );
       if (hitStandaloneMatch) {
-        const fixed = `您已达到${formatLimitPhrase(hitStandaloneMatch[1])}。`;
+        const fixed = `你已达到${formatLimitPhrase(hitStandaloneMatch[1])}。`;
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -1640,9 +1769,9 @@
       );
       if (hitRefreshMatch) {
         const [, type, dur, paidPlanTail] = hitRefreshMatch;
-        let fixed = `您已达到${formatLimitPhrase(type)}，将在${formatAfterDuration(dur)}后刷新。`;
+        let fixed = `你已达到${formatLimitPhrase(type)}，将在${formatAfterDuration(dur)}后刷新。`;
         if (paidPlanTail) {
-          fixed += '若您使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高套餐。';
+          fixed += '若你使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高方案。';
         }
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
@@ -1654,9 +1783,9 @@
       );
       if (hitNoApplyMatch) {
         const [, typeA, typeB, typeC, dur] = hitNoApplyMatch;
-        let fixed = `您已达到${formatLimitPhrase(typeA)}，当前不适用${formatLimitPhrase(typeB)}。`;
+        let fixed = `你已达到${formatLimitPhrase(typeA)}，当前不适用${formatLimitPhrase(typeB)}。`;
         if (typeC && dur) {
-          fixed += `您的${formatLimitPhrase(typeC)}将在${formatAfterDuration(dur)}后完全刷新。`;
+          fixed += `你的${formatLimitPhrase(typeC)}将在${formatAfterDuration(dur)}后完全刷新。`;
         }
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
@@ -1668,7 +1797,7 @@
       );
       if (fullRefreshMatch) {
         const [, type, dur] = fullRefreshMatch;
-        const fixed = `您的${formatLimitPhrase(type)}将在${formatAfterDuration(dur)}后完全刷新。`;
+        const fixed = `你的${formatLimitPhrase(type)}将在${formatAfterDuration(dur)}后完全刷新。`;
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -1704,7 +1833,7 @@
     }
 
     if (/^Within each group, models share/.test(trimmed)) {
-      const fixed = '在每个分组中，模型共享每周限额和 5 小时限额。配额按 token 成本比例消耗。因此，较短的任务或使用更具性价比的模型时，限额可持续更长时间。5 小时限额用于平滑总需求，以便在所有用户间公平分配全球容量，而每周限额则与您的个人等级直接挂钩。';
+      const fixed = '在每个分组中，模型共享每周限额和 5 小时限额。配额按 token 成本比例消耗。因此，较短的任务或使用更具性价比的模型时，限额可持续更长时间。5 小时限额用于平滑总需求，以便在所有用户间公平分配全球容量，而每周限额则与你的个人等级直接挂钩。';
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1769,7 +1898,7 @@
     }
 
     if (/^Step \d+ \([^)]+\):?$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Step (\d+) \(([^)]+)\):?$/i, '步骤 $1 ($2)：');
+      const fixed = trimmed.replace(/^Step (\d+) \(([^)]+)\):?$/i, '步骤 $1（$2）：');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1787,13 +1916,13 @@
     }
 
     if (/^Task id "[^"]+" finished with result:$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Task id "([^"]+)" finished with result:$/i, (_m, id) => '任务 "' + id + '" 执行完成：');
+      const fixed = trimmed.replace(/^Task id "([^"]+)" finished with result:$/i, (_m, id) => '任务“' + id + '”执行完成：');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Tool is running as a background task with task id: (.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Tool is running as a background task with task id: (.+)$/i, (_m, id) => '工具正在后台运行 (任务ID: ' + id + ')');
+      const fixed = trimmed.replace(/^Tool is running as a background task with task id: (.+)$/i, (_m, id) => '工具正在后台运行（任务 ID：' + id + '）');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -1804,15 +1933,42 @@
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    // 收紧 Updated 时间戳正则：仅后接明确时间词或月份数字才译为 "更新于"
-    if (/^Updated\s+(?:just now|today|yesterday|\d|a\s+(?:moment|few|minute|hour|day|week|month|year)|an\s+hour|last\s+|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Updated\s+(.+)$/i, (_m, rest) => '更新于 ' + rest)
-        .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\b/gi, (_m, mon, day) => {
-          const monMap = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-          return monMap[mon.toLowerCase()] + '月' + day + '日';
-        });
-      cacheSet(trimmed, fixed);
-      return replaceTrimmed(text, trimmed, fixed);
+    // 收紧时间戳动作前缀正则：支持 Updated / Created / Edited / Modified / Synced / Saved / Published 后接相对时间或英文日期
+    if (/^(?:Updated|Created|Edited|Modified|Synced|Saved|Published)\s+(?:just now|today|yesterday|<|\d|a\s+(?:moment|few|minute|hour|day|week|month|year)|an\s+hour|moments?\s+ago|less\s+than|last\s+|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i.test(trimmed)) {
+      const tsMatch = trimmed.match(/^(Updated|Created|Edited|Modified|Synced|Saved|Published)\s+(.+)$/i);
+      if (tsMatch) {
+        const verbMap = {
+          updated: '更新',
+          created: '创建',
+          edited: '编辑',
+          modified: '修改',
+          synced: '同步',
+          saved: '保存',
+          published: '发布',
+        };
+        const verbCn = verbMap[tsMatch[1].toLowerCase()];
+        const rawRest = tsMatch[2].trim();
+        const relCn = translateRelativeTimeCn(rawRest, { allowDayWords: true });
+        let fixed;
+        if (relCn === '刚刚') {
+          fixed = '刚刚' + verbCn;
+        } else if (relCn) {
+          fixed = verbCn + '于' + (/^[0-9A-Za-z]/.test(relCn) ? ' ' : '') + relCn;
+        } else {
+          const parsedDate = parseEnglishDateCn(rawRest);
+          if (parsedDate) {
+            fixed = verbCn + '于 ' + parsedDate;
+          } else {
+            const restCn = rawRest.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\b/gi, (_m, mon, day) => {
+              const monMap = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+              return monMap[mon.toLowerCase()] + ' 月 ' + day + ' 日';
+            });
+            fixed = verbCn + '于 ' + restCn;
+          }
+        }
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
     }
 
     // 计划审核策略提示兼容形态
@@ -1881,7 +2037,7 @@
     }
 
     if (/^Retrying transcription \(attempt (\d+)\)[.…]*$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Retrying transcription \(attempt (\d+)\)[.…]*$/i, '正在重试转写（第 $1 次尝试）…');
+      const fixed = trimmed.replace(/^Retrying transcription \(attempt (\d+)\)[.…]*$/i, '正在重试转写（第 $1 次尝试）……');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -2149,7 +2305,7 @@
     }
 
     if (/^Connecting to\s+(?!the\s+live\s+preview\b|language\s+server\b)(.+?)[.…]*$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Connecting to\s+(?!the\s+live\s+preview\b|language\s+server\b)(.+?)[.…]*$/i, '正在连接到 $1…');
+      const fixed = trimmed.replace(/^Connecting to\s+(?!the\s+live\s+preview\b|language\s+server\b)(.+?)[.…]*$/i, '正在连接到 $1……');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -2167,7 +2323,7 @@
     }
 
     if (/^SSH Config \((.+)\)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^SSH Config \((.+)\)$/i, 'SSH 配置 ($1)');
+      const fixed = trimmed.replace(/^SSH Config \((.+)\)$/i, 'SSH 配置（$1）');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -2200,7 +2356,7 @@
     if (/^You(?:'re|\s+are)\s+subscribed\s+to\s+the\s+(?:best|highest|top(?:-tier)?)\s+(.+?)\s+plan([.!]?)$/i.test(trimmed)) {
       const fixed = trimmed.replace(
         /^You(?:'re|\s+are)\s+subscribed\s+to\s+the\s+(?:best|highest|top(?:-tier)?)\s+(.+?)\s+plan([.!]?)$/i,
-        (_m, tier, punct) => '您已订阅最高等级的 ' + tier + ' 计划' + (punct ? '。' : '')
+        (_m, tier, punct) => '你已订阅最高等级的 ' + tier + ' 方案' + (punct ? '。' : '')
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -2214,9 +2370,9 @@
       const scopeProseStarter = /^(?:configure|enable|disable|change|update|reset|set|use|keep|edit|select|choose|check|override|follow|apply|increase|decrease|adjust|modify|save|clear|delete|remove|find|see|try|need|want|make|too|no|not|all|any|some|each|every|your|this|that|the|an?|our|their|his|her|its)\b/i;
       let scopeCn = '';
       if (scopeKey === 'Your This Computer') {
-        scopeCn = '沿用你在「本机」的设置';
+        scopeCn = '沿用你在“本机”的设置';
       } else if (scopeKey === 'Your Remote') {
-        scopeCn = '沿用你在「远程」的设置';
+        scopeCn = '沿用你在“远程”的设置';
       } else if (scopeKey && !scopeCommon.test(scopeKey)) {
         const hasCjk = /[\u4e00-\u9fa5]/.test(scopeKey);
         const isSingleToken = !/\s/.test(scopeKey);
@@ -2225,7 +2381,7 @@
           && !scopeProseStarter.test(scopeKey)
           && scopeKey.split(/\s+/).every(tok => /^[A-Z0-9]/.test(tok) || /^(?:of|for|and|in|on|to|v\d+)$/i.test(tok));
         if (hasCjk || isSlugOrScoped || isTitlePhrase) {
-          scopeCn = '沿用「' + scopeKey + '」的设置';
+          scopeCn = '沿用“' + scopeKey + '”的设置';
         }
       }
       if (scopeCn) {
@@ -2246,7 +2402,7 @@
       const muteTarget = muteMatch[2] === 'mic' ? '麦克风' : muteMatch[2];
       const muteCn = (muteMatch[1] === 'Mute' ? '静音' : '取消静音')
         + (muteTarget === '麦克风' ? '' : ' ')
-        + muteTarget + ' (' + muteMatch[3] + ')';
+        + muteTarget + '（' + muteMatch[3] + '）';
       cacheSet(trimmed, muteCn);
       return replaceTrimmed(text, trimmed, muteCn);
     }
@@ -2283,7 +2439,7 @@
     if (/^Telemetry is turned off for your account\.\s+This means\s+(.+?)\s+does not collect any of your prompts,\s*content,\s*or model responses,\s*but will still collect general usage patterns\s*\(e\.g\.,\s*feature adoption,\s*active user counts\)\.?$/i.test(trimmed)) {
       const fixed = trimmed.replace(
         /^Telemetry is turned off for your account\.\s+This means\s+(.+?)\s+does not collect any of your prompts,\s*content,\s*or model responses,\s*but will still collect general usage patterns\s*\(e\.g\.,\s*feature adoption,\s*active user counts\)\.?$/i,
-        '您的账户已关闭遥测功能。这意味着 $1 不会收集您的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用率、活跃用户数）。'
+        '你的账号已关闭遥测功能。这意味着 $1 不会收集你的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用率、活跃用户数）。'
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -2307,7 +2463,7 @@
         /^(.+?) needs (Accessibility|Screen Recording|both) to use your computer\.$/i,
         (_m, app, perm) => {
           const permCn = /^both$/i.test(perm) ? '辅助功能和屏幕录制权限' : (/^Accessibility$/i.test(perm) ? '辅助功能权限' : '屏幕录制权限');
-          return app + ' 需要' + permCn + '才能控制您的电脑。';
+          return app + ' 需要' + permCn + '才能控制你的电脑。';
         }
       );
       cacheSet(trimmed, fixed);
@@ -2574,7 +2730,7 @@
     }
 
     if (/^Conflicts with your configured Ask permission:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Conflicts with your configured Ask permission:\s*(.+)$/i, '与您配置的询问权限冲突：$1');
+      const fixed = trimmed.replace(/^Conflicts with your configured Ask permission:\s*(.+)$/i, '与你配置的询问权限冲突：$1');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -2595,7 +2751,7 @@
         'running this command': '运行此命令',
         'running this command outside the sandbox': '在沙盒外运行此命令',
         'using this mcp tool': '使用此 MCP 工具',
-        'a one-time administrator (uac) elevation': '一次性管理员 (UAC) 提权',
+        'a one-time administrator (uac) elevation': '一次性管理员（UAC）提权',
         'access to this resource': '访问此资源',
         'the browser agent to download a file': '浏览器智能体下载文件',
       };
@@ -2675,14 +2831,14 @@
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    if (/^Show\s+(\d+)\s+earlier\s+posts?(…|\.\.\.)?$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Show\s+(\d+)\s+earlier\s+posts?(…|\.\.\.)?$/i, (_m, n, ell) => '显示 ' + n + ' 条更早动态' + (ell || ''));
+    if (/^Show\s+(\d+)\s+earlier\s+posts?(…{1,2}|\.\.\.)?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Show\s+(\d+)\s+earlier\s+posts?(…{1,2}|\.\.\.)?$/i, (_m, n, ell) => '显示 ' + n + ' 条更早动态' + (ell ? '……' : ''));
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    if (/^Loading\s+earlier\s+posts?(?:…|\.\.\.)\s*\((\d+)\s+older\)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Loading\s+earlier\s+posts?(?:…|\.\.\.)\s*\((\d+)\s+older\)$/i, '正在加载更早动态…（共 $1 条更早）');
+    if (/^Loading\s+earlier\s+posts?(?:…{1,2}|\.\.\.)\s*\((\d+)\s+older\)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Loading\s+earlier\s+posts?(?:…{1,2}|\.\.\.)\s*\((\d+)\s+older\)$/i, '正在加载更早动态……（共 $1 条更早）');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -2840,11 +2996,14 @@
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    if (/^last\s+seen\s+(\d+)([mhd])\s+ago$/i.test(trimmed)) {
-      const unitMap = { m: '分钟', h: '小时', d: '天' };
-      const fixed = trimmed.replace(/^last\s+seen\s+(\d+)([mhd])\s+ago$/i, (_m, n, u) => '最近活跃于 ' + n + ' ' + unitMap[u.toLowerCase()] + '前');
-      cacheSet(trimmed, fixed);
-      return replaceTrimmed(text, trimmed, fixed);
+    if (/^last\s+seen\s+(.+\s+ago)$/i.test(trimmed)) {
+      const mLast = trimmed.match(/^last\s+seen\s+(.+\s+ago)$/i);
+      const relCn = mLast && translateRelativeTimeCn(mLast[1]);
+      if (relCn) {
+        const fixed = '最近活跃于' + (/^[0-9A-Za-z]/.test(relCn) ? ' ' : '') + relCn;
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
     }
 
     if (/^Runs\s+on\s+(.+)$/.test(trimmed)) {
@@ -2889,8 +3048,8 @@
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    if (/^Rendering\s+(.+?)…$/.test(trimmed)) {
-      const fixed = trimmed.replace(/^Rendering\s+(.+?)…$/, '正在渲染 $1…');
+    if (/^Rendering\s+(.+?)(?:…{1,2}|\.\.\.)$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Rendering\s+(.+?)(?:…{1,2}|\.\.\.)$/, '正在渲染 $1……');
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -3063,7 +3222,7 @@
     }
 
     if (/^Sorry, this account is ineligible to use (.+)$/.test(trimmed)) {
-      const fixed = trimmed.replace(/^Sorry, this account is ineligible to use (.+)$/, (_m, prod) => '抱歉，此账户无权使用 ' + prod);
+      const fixed = trimmed.replace(/^Sorry, this account is ineligible to use (.+)$/, (_m, prod) => '抱歉，此账号无权使用 ' + prod);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -3511,7 +3670,7 @@
       const targetKindMap236 = {
         'an Environment Variable': '环境变量',
         'a Network Secret': '网络密钥',
-        'another credential': '其他凭证',
+        'another credential': '其他凭据',
       };
       const unitMap236 = {
         key: '键名',
@@ -3531,7 +3690,7 @@
           } else if (targetKindMap236[ownerCn]) {
             ownerCn = targetKindMap236[ownerCn];
           }
-          return '环境变量“' + name + '”在当前作用域内已被 ' + ownerCn + ' 占用，请换一个' + (unitMap236[unit] || unit) + '，或' + (actMap236[act] || act) + '现有凭证。';
+          return '环境变量“' + name + '”在当前作用域内已被 ' + ownerCn + ' 占用，请换一个' + (unitMap236[unit] || unit) + '，或' + (actMap236[act] || act) + '现有凭据。';
         }
       );
       cacheSet(trimmed, fixed);
@@ -3852,7 +4011,7 @@
     if (/^Secret for a new ([^.!?\r\n]{1,60}) account$/.test(trimmed)) {
       const fixed = trimmed.replace(
         /^Secret for a new ([^.!?\r\n]{1,60}) account$/,
-        (_m, provider) => '新 ' + provider + ' 账户的密钥'
+        (_m, provider) => '新 ' + provider + ' 账号的密钥'
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -4194,8 +4353,8 @@
         .replace(/,\s+or\b/g, ' 或')
         .replace(/\bor\b/g, '或');
       const fixed = mAvailPlan[3]
-        ? '仅适用于' + paidPrefix + plansCn + ' 套餐，当前套餐未包含。'
-        : '仅适用于' + paidPrefix + plansCn + ' 套餐。';
+        ? '仅适用于' + paidPrefix + plansCn + ' 方案，当前方案未包含。'
+        : '仅适用于' + paidPrefix + plansCn + ' 方案。';
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -4335,7 +4494,7 @@
     if (/^([^\r\n]{1,80}) is no longer available\. Runs will fail until you pick another model\.?$/.test(trimmed)) {
       const fixed = trimmed.replace(
         /^([^\r\n]{1,80}) is no longer available\. Runs will fail until you pick another model\.?$/,
-        (_m, oldM) => oldM + ' 已不可用，在您选择其他模型之前运行将会失败。'
+        (_m, oldM) => oldM + ' 已不可用，在你选择其他模型之前运行将会失败。'
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -4344,7 +4503,7 @@
     if (/^You have (\d+) conversations in progress\. Updating will interrupt them, and they will automatically resume once the update completes\.?$/.test(trimmed)) {
       const fixed = trimmed.replace(
         /^You have (\d+) conversations in progress\. Updating will interrupt them, and they will automatically resume once the update completes\.?$/,
-        (_m, n) => '您当前有 ' + n + ' 个对话正在进行中。更新将会暂时中断这些对话，并在更新完成后自动恢复。'
+        (_m, n) => '你当前有 ' + n + ' 个对话正在进行中。更新将会暂时中断这些对话，并在更新完成后自动恢复。'
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -4353,7 +4512,7 @@
     if (/^You have (\d+) conversations in progress\. Updating will cancel them and you['’]ll need to manually restart them\.?$/.test(trimmed)) {
       const fixed = trimmed.replace(
         /^You have (\d+) conversations in progress\. Updating will cancel them and you['’]ll need to manually restart them\.?$/,
-        (_m, n) => '您当前有 ' + n + ' 个对话正在进行中。更新将会取消这些对话，您需要手动重新启动。'
+        (_m, n) => '你当前有 ' + n + ' 个对话正在进行中。更新将会取消这些对话，你需要手动重新启动。'
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);

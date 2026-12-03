@@ -98,7 +98,7 @@ try {
 const hudJs = fs.readFileSync(path.join(hudDistDir, 'computer', 'hud.js'), 'utf-8');
 check(
   'hud.js 汉化悬浮控制栏文案并严格保留 agy-hud: 控制台 IPC 协议令牌',
-  hudJs.includes('AGY 正在控制您的 Mac') &&
+  hudJs.includes('AGY 正在控制你的 Mac') &&
     hudJs.includes('<button id="stop">停止</button>') &&
     (hudJs.includes('<button id="resume">继续</button>') || hudJs.includes('>重新允许</button>')) &&
     hudJs.includes("end.textContent = '已停止';") &&
@@ -113,7 +113,7 @@ check(
   hudState.hudView({ agentActive: true, paused: true, pauseCause: 'user_takeover' }),
   {
     state: 'paused',
-    text: hudState.hudView.toString().includes('pauseCause') ? '您已接管 — 智能体已停止' : '智能体已暂停 — 您已接管控制',
+    text: hudState.hudView.toString().includes('pauseCause') ? '你已接管 — 智能体已停止' : '智能体已暂停 — 你已接管控制',
     visible: true,
   }
 );
@@ -244,7 +244,7 @@ const { translateString } = loadTranslatorSandbox();
 // Computer Use & Agents Live
 check('Computer Use 视图模式: Stage / Desktop', [translateString('Stage'), translateString('Desktop')], ['台前', '桌面']);
 check('Computer Use: Switch to This Computer', translateString('Switch to This Computer'), '切换到本机');
-check('Computer Use: Starting preview… (不夹生)', translateString('Starting preview…'), '正在启动预览…');
+check('Computer Use: Starting preview… (不夹生)', translateString('Starting preview…'), '正在启动预览……');
 check('Computer Use macOS 权限引导: ✓ macOS permissions granted', translateString('✓ macOS permissions granted'), '✓ 已授予 macOS 权限');
 check('Computer Use 暂停接管动态横幅', translateString('The agent is paused in Safari; its view keeps playing here. Resume to let it continue.'), '智能体已在 Safari 中暂停；其画面仍在此处实时播放。点击“恢复”即可让其继续操作。');
 check('Computer Use 窗口标题聚焦提示', translateString('GitHub · Agent: main (Focus this tile)'), 'GitHub · 智能体：main（聚焦此视图）');
@@ -256,7 +256,7 @@ check('Computer Use 策略隐藏原因动态提示', translateString('Hidden by 
 check('语音设置与听写状态: Voices / Voice dictation unavailable', [translateString('Voices'), translateString('Voice dictation unavailable')], ['音色列表', '语音听写不可用']);
 check('9 款新音色切换按钮: Use Cleo / Use Tari', [translateString('Use Cleo'), translateString('Use Tari')], ['使用 Cleo', '使用 Tari']);
 check('音色无障碍序号: Arlo, voice 1 of 9', translateString('Arlo, voice 1 of 9'), 'Arlo，第 1 / 9 个音色');
-check('语音转写重试动态提示: Retrying transcription (attempt 2)…', translateString('Retrying transcription (attempt 2)…'), '正在重试转写（第 2 次尝试）…');
+check('语音转写重试动态提示: Retrying transcription (attempt 2)…', translateString('Retrying transcription (attempt 2)…'), '正在重试转写（第 2 次尝试）……');
 check('麦克风缺失报错汉化', translateString('No microphone was found on this machine. Connect or enable an input device and try again.'), '未在此设备上检测到麦克风。请连接或启用音频输入设备后重试。');
 check('宿主机麦克风服务报错汉化', translateString('Host microphone server is unavailable'), '宿主机麦克风服务不可用');
 
@@ -271,11 +271,11 @@ check('快捷键方案: Keybinding Scheme / VS Code Default / Antigravity (AGY) 
   translateString('Keybinding Scheme'),
   translateString('VS Code Default'),
   translateString('Antigravity (AGY) Style'),
-], ['快捷键方案', 'VS Code 默认方案', 'Antigravity (AGY) 风格']);
+], ['快捷键方案', 'VS Code 默认方案', 'Antigravity（AGY）风格']);
 check('快捷键冲突提示: Conflicts with "Toggle Terminal"', translateString('Conflicts with "Toggle Terminal"'), '与“Toggle Terminal”冲突');
 
 // Marketplace Bundles & Source Review
-check('插件市场组合包: Bundles / Loading bundle', [translateString('Bundles'), translateString('Loading bundle')], ['插件组合包', '正在加载插件组合包...']);
+check('插件市场组合包: Bundles / Loading bundle', [translateString('Bundles'), translateString('Loading bundle')], ['插件组合包', '正在加载插件组合包……']);
 check('组合包安装完成通知: Added Cloud Pack and installed 3 plugins.', translateString('Added Cloud Pack and installed 3 plugins.'), '已添加 Cloud Pack 并安装 3 个插件。');
 check('源码安全审查弹窗标题与警示正文', [
   translateString('Review bundle before adding'),
@@ -289,8 +289,8 @@ check('源码安全审查弹窗标题与警示正文', [
 check('步骤计划卡片进度: Plan, 2 of 5 steps done', translateString('Plan, 2 of 5 steps done'), '计划：已完成 2 / 5 步');
 check('步骤计划失败摘要: 2/5 steps · 1 failed. Show plan', translateString('2/5 steps · 1 failed. Show plan'), '2/5 步 · 1 失败。显示计划');
 check('Remote SSH 登录归属动态提示', translateString("You're signing in on devbox. Your sign-in stays on that machine."), '你正在 devbox 上登录。登录状态将保存在该机器上。');
-check('顶配 Google AI Ultra 订阅状态说明汉化', translateString('You are subscribed to the best Google AI plan.'), '您已订阅最高等级的 Google AI 计划。');
-check('账户页 Your Plan 动态等级名称汉化', translateString('Your Plan: Google AI Ultra'), '您的计划：Google AI Ultra');
+check('顶配 Google AI Ultra 订阅状态说明汉化', translateString('You are subscribed to the best Google AI plan.'), '你已订阅最高等级的 Google AI 方案。');
+check('账号页 Your Plan 动态等级名称汉化', translateString('Your Plan: Google AI Ultra'), '当前方案：Google AI Ultra');
 check('Orchestrator (Carbon) 悬浮说明气泡汉化', translateString('Carbon that may offload routine steps to Hydrogen. Same Carbon-level quality, fewer tokens used.'), '由 Carbon 主导，可将常规步骤分流至 Hydrogen 执行。保持 Carbon 级输出质量，消耗更少 Token。');
 check('Orchestrator (Argon) 悬浮说明气泡汉化', translateString('Argon that may offload routine steps to Hydrogen. Same Argon-level quality, fewer tokens used.'), '由 Argon 主导，可将常规步骤分流至 Hydrogen 执行。保持 Argon 级输出质量，消耗更少 Token。');
 check('Orchestrator 动态模型组合正则兜底', translateString('Oxygen that may offload routine steps to Hydrogen. Same Oxygen-level quality, fewer tokens used.'), '由 Oxygen 主导，可将常规步骤分流至 Hydrogen 执行。保持 Oxygen 级输出质量，消耗更少 Token。');
@@ -342,7 +342,7 @@ check('防截胡回归: Canceled saving setup routine', translateString('Cancele
 check('防截胡回归: Canceled deletion of setup routine', translateString('Canceled deletion of setup routine'), '已取消删除配置例程');
 check('防夹生回归: Command prompt', translateString('Command prompt'), '命令提示符');
 check('历史高频修复守护: NEW -> 新 / Repo -> 仓库', [translateString('NEW'), translateString('Repo')], ['新', '仓库']);
-check('红线守护: 时间戳与模型名原样保留', [translateString('24m'), translateString('2m ago'), translateString('Gemini 3.8 Flash')], ['24m', '2m ago', 'Gemini 3.8 Flash']);
+check('红线守护: 裸时长与模型名保留，相对时间汉化', [translateString('24m'), translateString('2m ago'), translateString('Gemini 3.8 Flash')], ['24m', '2 分钟前', 'Gemini 3.8 Flash']);
 check('上下文压缩状态行: Compacting / Compacting · 5m 38s', [
   translateString('Compacting'),
   translateString('Compacting · 5m 38s'),
@@ -354,7 +354,7 @@ check('模型不可用自动重试状态行汉化', [
 check('浏览器子智能体耗时与思考状态行汉化', [
   translateString('Using browser (12s)'),
   translateString('Using browser · Thinking (15s)…'),
-], ['正在使用浏览器 (12s)', '正在使用浏览器 · 思考中 (15s)…']);
+], ['正在使用浏览器（12 秒）', '正在使用浏览器 · 思考中（15 秒）……']);
 check('Gemini 4 全系列模型悬浮说明气泡汉化 (Neon / Carbon / Argon / Hydrogen / Orchestrator Neon)', [
   translateString('For most deep reasoning and complex problems'),
   translateString('For your hardest, long-horizon tasks'),

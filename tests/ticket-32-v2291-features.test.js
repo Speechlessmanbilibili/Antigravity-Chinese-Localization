@@ -191,7 +191,7 @@ check('preload.js 包含 自动化空状态描述长句汉化', preloadSource.in
 check('preload.js 包含 第三方免责声明前序句汉化', preloadSource.includes('Google 不控制第三方开发者工具的可用性或功能。连接到你的 Antigravity 实例的第三方开发者工具数据可能会与 Google 共享。Google 将根据 Google 隐私权政策保护此类数据，详情请参阅：'), true);
 
 check('app.asar.ready 包含 暂无自动化 汉化', asarSource.includes('暂无自动化'), true);
-check('app.asar.ready 包含 搜索自定义项... 汉化', asarSource.includes('搜索自定义项...'), true);
+check('app.asar.ready 包含 搜索自定义项…… 汉化', asarSource.includes('搜索自定义项……'), true);
 check('app.asar.ready 包含 自动化空状态描述 汉化', asarSource.includes('按计划定时运行提示词，例如每天早晨汇总昨天的更改。运行记录将显示在此处。'), true);
 
 
