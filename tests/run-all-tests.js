@@ -85,6 +85,7 @@ const tests = [
   'v238-mcp-search-empty.test.js',
   'personal-typography.test.js',
   'personal-zh-polish.test.js',
+  'personal-pack-transform.test.js',
   'check-injection-syntax.js',
   'verify-ready-asar.js',
   'lf-line-endings.test.js',

@@ -20,11 +20,25 @@
     }
   }
 
+  // 个人打包期自动间距紧凑开关：源码与开发态默认关闭（保持上游测试兼容），打包脚本写入 app.asar.ready 时置为 true
+  const __AGY_PACK_AUTOSPACE_COMPACT__ = false;
+
+  // 仅移除汉字与拉丁字母或数字之间的单个半角空格，保留符号（/ . @ % +）、单位与中中分隔空格，交由 CSS text-autospace 自动排版
+  function compactCjkAsciiSpacing(str) {
+    if (!__AGY_PACK_AUTOSPACE_COMPACT__ || typeof str !== 'string' || !str.includes(' ')) {
+      return str;
+    }
+    return str
+      .replace(/([\u4e00-\u9fff]) ([A-Za-z0-9])/g, '$1$2')
+      .replace(/([A-Za-z0-9]) ([\u4e00-\u9fff])/g, '$1$2');
+  }
+
   // FIFO 有界字符串翻译缓存（彻底防止长期运行会话缓存锁死）
   const stringCache = new Map();
   const MAX_STRING_CACHE = 8000;
 
   function cacheSet(key, val) {
+    const stored = val === key ? val : compactCjkAsciiSpacing(val);
     if (stringCache.has(key)) {
       stringCache.delete(key);
     } else if (stringCache.size >= MAX_STRING_CACHE) {
@@ -33,15 +47,16 @@
         stringCache.delete(oldestKey);
       }
     }
-    stringCache.set(key, val);
+    stringCache.set(key, stored);
   }
 
   // 安全首尾空白保留替换：使用 indexOf + slice 彻底根除 String.prototype.replace 的 $$ / $& 模板注入漏洞
-  function replaceTrimmed(text, trimmed, fixed) {
-    if (text === trimmed) return fixed;
+  function replaceTrimmed(text, trimmed, fixed, skipCompact) {
+    const normalized = (skipCompact || fixed === trimmed) ? fixed : compactCjkAsciiSpacing(fixed);
+    if (text === trimmed) return normalized;
     const idx = text.indexOf(trimmed);
-    if (idx === -1) return fixed;
-    return text.slice(0, idx) + fixed + text.slice(idx + trimmed.length);
+    if (idx === -1) return normalized;
+    return text.slice(0, idx) + normalized + text.slice(idx + trimmed.length);
   }
 
   // 统一配额重置时长格式化（严格附带单词边界 \b，修复 "3 天ays" 并支持秒级单位）
@@ -239,9 +254,9 @@
       return text;
     }
 
-    // 1. O(1) FIFO 缓存命中
+    // 1. O(1) FIFO 缓存命中（写入缓存时已完成去空格归一化，命中直接跳过二次正则）
     if (stringCache.has(trimmed)) {
-      return replaceTrimmed(text, trimmed, stringCache.get(trimmed));
+      return replaceTrimmed(text, trimmed, stringCache.get(trimmed), true);
     }
 
     // 2. 精确区分全大写角标 "NEW"（译为 "新"）与常规按钮 "New"（译为 "新建"）
@@ -5544,13 +5559,13 @@
   const MENTION_CATEGORIES = new Set([
     'Rules', '规则',
     'Conversation', '对话',
-    'PDF Document', 'PDF 文档',
-    'MCP Resource', 'MCP 资源',
+    'PDF Document', 'PDF 文档', 'PDF文档',
+    'MCP Resource', 'MCP 资源', 'MCP资源',
     'Browser Page', '浏览器页面',
     'Browser Text', '浏览器文本',
     'Directory', '目录',
-    'Git Commit', 'Git 提交',
-    'Git Diff', 'Git 差异'
+    'Git Commit', 'Git 提交', 'Git提交',
+    'Git Diff', 'Git 差异', 'Git差异'
   ]);
 
   const SWARM_PROTECTED_CLASSES = [

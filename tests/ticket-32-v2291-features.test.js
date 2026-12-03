@@ -127,8 +127,8 @@ check('preload.js 包含 第三方开发者工具免责声明汉化', preloadSou
 check('preload.js 包含 plugin for Antigravity 通用动态正则', preloadSource.includes('Antigravity 的 $1 插件'), true);
 check('preload.js 包含 OAuth 浏览器授权通用动态正则', preloadSource.includes('首次调用 $1 工具时会打开浏览器窗口以授权你的工作区。'), true);
 
-check('app.asar.ready 包含 Notion 插件描述汉化', asarSource.includes('通过 Notion MCP 服务器将 Antigravity 连接到你的 Notion 工作区'), true);
-check('app.asar.ready 包含 Stripe 插件描述汉化', asarSource.includes('接受在线付款并拓展业务。Stripe 官方 MCP 服务器让 AI 智能体能够管理客户'), true);
+check('app.asar.ready 包含 Notion 插件描述汉化', asarSource.includes('通过Notion MCP服务器将Antigravity连接到你的Notion工作区'), true);
+check('app.asar.ready 包含 Stripe 插件描述汉化', asarSource.includes('接受在线付款并拓展业务。Stripe官方MCP服务器让AI智能体能够管理客户'), true);
 check('app.asar.ready 包含 第三方开发者工具免责声明汉化', asarSource.includes('Google 不控制第三方开发者工具的可用性或功能'), true);
 
 // 4. 原生上下文菜单（项目文件夹与对话列表右键）校验

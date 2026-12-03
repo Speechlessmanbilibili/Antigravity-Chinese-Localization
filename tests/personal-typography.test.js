@@ -157,10 +157,24 @@ const splitIdx = css.indexOf('code,');
 const enablePart = css.slice(0, splitIdx);
 const excludePart = css.slice(splitIdx);
 
-check('启用区块包含聊天输入框与可编辑区', enablePart.includes('textarea') && enablePart.includes('[contenteditable="true"]'), true);
-check('排除区块包含 code / pre / monaco / xterm / katex',
+check(
+  '启用区块包含聊天输入框、表单控件、对话框与伪元素',
+  enablePart.includes('textarea') &&
+  enablePart.includes('[contenteditable="true"]') &&
+  enablePart.includes('select') &&
+  enablePart.includes('option') &&
+  enablePart.includes('dialog') &&
+  enablePart.includes('::placeholder') &&
+  enablePart.includes('::before') &&
+  enablePart.includes('::after'),
+  true
+);
+check('排除区块包含 code / pre / kbd 及其伪元素与 monaco / xterm / katex',
   excludePart.includes('code,') &&
+  excludePart.includes('code::before') &&
   excludePart.includes('pre,') &&
+  excludePart.includes('pre::before') &&
+  excludePart.includes('kbd::before') &&
   excludePart.includes('.monaco-editor') &&
   excludePart.includes('.xterm') &&
   excludePart.includes('.katex'),
