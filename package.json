@@ -16,6 +16,7 @@
     "status": "node localize.js --check-status",
     "build:ready": "node scripts/build-ready.js",
     "export:i18n": "node scripts/export-i18n-corpus.js",
+    "pack:personal": "node scripts/pack-personal-asar.js",
     "test": "node tests/run-all-tests.js"
   }
 }

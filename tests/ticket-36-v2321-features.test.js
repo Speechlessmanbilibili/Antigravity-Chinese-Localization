@@ -152,8 +152,8 @@ check('app.asar.ready 包含 项目设置副标题汉化', asarSource.includes('
 check('app.asar.ready 包含 对话名称 映射', asarSource.includes('对话名称'), true);
 check('app.asar.ready 包含 对话 ID 映射', asarSource.includes('对话 ID'), true);
 check('app.asar.ready 包含 替换为新建 映射', asarSource.includes('替换为新建'), true);
-check('app.asar.ready 包含 Google Workspace 2.32.1 标语', asarSource.includes('连接到 Google Workspace，包括 Google 文档、表格、幻灯片、云端硬盘、日历和 Gmail。'), true);
-check('app.asar.ready 包含 Gmail 插件描述汉化', asarSource.includes('在 Gmail 中搜索、阅读、起草和发送电子邮件。'), true);
+check('app.asar.ready 包含 Google Workspace 2.32.1 标语', asarSource.includes('连接到Google Workspace，包括Google文档、表格、幻灯片、云端硬盘、日历和Gmail。'), true);
+check('app.asar.ready 包含 Gmail 插件描述汉化', asarSource.includes('在Gmail中搜索、阅读、起草和发送电子邮件。'), true);
 check('app.asar.ready 包含 通过 /btw 提问 汉化', asarSource.includes('通过 /btw 提问'), true);
 check('app.asar.ready 包含 暂无自动化 汉化', asarSource.includes('暂无自动化'), true);
 

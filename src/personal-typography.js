@@ -14,14 +14,20 @@
   // 强制同步的简体中文文档语言标识，用于激活字体简中字形与中文断行避头尾规则
   const TARGET_HTML_LANG = 'zh-CN';
 
-  // 中文排版增强样式：界面与对话输入框全量启用，仅排除代码、终端与数学公式等语义区域
+  // 中文排版增强样式：界面正文、表单控件、对话框、输入框与伪元素全量启用，仅排除代码、终端与数学公式等语义区域
   const TYPOGRAPHY_CSS = [
     ':root,',
     'body,',
     'button,',
     'input,',
     'textarea,',
-    '[contenteditable="true"] {',
+    'select,',
+    'option,',
+    'dialog,',
+    '[contenteditable="true"],',
+    '::placeholder,',
+    '::before,',
+    '::after {',
     '  text-spacing-trim: trim-start;',
     '  text-autospace: normal;',
     '  font-kerning: normal;',
@@ -29,10 +35,16 @@
     '',
     'code,',
     'code *,',
+    'code::before,',
+    'code::after,',
     'pre,',
     'pre *,',
+    'pre::before,',
+    'pre::after,',
     'kbd,',
     'kbd *,',
+    'kbd::before,',
+    'kbd::after,',
     'samp,',
     'samp *,',
     'var,',
