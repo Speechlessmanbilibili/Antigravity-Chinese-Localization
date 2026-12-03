@@ -92,13 +92,13 @@ const staticChecks = [
   ['Paid Pro', '付费版 Pro'],
   ['Paid Ultra', '付费版 Ultra'],
   ['Upgrade for access', '升级以获取访问权限'],
-  ['Not available on your plan', '当前套餐暂不支持'],
+  ['Not available on your plan', '当前方案暂不支持'],
   [', not available, opens in your browser', '，暂不可用，将在浏览器中打开'],
   ['(opens in your browser)', '（将在浏览器中打开）'],
   [' (opens in your browser)', ' （将在浏览器中打开）'],
   [
     'Available on paid Google AI Pro and Ultra plans. Not included with your current plan.',
-    '仅适用于付费版 Google AI Pro 和 Ultra 套餐，当前套餐未包含。',
+    '仅适用于付费版 Google AI Pro 和 Ultra 方案，当前方案未包含。',
   ],
   ['Starter Quota', '入门配额'],
   ['Higher limits on AI Pro', '升级 AI Pro 获取更高额度'],
@@ -109,7 +109,7 @@ const staticChecks = [
   ['Upgrade to Google AI Pro', '升级至 Google AI Pro'],
   ['Upgrade to Google AI Ultra', '升级至 Google AI Ultra'],
   ['Upgrade for highest rate limits', '升级以获取最高速率限额'],
-  ['View plans', '查看套餐'],
+  ['View plans', '查看方案'],
 
   // 远程自动化对话卡片与编辑入口
   ['Edit in chat', '在对话中编辑'],
@@ -137,8 +137,8 @@ const staticChecks = [
   ['Sign-in is currently unavailable.', '当前无法使用登录功能。'],
   ['Add & apply', '添加并应用'],
   ['Enable & apply', '启用并应用'],
-  ['Adding...', '正在添加...'],
-  ['Enabling...', '正在启用...'],
+  ['Adding...', '正在添加……'],
+  ['Enabling...', '正在启用……'],
   ['Unnamed Theme', '未命名主题'],
   ["Couldn't load link title", '无法加载链接标题'],
   ["You don't have access to this link, so its title couldn't be added.", '你没有此链接的访问权限，因此无法添加其标题。'],
@@ -162,31 +162,31 @@ const dynamicChecks = [
   // Issue #110 套餐泛化规则（覆盖单/多套餐、是否含 paid、or/牛津逗号、单句变体及 $& 字符安全）
   [
     'Available on paid Google AI Ultra plan. Not included with your current plan.',
-    '仅适用于付费版 Google AI Ultra 套餐，当前套餐未包含。',
+    '仅适用于付费版 Google AI Ultra 方案，当前方案未包含。',
   ],
   [
     'Available on paid Google AI Pro plan. Not included with your current plan.',
-    '仅适用于付费版 Google AI Pro 套餐，当前套餐未包含。',
+    '仅适用于付费版 Google AI Pro 方案，当前方案未包含。',
   ],
   [
     'Available on Google AI Pro and Ultra plans. Not included with your current plan.',
-    '仅适用于 Google AI Pro 和 Ultra 套餐，当前套餐未包含。',
+    '仅适用于 Google AI Pro 和 Ultra 方案，当前方案未包含。',
   ],
   [
     'Available on paid Google AI Pro or Ultra plans. Not included with your current plan.',
-    '仅适用于付费版 Google AI Pro 或 Ultra 套餐，当前套餐未包含。',
+    '仅适用于付费版 Google AI Pro 或 Ultra 方案，当前方案未包含。',
   ],
   [
     'Available on paid Google AI Pro, Ultra, and Enterprise plans. Not included with your current plan.',
-    '仅适用于付费版 Google AI Pro, Ultra 和 Enterprise 套餐，当前套餐未包含。',
+    '仅适用于付费版 Google AI Pro, Ultra 和 Enterprise 方案，当前方案未包含。',
   ],
   [
     'Available on paid Google AI Pro and Ultra plans.',
-    '仅适用于付费版 Google AI Pro 和 Ultra 套餐。',
+    '仅适用于付费版 Google AI Pro 和 Ultra 方案。',
   ],
   [
     'Available on paid Plan $& and Ultra plans. Not included with your current plan.',
-    '仅适用于付费版 Plan $& 和 Ultra 套餐，当前套餐未包含。',
+    '仅适用于付费版 Plan $& 和 Ultra 方案，当前方案未包含。',
   ],
 
   // 通用提供商链接标题解析错误

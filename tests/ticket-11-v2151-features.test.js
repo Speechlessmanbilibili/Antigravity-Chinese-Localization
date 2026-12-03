@@ -139,7 +139,7 @@ check('localize.js 包含 Collapse All Folders 映射', localizeSource.includes(
 // 10. 项目专属权限与全局继承校验 (Project Permissions & Inherit Global)
 console.log('\n--- 项目专属权限与全局继承校验 ---');
 check('preload.js 包含 Inherit Global 映射', preloadSource.includes('"Inherit Global": "继承全局"'), true);
-check('preload.js 包含 Inherits your Global Permissions 选项简介映射', preloadSource.includes('"Inherits your Global Permissions when working in this project.": "在此项目中工作时继承您的全局权限。"'), true);
+check('preload.js 包含 Inherits your Global Permissions 选项简介映射', preloadSource.includes('"Inherits your Global Permissions when working in this project.": "在此项目中工作时继承你的全局权限。"'), true);
 check('preload.js 包含项目继承完整句映射', preloadSource.includes('"Also includes Global Permissions when working in this project."'), true);
 check('行为级校验: Also includes Global Permissions 完整句汉化', translateString('Also includes Global Permissions when working in this project.'), '在当前项目中工作时，亦继承全局权限配置。');
 check('preload.js 包含 Manually customize individual settings. 映射', preloadSource.includes('"Manually customize individual settings.": "手动自定义各项独立设置。"'), true);
@@ -147,7 +147,7 @@ check('preload.js 包含 Permission Preset 映射', preloadSource.includes('"Per
 check('preload.js 包含 Terminal Command Auto Execution 映射', preloadSource.includes('"Terminal Command Auto Execution": "终端命令自动执行"'), true);
 
 check('localize.js 包含 Inherit Global 映射', localizeSource.includes('"Inherit Global": "继承全局"'), true);
-check('localize.js 包含 Inherits your Global Permissions 选项简介映射', localizeSource.includes('"Inherits your Global Permissions when working in this project.": "在此项目中工作时继承您的全局权限。"'), true);
+check('localize.js 包含 Inherits your Global Permissions 选项简介映射', localizeSource.includes('"Inherits your Global Permissions when working in this project.": "在此项目中工作时继承你的全局权限。"'), true);
 check('模块化词库包含项目继承完整句映射', localizeSource.includes('"Also includes Global Permissions when working in this project."'), true);
 check('模块化词库已清除单残片全局污染键', !localizeSource.includes('"when working in this project.": "配置。"'), true);
 check('localize.js 包含 Manually customize individual settings. 映射', localizeSource.includes('"Manually customize individual settings.": "手动自定义各项独立设置。"'), true);
@@ -155,7 +155,7 @@ check('localize.js 包含 Permission Preset 映射', localizeSource.includes('"P
 check('localize.js 包含 Terminal Command Auto Execution 映射', localizeSource.includes('"Terminal Command Auto Execution": "终端命令自动执行"'), true);
 
 
-check('行为级验证: See all (12) 动态翻译', translateString('See all (12)'), '查看全部 (12)');
+check('行为级验证: See all (12) 动态翻译', translateString('See all (12)'), '查看全部（12）');
 check('行为级验证: Fold lines 10-25 动态翻译', translateString('Fold lines 10-25'), '折叠第 10-25 行');
 
 console.log('\n========================================');

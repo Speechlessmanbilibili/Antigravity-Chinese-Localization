@@ -46,7 +46,7 @@ console.log('=== 开始执行 Ticket 59 智能体错误卡片提示汉化测试 
 check(
   '错误卡片正文段落汉化',
   translateString('You can prompt the model to try again or start a new conversation if the error persists.'),
-  '您可以提示模型重试，若错误持续出现，请发起新对话。'
+  '你可以提示模型重试，若错误持续出现，请发起新对话。'
 );
 check(
   '故障排除链接文字汉化',
@@ -97,7 +97,7 @@ check('整句组合（含正文）命中', tryCombinedSentenceTranslation(p2), t
 check(
   '整句组合首段拆分正确',
   p2.childNodes[0].nodeValue,
-  '您可以提示模型重试，若错误持续出现，请发起新对话。更多帮助请参阅我们的'
+  '你可以提示模型重试，若错误持续出现，请发起新对话。更多帮助请参阅我们的'
 );
 check('整句组合链接节点替换为中文', p2.childNodes[1].firstChild.nodeValue, '故障排除指南');
 check('整句组合尾段拆分正确', p2.childNodes[2].nodeValue, '。');

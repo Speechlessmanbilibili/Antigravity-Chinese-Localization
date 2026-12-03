@@ -58,12 +58,12 @@ check(
 check(
   '技能卡 swarm_narrator',
   translateString("ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this."),
-  '仅用于简介中声明自己是旁白的 native-swarm 工作者。它监视看板，维护用户「概览」（view.json）背后的事实数据。协调器与其他工作者请勿加载本技能。'
+  '仅用于简介中声明自己是旁白的 native-swarm 工作者。它监视看板，维护用户“概览”（view.json）背后的事实数据。协调器与其他工作者请勿加载本技能。'
 );
 check(
   '技能卡 swarm_pane',
   translateString("What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline. Load it before you brief and add the first workers to a swarm."),
-  '协调器写入的内容，用于让 Swarm 界面的「概览」展示 Swarm 目标、工作分组与截图时间线。在为 Swarm 撰写简介并加入首批工作者之前加载本技能。'
+  '协调器写入的内容，用于让 Swarm 界面的“概览”展示 Swarm 目标、工作分组与截图时间线。在为 Swarm 撰写简介并加入首批工作者之前加载本技能。'
 );
 
 // -----------------------------------------------------------------------------
@@ -92,7 +92,7 @@ const marketplaceCopy = [
   ['Add authentication and user management with Clerk. Skills for setup, frameworks, organizations, billing, webhooks, and testing, plus the Clerk MCP server.', '使用 Clerk 添加身份验证和用户管理。包含用于配置、框架集成、组织、计费、Webhook 与测试的技能，以及 Clerk MCP 服务器。'],
   ['Build, test, and manage n8n workflows and Agents through your instance MCP server. Use official skills for node setup, credentials, and debugging.', '通过 n8n 实例的 MCP 服务器构建、测试和管理工作流及智能体。使用官方技能进行节点配置、凭据管理和调试。'],
   ["Salaries, jobs & career advice. Levels.fyi is your career companion to ensure you get paid fairly and find jobs you'll love.", '通过 Levels.fyi 查看薪酬和职位信息、获取职业建议，了解合理薪资并寻找心仪工作。'],
-  ['Read-only marketing analytics: report spend, conversions, CPA and ROAS across ad platforms, GA4 and Search Console. It never changes your accounts.', '只读营销分析：跨广告平台、GA4 和 Search Console 汇总支出、转化、单次转化费用（CPA）和广告支出回报率（ROAS），不会更改你的账户数据。'],
+  ['Read-only marketing analytics: report spend, conversions, CPA and ROAS across ad platforms, GA4 and Search Console. It never changes your accounts.', '只读营销分析：跨广告平台、GA4 和 Search Console 汇总支出、转化、单次转化费用（CPA）和广告支出回报率（ROAS），不会更改你的账号数据。'],
   ['Manage Any.do personal tasks, workspace boards and sections, subtasks, reminders, and connected calendar events from your agent.', '通过智能体管理 Any.do 的个人任务、工作区看板和分区、子任务、提醒及已连接的日历活动。'],
   ['Search European procurement data and manage your tender pipeline.', '检索欧洲采购数据并管理投标流程。'],
   ['Research U.S. case law, statutes, regulations, and court rules. Find authorities, check quotations against opinions, and see how later courts cite a case.', '检索美国判例、成文法、法规和法院规则。查找权威依据，对照判决意见核验引文，查看后续判决如何引用案件。'],
@@ -146,7 +146,7 @@ const misc = [
   ['Open in Cider', '在 Cider 中打开'],
   ["Couldn't connect", '无法连接'],
   ['Method not found', '方法不存在'],
-  ['Skipping...', '正在跳过...'],
+  ['Skipping...', '正在跳过……'],
   ['script source must not be empty', '脚本源码不能为空'],
 ];
 for (const [en, zh] of misc) check(en, translateString(en), zh);
@@ -217,7 +217,7 @@ check(
   translateString('Recording shortcut for Open Chat. Press keys to bind, Enter to save, Escape to cancel.'),
   '正在为 Open Chat 录制快捷键。按下按键绑定，Enter 保存，Escape 取消。'
 );
-check('Press keys 占位', translateString('Press keys...'), '请按下按键...');
+check('Press keys 占位', translateString('Press keys...'), '请按下按键……');
 
 // -----------------------------------------------------------------------------
 // 5. 幂等性

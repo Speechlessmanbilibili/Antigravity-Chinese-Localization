@@ -520,8 +520,8 @@ const menuTranslationMap = {
   'Docs': '使用文档',
   'Toggle Developer Tools': '开发者工具',
   'Check for Updates': '检查更新',
-  'Checking for Updates...': '正在检查更新...',
-  'Downloading Update...': '正在下载更新...',
+  'Checking for Updates...': '正在检查更新……',
+  'Downloading Update...': '正在下载更新……',
   'Restart to Update': '重启以应用更新',
   'Undo': '撤销',
   'Redo': '重做',
@@ -659,12 +659,12 @@ const menuTranslationMap = {
   'Disconnect': '断开连接',
   'Stop Server': '停止服务端',
   'Stop SSH Server': '停止 SSH 服务端',
-  'Stop SSH Server…': '停止 SSH 服务端…',
+  'Stop SSH Server…': '停止 SSH 服务端……',
   'Restart SSH Server': '重启 SSH 服务端',
-  'SSH Host…': 'SSH 主机…',
-  'SSH Host...': 'SSH 主机...',
+  'SSH Host…': 'SSH 主机……',
+  'SSH Host...': 'SSH 主机……',
   'Connect to SSH Host': '连接到 SSH 主机',
-  'Connect to SSH Host…': '连接到 SSH 主机…',
+  'Connect to SSH Host…': '连接到 SSH 主机……',
   'Side Question Selection': '针对所选内容发起侧边提问',
   'Quote Selection': '引用所选内容',
   'Open in Code Search': '在代码搜索中打开',
@@ -702,8 +702,8 @@ const menuTranslationMap = {
   'Subtitle': '副标题',
   'Move to Project': '移动到项目',
   'Move to Workspace': '移动到工作区',
-  'New Project...': '新建项目...',
-  'New Workspace...': '新建工作区...',
+  'New Project...': '新建项目……',
+  'New Workspace...': '新建工作区……',
   'Remove from Project': '从项目中移除',
   'Remove from Workspace': '从工作区中移除',
   'Continue as a New Conversation': '作为新对话继续',
@@ -799,7 +799,7 @@ function translateMenu(menuItem) {
       replaceInFile(
         loadingOverlayPath,
         '<div class="text">Loading Antigravity</div>',
-        '<div class="text">正在加载 Antigravity...</div>'
+        '<div class="text">正在加载 Antigravity……</div>'
       );
     }
     if (overlayContent.includes("minimize: 'Minimize'")) {
@@ -817,12 +817,12 @@ function translateMenu(menuItem) {
     replaceInFile(
       splashPath,
       '<div>Setting up WSL: ${escapeHtml(distro)}</div>',
-      '<div>正在配置 WSL: ${escapeHtml(distro)}</div>'
+      '<div>正在配置 WSL：${escapeHtml(distro)}</div>'
     );
     replaceInFile(
       splashPath,
       "document.getElementById('status').textContent = ${JSON.stringify(text)}",
-      "document.getElementById('status').textContent = ${JSON.stringify(typeof text === 'string' ? (text.includes('Downloading the Antigravity binary') ? '正在下载 Antigravity 二进制组件…' : (text.startsWith('Installing into ') ? text.replace('Installing into ', '正在安装到 ') : text)) : text)}"
+      "document.getElementById('status').textContent = ${JSON.stringify(typeof text === 'string' ? (text.includes('Downloading the Antigravity binary') ? '正在下载 Antigravity 二进制组件……' : (text.startsWith('Installing into ') ? text.replace('Installing into ', '正在安装到 ') : text)) : text)}"
     );
   }
 
@@ -1011,12 +1011,12 @@ const contextMenuTranslationMap = {
   'Disconnect': '断开连接',
   'Stop Server': '停止服务端',
   'Stop SSH Server': '停止 SSH 服务端',
-  'Stop SSH Server…': '停止 SSH 服务端…',
+  'Stop SSH Server…': '停止 SSH 服务端……',
   'Restart SSH Server': '重启 SSH 服务端',
-  'SSH Host…': 'SSH 主机…',
-  'SSH Host...': 'SSH 主机...',
+  'SSH Host…': 'SSH 主机……',
+  'SSH Host...': 'SSH 主机……',
   'Connect to SSH Host': '连接到 SSH 主机',
-  'Connect to SSH Host…': '连接到 SSH 主机…',
+  'Connect to SSH Host…': '连接到 SSH 主机……',
   'Side Question Selection': '针对所选内容发起侧边提问',
   'Quote Selection': '引用所选内容',
   'Open in Code Search': '在代码搜索中打开',
@@ -1053,8 +1053,8 @@ const contextMenuTranslationMap = {
   'Subtitle': '副标题',
   'Move to Project': '移动到项目',
   'Move to Workspace': '移动到工作区',
-  'New Project...': '新建项目...',
-  'New Workspace...': '新建工作区...',
+  'New Project...': '新建项目……',
+  'New Workspace...': '新建工作区……',
   'Remove from Project': '从项目中移除',
   'Remove from Workspace': '从工作区中移除',
   'Continue as a New Conversation': '作为新对话继续',
@@ -1153,7 +1153,7 @@ function translateContextLabel(lbl) {
     replaceInFile(mainPath, "await electron_1.dialog.showErrorBox('Startup failed', msg);", "await electron_1.dialog.showErrorBox('启动失败', msg);");
     replaceInFile(mainPath, "await electron_1.dialog.showErrorBox('Binary not found', msg);", "await electron_1.dialog.showErrorBox('未找到核心二进制组件', msg);");
     replaceInFile(mainPath, "title: 'Confirm Quit',", "title: '确认退出',");
-    replaceInFile(mainPath, "message: 'Are you sure you want to quit?',", "message: '您确定要退出吗？',");
+    replaceInFile(mainPath, "message: 'Are you sure you want to quit?',", "message: '你确定要退出吗？',");
     replaceInFile(mainPath, "detail: 'There may be agents or background tasks running.',", "detail: '可能还有智能体或后台任务正在运行。',");
     replaceInFile(mainPath, "buttons: ['Cancel', 'Quit'],", "buttons: ['取消', '退出'],");
     replaceInFile(mainPath, "label: 'New Window',", "label: '新建窗口',");
@@ -1162,15 +1162,15 @@ function translateContextLabel(lbl) {
     replaceInFile(mainPath, "label: 'Quit',", "label: '退出',");
   }
 
-  // 9.1. Localize dist/webauthn.js (Passkey 账户选择对话框)
+  // 9.1. Localize dist/webauthn.js (Passkey 账号选择对话框)
   const webAuthnPath = path.join(targetExtractDir, 'dist', 'webauthn.js');
   if (fs.existsSync(webAuthnPath)) {
     replaceInFile(webAuthnPath, "title: 'Choose a Passkey',", "title: '选择通行密钥',");
     replaceInFile(webAuthnPath, "message: `Sign in to ${rpLabel}`,", "message: `登录到 ${rpLabel}`,");
-    replaceInFile(webAuthnPath, "detail: 'Select a passkey account to continue:',", "detail: '请选择一个通行密钥账户以继续：',");
+    replaceInFile(webAuthnPath, "detail: 'Select a passkey account to continue:',", "detail: '请选择一个通行密钥账号以继续：',");
     replaceInFile(webAuthnPath, "buttons: [...accountLabels, 'Cancel'],", "buttons: [...accountLabels, '取消'],");
     replaceInFile(webAuthnPath, "const rpLabel = details.relyingPartyId || 'this site';", "const rpLabel = details.relyingPartyId || '此站点';");
-    replaceInFile(webAuthnPath, "return `Account ${index + 1}`;", "return `账户 ${index + 1}`;");
+    replaceInFile(webAuthnPath, "return `Account ${index + 1}`;", "return `账号 ${index + 1}`;");
   }
 
   // 9.2. Localize dist/cablev2.js (Passkey 二维码弹窗与底部按钮)
@@ -1182,8 +1182,8 @@ function translateContextLabel(lbl) {
     replaceInFile(cableV2Path, '<p id="status" class="mechanism-desc">Scan this QR code with the camera on the device that has your passkey for ${safeRpId}</p>', '<p id="status" class="mechanism-desc">用存有 ${safeRpId} 通行密钥的设备相机扫描此二维码</p>');
     replaceInFile(cableV2Path, '<button type="button" class="cancel-btn" onclick="window.close()">Cancel</button>', '<button type="button" class="cancel-btn" onclick="window.close()">取消</button>');
     replaceInFile(cableV2Path, "title: 'Passkeys',", "title: '通行密钥',");
-    replaceInFile(cableV2Path, "modal?.updateStatus('Connecting to your device…');", "modal?.updateStatus('正在连接你的设备…');");
-    replaceInFile(cableV2Path, "modal?.updateStatus('Verify on your device to continue…');", "modal?.updateStatus('请在你的设备上验证以继续…');");
+    replaceInFile(cableV2Path, "modal?.updateStatus('Connecting to your device…');", "modal?.updateStatus('正在连接你的设备……');");
+    replaceInFile(cableV2Path, "modal?.updateStatus('Verify on your device to continue…');", "modal?.updateStatus('请在你的设备上验证以继续……');");
   }
 
   // 10. Localize dist/updater.js (Update Notifications, Dialogs & macOS Menu State Machine)
@@ -1204,17 +1204,17 @@ function translateContextLabel(lbl) {
 };`,
         `const MENU_UPDATE_STEP_LABELS = {
     [MenuUpdateStep.CheckForUpdates]: '检查更新',
-    [MenuUpdateStep.CheckingForUpdates]: '正在检查更新...',
-    [MenuUpdateStep.DownloadingUpdate]: '正在下载更新...',
+    [MenuUpdateStep.CheckingForUpdates]: '正在检查更新……',
+    [MenuUpdateStep.DownloadingUpdate]: '正在下载更新……',
     [MenuUpdateStep.RestartToUpdate]: '重启以应用更新',
 };
 exports.updateActions = {
     [MenuUpdateStep.CheckForUpdates]: () => checkForUpdates(true),
     '检查更新': () => checkForUpdates(true),
     [MenuUpdateStep.CheckingForUpdates]: undefined,
-    '正在检查更新...': undefined,
+    '正在检查更新……': undefined,
     [MenuUpdateStep.DownloadingUpdate]: undefined,
-    '正在下载更新...': undefined,
+    '正在下载更新……': undefined,
     [MenuUpdateStep.RestartToUpdate]: () => void quitAndInstall(),
     '重启以应用更新': () => void quitAndInstall(),
 };`
@@ -1230,17 +1230,17 @@ exports.updateActions = {
 };`,
         `const MENU_UPDATE_STEP_LABELS = {
     [MenuUpdateStep.CheckForUpdates]: '检查更新',
-    [MenuUpdateStep.CheckingForUpdates]: '正在检查更新...',
-    [MenuUpdateStep.DownloadingUpdate]: '正在下载更新...',
+    [MenuUpdateStep.CheckingForUpdates]: '正在检查更新……',
+    [MenuUpdateStep.DownloadingUpdate]: '正在下载更新……',
     [MenuUpdateStep.RestartToUpdate]: '重启以应用更新',
 };
 exports.updateActions = {
     [MenuUpdateStep.CheckForUpdates]: () => checkForUpdates(true),
     '检查更新': () => checkForUpdates(true),
     [MenuUpdateStep.CheckingForUpdates]: undefined,
-    '正在检查更新...': undefined,
+    '正在检查更新……': undefined,
     [MenuUpdateStep.DownloadingUpdate]: undefined,
-    '正在下载更新...': undefined,
+    '正在下载更新……': undefined,
     [MenuUpdateStep.RestartToUpdate]: () => quitAndInstall(),
     '重启以应用更新': () => quitAndInstall(),
 };`
@@ -1259,12 +1259,12 @@ exports.updateActions = {
   const wizardHtmlPath = path.join(targetExtractDir, 'dist', 'ideInstall', 'wizardHtml.js');
   if (fs.existsSync(wizardHtmlPath)) {
     replaceInFile(wizardHtmlPath, '<title>Welcome to Antigravity</title>', '<title>欢迎使用 Antigravity</title>');
-    replaceInFile(wizardHtmlPath, 'Setting up…', '正在配置…');
+    replaceInFile(wizardHtmlPath, 'Setting up…', '正在配置……');
     replaceInFile(wizardHtmlPath, '<h1>Welcome to the new Antigravity!</h1>', '<h1>欢迎使用全新 Antigravity！</h1>');
     replaceInFile(
       wizardHtmlPath,
       "<p>Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named <b>Antigravity IDE</b>.</p>",
-      "<p>Antigravity 经过全面重构，赋予智能体更强大的原生能力。如果您仍需要代码编辑器，可单独下载独立应用 <b>Antigravity IDE</b>。</p>"
+      "<p>Antigravity 经过全面重构，赋予智能体更强大的原生能力。如果你仍需要代码编辑器，可单独下载独立应用 <b>Antigravity IDE</b>。</p>"
     );
     replaceInFile(wizardHtmlPath, '<span>Download the Antigravity IDE</span>', '<span>下载 Antigravity IDE</span>');
     replaceInFile(wizardHtmlPath, '<button class="btn-primary" id="btn-skip">Explore the new Antigravity</button>', '<button class="btn-primary" id="btn-skip">探索全新 Antigravity</button>');
@@ -1296,7 +1296,7 @@ exports.updateActions = {
   if (fs.existsSync(webviewSecurityPath)) {
     replaceInFile(webviewSecurityPath, "insecure: 'Not secure',", "insecure: '不安全',");
     replaceInFile(webviewSecurityPath, "dangerous: '⚠ Not secure',", "dangerous: '⚠ 不安全',");
-    replaceInFile(webviewSecurityPath, "'Your connection to this site is not secure',", "'您与此网站的连接不安全',");
+    replaceInFile(webviewSecurityPath, "'Your connection to this site is not secure',", "'你与此网站的连接不安全',");
     replaceInFile(
       webviewSecurityPath,
       `    'You should not enter any sensitive information on this site (for ' +
@@ -1309,7 +1309,7 @@ exports.updateActions = {
       webviewSecurityPath,
       `        'Your information (for example, passwords or credit card numbers) is ' +
             'private when it is sent to this site.',`,
-      `        '您的信息（例如密码或信用卡号）在发送到此网站时受隐私保护。',`
+      `        '你的信息（例如密码或信用卡号）在发送到此网站时受隐私保护。',`
     );
     replaceInFile(webviewSecurityPath, "'Connection security information is not available for this page'", "'无法获取此页面的连接安全信息'");
     replaceInFile(webviewSecurityPath, "return ms > 0 ? new Date(ms).toLocaleString() : 'unknown';", "return ms > 0 ? new Date(ms).toLocaleString() : '未知';");
@@ -1326,7 +1326,7 @@ exports.updateActions = {
     replaceInFile(webviewSecurityPath, "{ role: 'copy', enabled: canCopy },", "{ role: 'copy', label: '复制', enabled: canCopy },");
     replaceInFile(webviewSecurityPath, "{ role: 'paste', enabled: canPaste },", "{ role: 'paste', label: '粘贴', enabled: canPaste },");
     replaceInFile(webviewSecurityPath, "{ role: 'selectAll', enabled: canSelectAll },", "{ role: 'selectAll', label: '全选', enabled: canSelectAll },");
-    replaceInFile(webviewSecurityPath, "label: 'Connection info…',", "label: '连接信息…',");
+    replaceInFile(webviewSecurityPath, "label: 'Connection info…',", "label: '连接信息……',");
     replaceInFile(webviewSecurityPath, "title: 'Connection info',", "title: '连接信息',");
     replaceInFile(webviewSecurityPath, "buttons: ['OK'],", "buttons: ['确定'],");
   }
@@ -1355,9 +1355,9 @@ exports.updateActions = {
             ? 'Reconnecting…'
             : 'Disconnected';`,
       `    const title = restarting
-        ? '正在重启…'
+        ? '正在重启……'
         : connecting
-            ? '正在重新连接…'
+            ? '正在重新连接……'
             : '已断开连接';`
     );
     replaceInFile(
@@ -1368,9 +1368,9 @@ exports.updateActions = {
             ? \`Reconnecting to \${host}…\`
             : \`Disconnected from \${host}\`;`,
       `    const heading = restarting
-        ? \`正在重启 \${host} 上的 Antigravity 服务端…\`
+        ? \`正在重启 \${host} 上的 Antigravity 服务端……\`
         : connecting
-            ? \`正在重新连接到 \${host}…\`
+            ? \`正在重新连接到 \${host}……\`
             : \`已断开与 \${host} 的连接\`;`
     );
     replaceInFile(
@@ -1479,7 +1479,7 @@ exports.updateActions = {
     replaceInFile(remoteManagerPath, "detail: 'Reconnect first, then stop its server.',", "detail: '请先重新连接，然后再停止其服务端。',");
     replaceInFile(remoteManagerPath, "buttons: ['Sign In', 'Cancel'],", "buttons: ['登录', '取消'],");
     replaceInFile(remoteManagerPath, "title: 'Sign in',", "title: '登录',");
-    replaceInFile(remoteManagerPath, "message: `Sign in to your organization for ${entry.label}?`,", "message: `为 ${entry.label} 登录到您的组织？`,");
+    replaceInFile(remoteManagerPath, "message: `Sign in to your organization for ${entry.label}?`,", "message: `为 ${entry.label} 登录到你的组织？`,");
     replaceInFile(
       remoteManagerPath,
       `            detail: 'Continue only if you just chose to sign in with your organization ' +
@@ -1488,8 +1488,8 @@ exports.updateActions = {
                 (names
                     ? \`Workforce pool: \${names[1]}  Provider: \${names[2]}\`
                     : \`Identity provider: \${provider}\`),`,
-      `            detail: '仅当您刚刚在此窗口中选择使用组织账户登录时才继续。' +
-                \`\${entry.label} 将获得您组织的 Google Cloud 账户访问权限。\\n\` +
+      `            detail: '仅当你刚刚在此窗口中选择使用组织账号登录时才继续。' +
+                \`\${entry.label} 将获得你组织的 Google Cloud 账号访问权限。\\n\` +
                 (names
                     ? \`员工池：\${names[1]}  提供商：\${names[2]}\`
                     : \`身份提供商：\${provider}\`),`
@@ -1510,12 +1510,12 @@ exports.updateActions = {
       "message: `无法将 ${name} 用作 SSH 配置文件`,"
     );
     replaceInFile(remoteManagerPath, "title: 'Choose another SSH config file',", "title: '选择其他 SSH 配置文件',");
-    replaceInFile(remoteManagerPath, "buttons: ['Choose Another File…', 'Cancel'],", "buttons: ['选择其他文件…', '取消'],");
+    replaceInFile(remoteManagerPath, "buttons: ['Choose Another File…', 'Cancel'],", "buttons: ['选择其他文件……', '取消'],");
     replaceInFile(remoteManagerPath, "title: 'Could not restart the SSH server',", "title: '无法重启 SSH 服务端',");
     replaceInFile(remoteManagerPath, "message: `${entry.label} still runs Antigravity server ${running}.`,", "message: `${entry.label} 仍在运行 Antigravity 服务端 ${running}。`,");
     replaceInFile(remoteManagerPath, "buttons: ['Allow', \"Don't Allow\"],", "buttons: ['允许', '不允许'],");
     replaceInFile(remoteManagerPath, "title: 'Microphone access',", "title: '麦克风访问权限',");
-    replaceInFile(remoteManagerPath, "message: `Allow ${label} to use your microphone?`,", "message: `允许 ${label} 使用您的麦克风吗？`,");
+    replaceInFile(remoteManagerPath, "message: `Allow ${label} to use your microphone?`,", "message: `允许 ${label} 使用你的麦克风吗？`,");
     replaceInFile(
       remoteManagerPath,
       `            detail: \`The page in this window comes from \${label}. If you allow it, that \` +
@@ -1531,7 +1531,7 @@ exports.updateActions = {
                 'window. Your browser opens the sign-in page; once you sign in, ' +
                 \`\${entry.label} gets access to that account.\\n\` +
                 \`Sign-in page: \${(0, types_1.sanitizeRemoteText)(new URL(origin).host, 200)}\`,`,
-      `            detail: \`仅当您刚刚在 \${entry.label} 窗口中发起登录时才继续。您的浏览器将打开登录页面；完成登录后，\${entry.label} 将获得该账户的访问权限。\\n\` +
+      `            detail: \`仅当你刚刚在 \${entry.label} 窗口中发起登录时才继续。你的浏览器将打开登录页面；完成登录后，\${entry.label} 将获得该账号的访问权限。\\n\` +
                 \`登录页面：\${(0, types_1.sanitizeRemoteText)(new URL(origin).host, 200)}\`,`
     );
     replaceInFile(
@@ -1567,10 +1567,10 @@ exports.updateActions = {
         cancelId: 1,
         title: '共享主目录冲突',
         message: own
-            ? \`此窗口对应的 Antigravity 服务端正在与您共享主目录的另一台机器 \${host} 上运行。\`
+            ? \`此窗口对应的 Antigravity 服务端正在与你共享主目录的另一台机器 \${host} 上运行。\`
             : live
-                ? \`您的 Antigravity 服务端正在与您共享主目录的另一台机器 \${host} 上运行。\`
-                : \`与您共享主目录的另一台机器 \${host} 启动了您的 Antigravity 服务端。\`,
+                ? \`你的 Antigravity 服务端正在与你共享主目录的另一台机器 \${host} 上运行。\`
+                : \`与你共享主目录的另一台机器 \${host} 启动了你的 Antigravity 服务端。\`,
         detail: own
             ? \`本次 \${label} 连接到了 \${here}。点击“取消”并重新连接可再次尝试连接 \${host}；或选择“接管”以停止 \${host} 上的服务端及其智能体，并改为在 \${here} 上运行。\`
             : live
@@ -1643,9 +1643,9 @@ exports.updateActions = {
     replaceInFile(
       sshArgsPath,
       "        case 'SSH_CONFIG_INVALID':\n            return \"SSH can't use your SSH config file. Fix the problem ssh reports, or choose another config file.\";",
-      "        case 'SSH_CONFIG_INVALID':\n            return \"SSH 无法使用您的 SSH 配置文件。请修复 ssh 报告的问题，或选择其他配置文件。\";"
+      "        case 'SSH_CONFIG_INVALID':\n            return \"SSH 无法使用你的 SSH 配置文件。请修复 ssh 报告的问题，或选择其他配置文件。\";"
     );
-    replaceInFile(sshArgsPath, "case 'FORWARDING_PROHIBITED':\n            return 'SSH port forwarding failed. Make sure the server allows TCP forwarding (AllowTcpForwarding) for your account, then try again.';", "case 'FORWARDING_PROHIBITED':\n            return 'SSH 端口转发失败。请确认服务端已允许您的账户进行 TCP 转发 (AllowTcpForwarding)，然后重试。';");
+    replaceInFile(sshArgsPath, "case 'FORWARDING_PROHIBITED':\n            return 'SSH port forwarding failed. Make sure the server allows TCP forwarding (AllowTcpForwarding) for your account, then try again.';", "case 'FORWARDING_PROHIBITED':\n            return 'SSH 端口转发失败。请确认服务端已允许你的账号进行 TCP 转发（AllowTcpForwarding），然后重试。';");
     replaceInFile(
       sshArgsPath,
       "        case 'UNSUPPORTED_HOST':\n            return `The SSH host isn't supported. ${exports.LINUX_HOST_NEEDED} Windows and macOS hosts aren't supported yet.`;",
@@ -1689,7 +1689,7 @@ exports.updateActions = {
     replaceInFile(
       signInCallbackPath,
       "const SIGNED_IN = page('You have successfully authenticated.', 'You can close this tab and return to Antigravity.');",
-      "const SIGNED_IN = page('您已成功完成身份验证。', '登录成功，您可以关闭此标签页并返回 Antigravity。');"
+      "const SIGNED_IN = page('你已成功完成身份验证。', '登录成功，你可以关闭此标签页并返回 Antigravity。');"
     );
     replaceInFile(
       signInCallbackPath,
@@ -1708,7 +1708,7 @@ exports.updateActions = {
         \`agreed to, so Antigravity didn't pass it on to \${host}.\`);
 }`,
       `function otherIssuerPage(host) {
-    return page('登录未完成', \`此次登录回调来自与您确认的登录页面不同的服务器，因此 Antigravity 未将其转发至 \${host}。\`);
+    return page('登录未完成', \`此次登录回调来自与你确认的登录页面不同的服务器，因此 Antigravity 未将其转发至 \${host}。\`);
 }`
     );
     replaceInFile(
@@ -1728,8 +1728,8 @@ exports.updateActions = {
   if (fs.existsSync(sshConnectionPath)) {
     replaceInFile(sshConnectionPath, "exports.PROMPT_CANCELLED = 'Sign-in cancelled.';", "exports.PROMPT_CANCELLED = '登录已取消。';");
     replaceInFile(sshConnectionPath, "reject(new types_1.RemoteError('CONNECTION_FAILED', `Timed out connecting to ${this.label}.`));", "reject(new types_1.RemoteError('CONNECTION_FAILED', `连接 ${this.label} 超时。`));");
-    replaceInFile(sshConnectionPath, "this.status(`Connecting to ${this.label}…`);", "this.status(`正在连接到 ${this.label}…`);");
-    replaceInFile(sshConnectionPath, "this.emit('status', open ? 'Waiting for your answer…' : this.lastStatus);", "this.emit('status', open ? '正在等待您的输入…' : this.lastStatus);");
+    replaceInFile(sshConnectionPath, "this.status(`Connecting to ${this.label}…`);", "this.status(`正在连接到 ${this.label}……`);");
+    replaceInFile(sshConnectionPath, "this.emit('status', open ? 'Waiting for your answer…' : this.lastStatus);", "this.emit('status', open ? '正在等待你的输入……' : this.lastStatus);");
     replaceInFile(sshConnectionPath, ": new types_1.RemoteError('UNKNOWN', \"Couldn't answer ssh's prompt.\")));", ": new types_1.RemoteError('UNKNOWN', \"无法响应 SSH 的交互提示。\")));");
     replaceInFile(sshConnectionPath, "throw new types_1.RemoteError('CONNECTION_CLOSED', 'Not connected.');", "throw new types_1.RemoteError('CONNECTION_CLOSED', '尚未连接。');");
     replaceInFile(sshConnectionPath, "throw new types_1.RemoteError('UNKNOWN', `The Antigravity server on ${this.label} has no HTTP port to stop it through.`);", "throw new types_1.RemoteError('UNKNOWN', `${this.label} 上的 Antigravity 服务端没有可用于停止它的 HTTP 端口。`);");
@@ -1754,7 +1754,7 @@ exports.updateActions = {
                     'ssh (e.g. a ProxyCommand or ProxyJump login) or a command in ' +
                     'your shell startup files (e.g. ~/.bashrc) may be waiting for input.',`,
       `                fail(new types_1.RemoteError('CONNECTION_FAILED', \`\${this.label} 未在 \${Math.round(firstLineMs / 1000)} 秒内启动初始化流程。\` +
-                    'ssh（例如 ProxyCommand 或 ProxyJump 登录）或您的 Shell 启动脚本（例如 ~/.bashrc）中的命令可能正在等待输入。',`
+                    'ssh（例如 ProxyCommand 或 ProxyJump 登录）或你的 Shell 启动脚本（例如 ~/.bashrc）中的命令可能正在等待输入。',`
     );
     replaceInFile(
       sshConnectionPath,
@@ -1768,12 +1768,12 @@ exports.updateActions = {
     replaceInFile(sshConnectionPath, "fail(new types_1.RemoteError('UNKNOWN', `ssh could not listen on its SOCKS port ${this.socksPort}.`));", "fail(new types_1.RemoteError('UNKNOWN', `ssh 无法监听其 SOCKS 端口 ${this.socksPort}。`));");
     replaceInFile(sshConnectionPath, "fail(new types_1.RemoteError('UNKNOWN', `${this.label} asked for an upload it can't need.`));", "fail(new types_1.RemoteError('UNKNOWN', `${this.label} 请求了不应需要的服务端上传。`));");
     replaceInFile(sshConnectionPath, "() => fail(new types_1.RemoteError('UNKNOWN', `${this.label} sent a line longer than ${MAX_LINE_CHARS} characters.`)));", "() => fail(new types_1.RemoteError('UNKNOWN', `${this.label} 发送了超过 ${MAX_LINE_CHARS} 个字符的超长行。`)));");
-    replaceInFile(sshConnectionPath, "this.status(`Uploading the Antigravity server to ${this.label}…`);", "this.status(`正在向 ${this.label} 上传 Antigravity 服务端…`);");
+    replaceInFile(sshConnectionPath, "this.status(`Uploading the Antigravity server to ${this.label}…`);", "this.status(`正在向 ${this.label} 上传 Antigravity 服务端……`);");
     replaceInFile(sshConnectionPath, "throw new types_1.RemoteError('INSTALL_FAILED', `Neither ${this.label} nor this computer could download the Antigravity server: ${errorMessage(err)}`);", "throw new types_1.RemoteError('INSTALL_FAILED', `${this.label} 与本机均无法下载 Antigravity 服务端：${errorMessage(err)}`);");
     replaceInFile(sshConnectionPath, "return new types_1.RemoteError('LS_STOPPED', `The Antigravity server on ${this.label} stopped.`, { retryable: true });", "return new types_1.RemoteError('LS_STOPPED', `${this.label} 上的 Antigravity 服务端已停止。`, { retryable: true });");
-    replaceInFile(sshConnectionPath, "this.status(`Connecting to the Antigravity server on ${this.label}…`);", "this.status(`正在连接 ${this.label} 上的 Antigravity 服务端…`);");
+    replaceInFile(sshConnectionPath, "this.status(`Connecting to the Antigravity server on ${this.label}…`);", "this.status(`正在连接 ${this.label} 上的 Antigravity 服务端……`);");
     replaceInFile(sshConnectionPath, "throw new types_1.RemoteError('CANCELLED', 'Connection cancelled.');", "throw new types_1.RemoteError('CANCELLED', '连接已取消。');");
-    replaceInFile(sshConnectionPath, "throw new types_1.RemoteError('FORWARDING_PROHIBITED', 'The SSH server does not allow port forwarding (AllowTcpForwarding).');", "throw new types_1.RemoteError('FORWARDING_PROHIBITED', 'SSH 服务端不允许端口转发 (AllowTcpForwarding)。');");
+    replaceInFile(sshConnectionPath, "throw new types_1.RemoteError('FORWARDING_PROHIBITED', 'The SSH server does not allow port forwarding (AllowTcpForwarding).');", "throw new types_1.RemoteError('FORWARDING_PROHIBITED', 'SSH 服务端不允许端口转发（AllowTcpForwarding）。');");
     replaceInFile(sshConnectionPath, "throw new types_1.RemoteError('LS_START_FAILED', `The Antigravity server on ${this.label} did not respond through the SSH tunnel (${(0, types_1.sanitizeRemoteText)(lastErr, 200)}).`);", "throw new types_1.RemoteError('LS_START_FAILED', `${this.label} 上的 Antigravity 服务端未通过 SSH 隧道响应 (${(0, types_1.sanitizeRemoteText)(lastErr, 200)})。`);");
     replaceInFile(
       sshConnectionPath,
@@ -1816,25 +1816,25 @@ exports.updateActions = {
         case 'taking over':
             return \`Moving the Antigravity server to \${label}…\`;`,
       `        case 'checking':
-            return \`正在检查 \${label}…\`;
+            return \`正在检查 \${label}……\`;
         case 'waiting':
-            return \`正在等待另一个窗口完成在 \${label} 上的安装…\`;
+            return \`正在等待另一个窗口完成在 \${label} 上的安装……\`;
         case 'invalid binary removed':
-            return \`正在替换 \${label} 上无效的服务端二进制文件…\`;
+            return \`正在替换 \${label} 上无效的服务端二进制文件……\`;
         case 'downloading':
-            return \`正在 \${label} 上下载 Antigravity 服务端…\`;
+            return \`正在 \${label} 上下载 Antigravity 服务端……\`;
         case 'installed':
             return \`已在 \${label} 上安装 Antigravity 服务端。\`;
         case 'starting':
-            return \`正在启动 \${label} 上的 Antigravity 服务端…\`;
+            return \`正在启动 \${label} 上的 Antigravity 服务端……\`;
         case 'attached':
-            return \`正在连接到 \${label} 上运行中的服务端…\`;
+            return \`正在连接到 \${label} 上运行中的服务端……\`;
         case 'replacing':
-            return \`正在重启 \${label} 上的 Antigravity 服务端…\`;
+            return \`正在重启 \${label} 上的 Antigravity 服务端……\`;
         case 'checking other host':
-            return \`正在检查是否有其他主机仍在运行您的 Antigravity 服务端…\`;
+            return \`正在检查是否有其他主机仍在运行你的 Antigravity 服务端……\`;
         case 'taking over':
-            return \`正在将 Antigravity 服务端迁移至 \${label}…\`;`
+            return \`正在将 Antigravity 服务端迁移至 \${label}……\`;`
     );
   }
 
@@ -1857,7 +1857,7 @@ exports.updateActions = {
     replaceInFile(
       sshConfigHostsPath,
       "throw invalid(`${shown} can be changed by others: it must be yours or root's, and not group- or world-writable.`);",
-      "throw invalid(` ${shown} 可被其他用户修改：该文件必须归您本人或 root 所有，且不可对用户组或其他用户开放写权限。`);"
+      "throw invalid(` ${shown} 可被其他用户修改：该文件必须归你本人或 root 所有，且不可对用户组或其他用户开放写权限。`);"
     );
     replaceInFile(
       sshConfigHostsPath,
@@ -1974,7 +1974,7 @@ function describeSshConfigProblem(file, { what, why, fix }) {
         hudPath,
         `<body><div id="bar"><div id="dot"></div><div id="status">AGY is controlling your Mac</div>
 <button id="stop">Stop</button><button id="resume" title="Let agents use this Mac again. The stopped task does not restart.">Allow again</button></div>`,
-        `<body><div id="bar"><div id="dot"></div><div id="status">AGY 正在控制您的 Mac</div>
+        `<body><div id="bar"><div id="dot"></div><div id="status">AGY 正在控制你的 Mac</div>
 <button id="stop">停止</button><button id="resume" title="重新允许智能体使用此 Mac。已停止的任务不会自动重启。">重新允许</button></div>`
       );
     } else {
@@ -1982,7 +1982,7 @@ function describeSshConfigProblem(file, { what, why, fix }) {
         hudPath,
         `<body><div id="bar"><div id="dot"></div><div id="status">AGY is controlling your Mac</div>
 <button id="stop">Stop</button><button id="resume">Resume</button></div>`,
-        `<body><div id="bar"><div id="dot"></div><div id="status">AGY 正在控制您的 Mac</div>
+        `<body><div id="bar"><div id="dot"></div><div id="status">AGY 正在控制你的 Mac</div>
 <button id="stop">停止</button><button id="resume">继续</button></div>`
       );
     }
@@ -2000,11 +2000,11 @@ function describeSshConfigProblem(file, { what, why, fix }) {
             ? 'You took over — agent stopped'
             : 'Agent stopped';`,
         `        const text = s.pauseCause === 'user_takeover'
-            ? '您已接管 — 智能体已停止'
+            ? '你已接管 — 智能体已停止'
             : '智能体已停止';`
       );
     } else {
-      replaceInFile(hudStatePath, "return { state: 'paused', text: 'Agent paused — you have control', visible };", "return { state: 'paused', text: '智能体已暂停 — 您已接管控制', visible };");
+      replaceInFile(hudStatePath, "return { state: 'paused', text: 'Agent paused — you have control', visible };", "return { state: 'paused', text: '智能体已暂停 — 你已接管控制', visible };");
     }
     replaceInFile(hudStatePath, "return { state: 'idle', text: 'Agent idle', visible };", "return { state: 'idle', text: '智能体空闲', visible };");
     replaceInFile(
@@ -2016,7 +2016,7 @@ function describeSshConfigProblem(file, { what, why, fix }) {
                 ? \`AGY 正在后台操作 \${name}\`
                 : 'AGY 正在后台运行',`
     );
-    replaceInFile(hudStatePath, "return { state: 'running', text: 'AGY is controlling your Mac', visible };", "return { state: 'running', text: 'AGY 正在控制您的 Mac', visible };");
+    replaceInFile(hudStatePath, "return { state: 'running', text: 'AGY is controlling your Mac', visible };", "return { state: 'running', text: 'AGY 正在控制你的 Mac', visible };");
   }
 
   const hudAgentsPath = path.join(targetExtractDir, 'dist', 'computer', 'hudAgents.js');
@@ -2344,7 +2344,7 @@ async function runLocalizationWorkflow(appDir) {
     if (process.platform === 'darwin') {
       log('macOS 提示：如启动时提示“已损坏”，请执行: xattr -cr "/Applications/Antigravity.app" && codesign --force --deep --sign - "/Applications/Antigravity.app"');
     }
-    log('Antigravity 2.0 一键汉化成功完成！现在您可以安全启动程序了。');
+    log('Antigravity 2.0 一键汉化成功完成！现在你可以安全启动程序了。');
     log('=================== 汉化流程结束 ===================');
   }, { owner: 'localize', conflictMessage: '当前已有安装、下载或汉化任务正在进行，请稍候重试' });
 }

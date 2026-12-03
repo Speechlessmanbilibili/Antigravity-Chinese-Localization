@@ -46,7 +46,7 @@ const cases = [
   ],
   [
     'Create a new Piper (g4) workspace from your initial prompt. Customize in General Settings, under Advanced.',
-    '根据初始提示词创建新的 Piper (g4) 工作区。可在通用设置的“高级”中自定义。',
+    '根据初始提示词创建新的 Piper（g4）工作区。可在通用设置的“高级”中自定义。',
   ],
   [
     'Create a new JJ workspace from your initial prompt. Customize in General Settings, under Advanced.',
@@ -54,7 +54,7 @@ const cases = [
   ],
   [
     'Create a new Cog (GoB) workspace from your initial prompt. Customize in General Settings, under Advanced.',
-    '根据初始提示词创建新的 Cog (GoB) 工作区。可在通用设置的“高级”中自定义。',
+    '根据初始提示词创建新的 Cog（GoB）工作区。可在通用设置的“高级”中自定义。',
   ],
   [
     'Create a new Fig workspace from your initial prompt. Customize in General Settings, under Advanced.',
@@ -62,18 +62,18 @@ const cases = [
   ],
   ['Runs on this machine', '在本机运行'],
   ['Runs in a cloud environment', '在云端环境中运行'],
-  ['Search Hosts…', '搜索主机…'],
-  ['Search Hosts...', '搜索主机...'],
-  ['Search Remote...', '搜索远端...'],
-  ['Search Projects…', '搜索项目…'],
-  ['Search Workspaces…', '搜索工作区…'],
+  ['Search Hosts…', '搜索主机……'],
+  ['Search Hosts...', '搜索主机……'],
+  ['Search Remote...', '搜索远端……'],
+  ['Search Projects…', '搜索项目……'],
+  ['Search Workspaces…', '搜索工作区……'],
   ['No matching hosts', '没有匹配的主机'],
   ['No hosts in ~/.ssh/config yet', '~/.ssh/config 中尚无主机'],
-  ['Loading Repositories…', '正在加载代码仓库…'],
-  ['Loading Repositories...', '正在加载代码仓库...'],
+  ['Loading Repositories…', '正在加载代码仓库……'],
+  ['Loading Repositories...', '正在加载代码仓库……'],
   ['Open in Remote', '在远程打开'],
-  ['Cloning locally…', '正在克隆到本地…'],
-  ['Cloning locally...', '正在克隆到本地...'],
+  ['Cloning locally…', '正在克隆到本地……'],
+  ['Cloning locally...', '正在克隆到本地……'],
   [
     'Google3 projects are being deprecated. Select a CitC workspace instead.',
     'Google3 项目即将弃用，请改选 CitC 工作区。',
@@ -128,8 +128,8 @@ assert.equal(
   '在通过 SSH 连接的远程主机上创建项目，并将在该主机的独立窗口中打开。',
   'Connect to SSH Host… 的 title 属性应完整汉化'
 );
-assert.equal(connectSshText.nodeValue, '连接到 SSH 主机…');
-assert.equal(searchHostsInput.getAttribute('placeholder'), '搜索主机…', 'SSH 主机搜索框 placeholder 应汉化');
+assert.equal(connectSshText.nodeValue, '连接到 SSH 主机……');
+assert.equal(searchHostsInput.getAttribute('placeholder'), '搜索主机……', 'SSH 主机搜索框 placeholder 应汉化');
 assert.equal(localDescText.nodeValue, '在本机运行', '位置选择器本机副标题不得出现半中半英残片');
 assert.equal(cloudDescText.nodeValue, '在云端环境中运行', '位置选择器远程副标题应完整汉化');
 
@@ -176,7 +176,7 @@ for (const [src, expected] of [
   ['High · Open in Remote', 'High · 在远程打开'],
   ['Compacting · Clone locally', 'Compacting · 克隆到本地'],
   ['org/$&/$1 · Clone locally', 'org/$&/$1 · 克隆到本地'],
-  ['Max · Cloning locally…', 'Max · 正在克隆到本地…'],
+  ['Max · Cloning locally…', 'Max · 正在克隆到本地……'],
 ]) {
   const pass1 = translateString(src);
   assert.equal(pass1, expected, `仓库名副标题 "${src}" 首轮不得误译仓库名`);

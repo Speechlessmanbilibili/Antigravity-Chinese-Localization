@@ -69,7 +69,7 @@ const sshPromptPreloadSource = fs.existsSync(sshPromptPreloadPath) ? fs.readFile
 const remoteManagerSource = fs.readFileSync(path.join(remoteDir, 'remoteManager.js'), 'utf-8');
 const sshArgsSource = fs.readFileSync(path.join(remoteDir, 'sshArgs.js'), 'utf-8');
 
-check('disconnectedPage.js 包含 已断开连接 状态标题汉化', disconnectedSource.includes("'正在重新连接…'") && disconnectedSource.includes("'已断开连接'"), true);
+check('disconnectedPage.js 包含 已断开连接 状态标题汉化', disconnectedSource.includes("'正在重新连接……'") && disconnectedSource.includes("'已断开连接'"), true);
 check('disconnectedPage.js 包含 已断开与 主机连接大标题汉化', disconnectedSource.includes("已断开与 ${host} 的连接"), true);
 check('disconnectedPage.js 包含 重新连接 按钮汉化', disconnectedSource.includes(">重新连接</a>") || disconnectedSource.includes("reconnect: '重新连接'"), true);
 check('disconnectedPage.js 包含 关闭 按钮汉化', disconnectedSource.includes(">关闭</a>") || disconnectedSource.includes("close: '关闭'"), true);
@@ -90,7 +90,7 @@ check('remoteManager.js 包含 组织登录 对话框标题汉化', remoteManage
 
 check('sshArgs.js 包含 SSH 身份验证失败 错误指引汉化', sshArgsSource.includes("SSH 身份验证失败。请检查密码、动态验证码或密钥，然后重试。"), true);
 check('sshArgs.js 包含 该 SSH 主机地址无效 错误描述汉化', sshArgsSource.includes("该 SSH 主机地址无效。"), true);
-check('sshArgs.js 包含 SSH 端口转发失败 错误指引汉化', sshArgsSource.includes("SSH 端口转发失败。请确认服务端已允许您的账户进行 TCP 转发 (AllowTcpForwarding)，然后重试。"), true);
+check('sshArgs.js 包含 SSH 端口转发失败 错误指引汉化', sshArgsSource.includes("SSH 端口转发失败。请确认服务端已允许你的账号进行 TCP 转发（AllowTcpForwarding），然后重试。"), true);
 check('sshArgs.js 包含 该 SSH 主机不受支持 架构提示汉化', sshArgsSource.includes("该 SSH 主机不受支持。") && sshArgsSource.includes("Antigravity 需要搭载 glibc 2.26 或更新版本的 Linux x64 或 arm64 系统。"), true);
 check('sshArgs.js 包含 无法在 SSH 主机上安装 Antigravity 服务端 汉化', sshArgsSource.includes("无法在 SSH 主机上安装 Antigravity 服务端。"), true);
 check('sshArgs.js 包含 SSH 连接已断开 状态提示汉化', sshArgsSource.includes("SSH 连接已断开。请检查网络连接后重新连接。"), true);
@@ -100,10 +100,10 @@ console.log('\n--- 3. UI 界面细节与动态保障断言 ---');
 const preloadSource = fs.readFileSync(path.join(distDir, 'preload.js'), 'utf-8');
 const ipcHandlersSource = fs.readFileSync(path.join(distDir, 'ipcHandlers.js'), 'utf-8');
 
-check('preload.js 包含 连接到主机... 汉化', preloadSource.includes('"Connect to Host...": "连接到主机..."'), true);
-check('preload.js 包含 连接到 SSH 主机... 汉化', preloadSource.includes('"Connect to SSH Host...": "连接到 SSH 主机..."'), true);
+check('preload.js 包含 连接到主机…… 汉化', preloadSource.includes('"Connect to Host...": "连接到主机……"'), true);
+check('preload.js 包含 连接到 SSH 主机…… 汉化', preloadSource.includes('"Connect to SSH Host...": "连接到 SSH 主机……"'), true);
 check('preload.js 包含 最近的主机 汉化', preloadSource.includes('"Recent Hosts": "最近的主机"'), true);
-check('preload.js 包含 配置 SSH 主机... 汉化', preloadSource.includes('"Configure SSH Hosts...": "配置 SSH 主机..."'), true);
+check('preload.js 包含 配置 SSH 主机…… 汉化', preloadSource.includes('"Configure SSH Hosts...": "配置 SSH 主机……"'), true);
 check('preload.js 包含 停止 SSH 服务端 汉化', preloadSource.includes('"Stop SSH server": "停止 SSH 服务端"'), true);
 check('preload.js 包含 Reconnecting to 动态正则保障', preloadSource.includes("正在重新连接到 $1…"), true);
 check('preload.js 包含 Disconnected from 动态正则保障', preloadSource.includes("已断开与 $1 的连接"), true);
@@ -127,7 +127,7 @@ check('preload.js 包含 Gmail 插件描述汉化', preloadSource.includes('在 
 check('preload.js 包含 Gmail 总结未读邮件提示词汉化', preloadSource.includes('总结我今天的未读邮件'), true);
 check('preload.js 包含 Gmail 起草回复提示词汉化', preloadSource.includes('起草一份关于发布就绪状态最新会话的回复'), true);
 check('preload.js 包含 Gmail 查找附件邮件提示词汉化', preloadSource.includes('查找上周带有附件的电子邮件'), true);
-check('preload.js 包含 Gmail 管理收件箱概览汉化', preloadSource.includes('管理您的 Gmail 收件箱。搜索并总结邮件会话、起草回复、整理标签，并在经您批准后发送邮件。'), true);
+check('preload.js 包含 Gmail 管理收件箱概览汉化', preloadSource.includes('管理你的 Gmail 收件箱。搜索并总结邮件会话、起草回复、整理标签，并在经你批准后发送邮件。'), true);
 
 // 2.32.1 补充：合作伙伴生态新增插件
 check('preload.js 包含 Arize AX 插件汉化', preloadSource.includes('在 Antigravity 中查询 Arize AX 项目、链路追踪、数据集和实验'), true);
@@ -141,7 +141,7 @@ console.log('\n--- 4. app.asar.ready 打包产物全面验证 ---');
 const asarBuf = fs.readFileSync(readyAsarPath);
 const asarSource = asarBuf.toString('utf-8', 0, Math.min(asarBuf.length, 30000000));
 
-check('app.asar.ready 包含 连接到 SSH 主机...', asarSource.includes('连接到 SSH 主机...'), true);
+check('app.asar.ready 包含 连接到 SSH 主机……', asarSource.includes('连接到 SSH 主机……'), true);
 check('app.asar.ready 包含 停止 SSH 服务端', asarSource.includes('停止 SSH 服务端'), true);
 check('app.asar.ready 包含 选择 SSH 配置文件', asarSource.includes('选择 SSH 配置文件'), true);
 check('app.asar.ready 包含 已断开连接', asarSource.includes('已断开连接'), true);

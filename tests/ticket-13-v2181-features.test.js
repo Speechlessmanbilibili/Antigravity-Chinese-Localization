@@ -103,7 +103,7 @@ check('menu.js setApplicationMenu 注入 translateMenu 包装', menuSource.inclu
 // 5. WSL 部署弹窗 provisionSplash 汉化校验
 console.log('\n--- WSL 部署弹窗 provisionSplash 汉化校验 ---');
 const splashSource = fs.readFileSync(path.join(distDir, 'provisionSplash.js'), 'utf-8');
-check('provisionSplash.js 包含 正在配置 WSL 标题', splashSource.includes('<div>正在配置 WSL: ${escapeHtml(distro)}</div>'), true);
+check('provisionSplash.js 包含 正在配置 WSL 标题', splashSource.includes('<div>正在配置 WSL：${escapeHtml(distro)}</div>'), true);
 check('provisionSplash.js setStatus 状态动态汉化', splashSource.includes('正在下载 Antigravity 二进制组件…'), true);
 
 // 6. IPC 弹窗与 WSL 对话框汉化校验
@@ -131,7 +131,7 @@ check('main.js 包含 WSL 配置失败 错误框', mainSource.includes("await el
 check('main.js 包含 启动失败 错误框', mainSource.includes("await electron_1.dialog.showErrorBox('启动失败', msg);"), true);
 check('main.js 包含 未找到核心二进制组件 错误框', mainSource.includes("await electron_1.dialog.showErrorBox('未找到核心二进制组件', msg);"), true);
 check('main.js 包含 确认退出 弹窗标题', mainSource.includes("title: '确认退出',"), true);
-check('main.js 包含 您确定要退出吗 提示文案', mainSource.includes("message: '您确定要退出吗？',"), true);
+check('main.js 包含 你确定要退出吗 提示文案', mainSource.includes("message: '你确定要退出吗？',"), true);
 check('main.js 包含 确认退出 取消/退出 按钮', mainSource.includes("buttons: ['取消', '退出'],"), true);
 
 // 9. 原生系统托盘与自动更新弹窗校验
@@ -174,13 +174,13 @@ vm.runInContext(preloadScript, hostSandbox);
 const translateString = hostSandbox.globalThis.__test_translateString;
 
 check('正则: Setting up WSL: Ubuntu', translateString('Setting up WSL: Ubuntu'), '正在配置 WSL: Ubuntu');
-check('正则: Installing into Debian…', translateString('Installing into Debian…'), '正在安装到 Debian…');
+check('正则: Installing into Debian…', translateString('Installing into Debian…'), '正在安装到 Debian……');
 check('正则: This folder belongs to the WSL distro "Ubuntu", but this window is connected to "Debian".', 
   translateString('This folder belongs to the WSL distro "Ubuntu", but this window is connected to "Debian".'), 
   '此文件夹属于 WSL 发行版“Ubuntu”，但当前窗口连接到“Debian”。');
 check('正则: This location cannot be opened in WSL: C:\\foo', 
   translateString('This location cannot be opened in WSL: C:\\foo'), 
-  '无法在 WSL 中打开此位置: C:\\foo');
+  '无法在 WSL 中打开此位置：C:\\foo');
 check('正则: The WSL distro "Ubuntu" is no longer installed.', 
   translateString('The WSL distro "Ubuntu" is no longer installed.'), 
   'WSL 发行版“Ubuntu”已不再安装。');
@@ -189,7 +189,7 @@ check('正则: Antigravity opened on Windows instead.',
   'Antigravity 已改为在 Windows 本地打开。');
 check('正则: Connected to WSL: Ubuntu', 
   translateString('Connected to WSL: Ubuntu'), 
-  '已连接到 WSL: Ubuntu');
+  '已连接到 WSL：Ubuntu');
 
 // 11. 智能体行为：计划审核 (Plan Review) 设置汉化测试
 console.log('\n--- 智能体行为：计划审核与策略提示汉化测试 ---');
@@ -223,7 +223,7 @@ check('选项: Never',
 console.log('\n--- 向导静态 HTML 模板与 Dock 菜单校验 ---');
 const wizardHtmlSource = fs.readFileSync(path.join(distDir, 'ideInstall', 'wizardHtml.js'), 'utf-8');
 check('wizardHtml.js 包含 欢迎使用 Antigravity 标题', wizardHtmlSource.includes('<title>欢迎使用 Antigravity</title>'), true);
-check('wizardHtml.js 包含 正在配置… 加载态', wizardHtmlSource.includes('<div class="text" style="font-size: 13px; opacity: 0.6; letter-spacing: 0.03em;">正在配置…</div>'), true);
+check('wizardHtml.js 包含 正在配置…… 加载态', wizardHtmlSource.includes('<div class="text" style="font-size: 13px; opacity: 0.6; letter-spacing: 0.03em;">正在配置……</div>'), true);
 check('wizardHtml.js 包含 欢迎使用全新 Antigravity！ 主标题', wizardHtmlSource.includes('<h1>欢迎使用全新 Antigravity！</h1>'), true);
 check('wizardHtml.js 包含 全新重构说明段落', wizardHtmlSource.includes('Antigravity 经过全面重构，赋予智能体更强大的原生能力。'), true);
 check('wizardHtml.js 包含 下载 Antigravity IDE 选项', wizardHtmlSource.includes('<span>下载 Antigravity IDE</span>'), true);
@@ -251,17 +251,17 @@ check('词典: Share Conversation', translateString('Share Conversation'), '分�
 
 // 14. 智能体运行态胶囊与状态提示测试
 console.log('\n--- 智能体运行态胶囊与状态提示测试 ---');
-check('词典: Planning...', translateString('Planning...'), '正在制定计划...');
-check('词典: Generating plan...', translateString('Generating plan...'), '正在生成计划...');
-check('词典: Executing command...', translateString('Executing command...'), '正在执行命令...');
-check('词典: Analyzing repository...', translateString('Analyzing repository...'), '正在分析代码库...');
-check('词典: Reading files...', translateString('Reading files...'), '正在读取文件...');
-check('词典: Writing changes...', translateString('Writing changes...'), '正在写入改动...');
-check('词典: Running verification...', translateString('Running verification...'), '正在运行验证...');
-check('词典: Searching codebase...', translateString('Searching codebase...'), '正在搜索代码库...');
-check('词典: Waiting for approval...', translateString('Waiting for approval...'), '等待审批...');
+check('词典: Planning...', translateString('Planning...'), '正在制定计划……');
+check('词典: Generating plan...', translateString('Generating plan...'), '正在生成计划……');
+check('词典: Executing command...', translateString('Executing command...'), '正在执行命令……');
+check('词典: Analyzing repository...', translateString('Analyzing repository...'), '正在分析代码库……');
+check('词典: Reading files...', translateString('Reading files...'), '正在读取文件……');
+check('词典: Writing changes...', translateString('Writing changes...'), '正在写入改动……');
+check('词典: Running verification...', translateString('Running verification...'), '正在运行验证……');
+check('词典: Searching codebase...', translateString('Searching codebase...'), '正在搜索代码库……');
+check('词典: Waiting for approval...', translateString('Waiting for approval...'), '等待审批……');
 check('词典: Waiting for approval', translateString('Waiting for approval'), '等待审批');
-check('词典: Waiting for user input...', translateString('Waiting for user input...'), '等待用户输入...');
+check('词典: Waiting for user input...', translateString('Waiting for user input...'), '等待用户输入……');
 check('词典: Waiting for user input', translateString('Waiting for user input'), '等待用户输入');
 check('词典: Requires approval', translateString('Requires approval'), '需要审批');
 check('词典: Stop generating', translateString('Stop generating'), '停止生成');
@@ -275,7 +275,7 @@ check('词典: Type a message or press / for workflows',
   '输入消息或按 / 调用工作流');
 check('词典: Ask a question or describe a task...', 
   translateString('Ask a question or describe a task...'), 
-  '提出问题或描述任务...');
+  '提出问题或描述任务……');
 
 // 15. 设置中心、权限沙箱与模型参数测试
 console.log('\n--- 设置中心、权限沙箱与模型参数测试 ---');
@@ -319,7 +319,7 @@ check('词典: Reload customizations', translateString('Reload customizations'),
 check('词典: Google Cloud Project', translateString('Google Cloud Project'), 'Google Cloud 项目');
 check('词典: Select a Google Cloud Project', translateString('Select a Google Cloud Project'), '选择 Google Cloud 项目');
 check('词典: No Google Cloud project selected', translateString('No Google Cloud project selected'), '未选择 Google Cloud 项目');
-check('词典: Switch Account', translateString('Switch Account'), '切换账户');
+check('词典: Switch Account', translateString('Switch Account'), '切换账号');
 check('词典: Enterprise License', translateString('Enterprise License'), '企业许可证');
 check('词典: Personal License', translateString('Personal License'), '个人许可证');
 check('词典: Free tier', translateString('Free tier'), '免费层级');
@@ -356,7 +356,7 @@ check('长句: /boost 描述',
 console.log('\n--- 向导截断碎片容错测试 ---');
 check('向导前段碎片: If you\'d still like a code editor, you can download it as a separate app named',
   translateString("If you'd still like a code editor, you can download it as a separate app named"),
-  '如果您仍需要代码编辑器，可单独下载独立应用');
+  '如果你仍需要代码编辑器，可单独下载独立应用');
 check('向导后段碎片: separate app named Antigravity IDE',
   translateString('separate app named Antigravity IDE'),
   '名为 Antigravity IDE 的独立应用');

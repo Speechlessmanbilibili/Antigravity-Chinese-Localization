@@ -84,6 +84,7 @@ const tests = [
   'settings-search-and-preset.test.js',
   'v238-mcp-search-empty.test.js',
   'personal-typography.test.js',
+  'personal-zh-polish.test.js',
   'check-injection-syntax.js',
   'verify-ready-asar.js',
   'lf-line-endings.test.js',

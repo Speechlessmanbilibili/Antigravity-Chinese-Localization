@@ -379,7 +379,7 @@ function buildMinimalAsar(pkgObj, preloadContent = '"use strict";\n') {
     true
   );
   check('sshErrorText.js 汉化错误代码与日志标签', sshErrJs.includes('错误代码：') && sshErrJs.includes('连接在完成前已关闭。'), true);
-  check('signInCallback.js 汉化 OAuth 本地回调页 HTML', signInCbJs.includes('登录成功，您可以关闭此标签页') && signInCbJs.includes('登录未完成'), true);
+  check('signInCallback.js 汉化 OAuth 本地回调页 HTML', signInCbJs.includes('登录成功，你可以关闭此标签页') && signInCbJs.includes('登录未完成'), true);
   check('sshConnection.js 汉化 7 阶段实时连接状态流', sshConnJs.includes('正在检查 ${label}…') && sshConnJs.includes('正在启动 ${label} 上的 Antigravity 服务端…'), true);
 
   // ---------------------------------------------------------------------------
