@@ -682,7 +682,7 @@ class SshConnection extends events_1.EventEmitter {
             this._state === 'failed');
     }
     async attempt() {
-        this.status(`正在连接到 ${this.label}…`);
+        this.status(`正在连接到 ${this.label}……`);
         const { artifacts, resolutionError } = this.opts.server;
         if (resolutionError) {
             this.log(resolutionError);
@@ -777,7 +777,7 @@ class SshConnection extends events_1.EventEmitter {
                     return;
                 }
                 fail(new types_1.RemoteError('CONNECTION_FAILED', `${this.label} 未在 ${Math.round(firstLineMs / 1000)} 秒内启动初始化流程。` +
-                    'ssh（例如 ProxyCommand 或 ProxyJump 登录）或您的 Shell 启动脚本（例如 ~/.bashrc）中的命令可能正在等待输入。', 
+                    'ssh（例如 ProxyCommand 或 ProxyJump 登录）或你的 Shell 启动脚本（例如 ~/.bashrc）中的命令可能正在等待输入。', 
                 // The host just worked: on a reconnect, a stall is likely the network.
                 { retryable: this.opts.attachOnly === true }));
             }, firstLineMs);
@@ -790,7 +790,7 @@ class SshConnection extends events_1.EventEmitter {
                     firstLineTimer?.resume();
                 }
                 if (!settled) {
-                    this.emit('status', open ? '正在等待您的输入…' : this.lastStatus);
+                    this.emit('status', open ? '正在等待你的输入……' : this.lastStatus);
                 }
             });
             relay?.on('cancel', (byUser) => fail(byUser
@@ -986,7 +986,7 @@ class SshConnection extends events_1.EventEmitter {
             this.log('No upload: the connection already ended');
             return;
         }
-        this.status(`正在向 ${this.label} 上传 Antigravity 服务端…`);
+        this.status(`正在向 ${this.label} 上传 Antigravity 服务端……`);
         const { signal } = this.closing;
         let failed;
         stdin.once('error', () => (failed ?? (failed = 'upload')));
@@ -1040,7 +1040,7 @@ class SshConnection extends events_1.EventEmitter {
     }
     async onReady(discovery, expectedVersion) {
         this.log(`Remote server ready (pid ${discovery.pid}, version ${(0, types_1.sanitizeRemoteText)(discovery.lsVersion, 64)}).`);
-        this.status(`正在连接 ${this.label} 上的 Antigravity 服务端…`);
+        this.status(`正在连接 ${this.label} 上的 Antigravity 服务端……`);
         const transport = await this.opts.createTransport(this.socksPort);
         if (this.disposed || this.aborted) {
             await transport.close().catch(() => { });
@@ -1075,7 +1075,7 @@ class SshConnection extends events_1.EventEmitter {
             }
             // OpenSSH reports a refused forward on stderr only.
             if (/administratively prohibited/i.test(this.stderrTail)) {
-                throw new types_1.RemoteError('FORWARDING_PROHIBITED', 'SSH 服务端不允许端口转发 (AllowTcpForwarding)。');
+                throw new types_1.RemoteError('FORWARDING_PROHIBITED', 'SSH 服务端不允许端口转发（AllowTcpForwarding）。');
             }
             await sleep(500);
         }
@@ -1602,25 +1602,25 @@ function bootstrapTokenOf(text) {
 function describeStatus(text, label) {
     switch (text) {
         case 'checking':
-            return `正在检查 ${label}…`;
+            return `正在检查 ${label}……`;
         case 'waiting':
-            return `正在等待另一个窗口完成在 ${label} 上的安装…`;
+            return `正在等待另一个窗口完成在 ${label} 上的安装……`;
         case 'invalid binary removed':
-            return `正在替换 ${label} 上无效的服务端二进制文件…`;
+            return `正在替换 ${label} 上无效的服务端二进制文件……`;
         case 'downloading':
-            return `正在 ${label} 上下载 Antigravity 服务端…`;
+            return `正在 ${label} 上下载 Antigravity 服务端……`;
         case 'installed':
             return `已在 ${label} 上安装 Antigravity 服务端。`;
         case 'starting':
-            return `正在启动 ${label} 上的 Antigravity 服务端…`;
+            return `正在启动 ${label} 上的 Antigravity 服务端……`;
         case 'attached':
-            return `正在连接到 ${label} 上运行中的服务端…`;
+            return `正在连接到 ${label} 上运行中的服务端……`;
         case 'replacing':
-            return `正在重启 ${label} 上的 Antigravity 服务端…`;
+            return `正在重启 ${label} 上的 Antigravity 服务端……`;
         case 'checking other host':
-            return `正在检查是否有其他主机仍在运行您的 Antigravity 服务端…`;
+            return `正在检查是否有其他主机仍在运行你的 Antigravity 服务端……`;
         case 'taking over':
-            return `正在将 Antigravity 服务端迁移至 ${label}…`;
+            return `正在将 Antigravity 服务端迁移至 ${label}……`;
         default:
             return undefined;
     }

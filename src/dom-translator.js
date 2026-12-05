@@ -228,19 +228,19 @@
 
   const settingsKeywords = new Map(Object.entries({
     '主题': 'theme', '外观': 'appearance', '深色': 'dark', '浅色': 'light',
-    '模型': 'models', '配额': 'quota', '用量': 'usage', '点数': 'credits', 'AI 点数': 'credits',
+    '模型': 'models', '配额': 'quota', '用量': 'usage', '点数': 'credits', 'AI 点数': 'credits', 'AI点数': 'credits',
     '权限': 'permissions', '网络': 'network', '终端': 'terminal', '快捷键': 'shortcuts',
     '通知': 'notifications', '语音': 'voice', '麦克风': 'microphone', '听写': 'dictation',
     '音量': 'volume', '更新': 'updates', '浏览器': 'browser', '下载': 'downloads',
     '隐私': 'hide name', '隐藏姓名与邮箱': 'hide name', '隐藏姓名和邮箱': 'hide name',
     '姓名': 'hide name', '邮箱': 'hide name', '头像': 'hide name',
-    '上下文': 'context', '上下文用量': 'context', 'API 密钥': 'api key',
+    '上下文': 'context', '上下文用量': 'context', 'API 密钥': 'api key', 'API密钥': 'api key',
     '备用配额重置': 'banked', '受限模式': 'trust', 'Cookie': 'cookie'
   }));
 
   function settingsSearchHint(query) {
     const keyword = settingsKeywords.get(query.trim());
-    if (keyword) return '可试试英文关键词 ' + keyword + '。';
+    if (keyword) return compactCjkAsciiSpacing('可试试英文关键词 ' + keyword + '。');
     return /[\u3400-\u9fff]/.test(query) ? '可试试英文关键词。' : '';
   }
 
@@ -6608,14 +6608,17 @@
       return changed;
     }
 
+    // 打包期开启 text-autospace 后省略中英节点边界的手动空格，源码开发态保持上游测试兼容
+    const sp = __AGY_PACK_AUTOSPACE_COMPACT__ ? '' : ' ';
+
     // 2) 「为你优化」正文：… influence what {Antigravity} says.
     if (kids.length === 3 &&
         kids[0].nodeType === Node.TEXT_NODE && kids[1].nodeType === Node.TEXT_NODE && kids[2].nodeType === Node.TEXT_NODE &&
         /^Customize your experience across the agent/.test(kids[0].nodeValue || '') &&
         (kids[1].nodeValue || '').trim() === 'Antigravity') {
-      setTextNodeValueIfChanged(kids[0], '在设置与市场中按你的偏好定制智能体、插件与产品的体验。我们不会向你展示广告，也不会让广告主影响 ');
+      setTextNodeValueIfChanged(kids[0], '在设置与市场中按你的偏好定制智能体、插件与产品的体验。我们不会向你展示广告，也不会让广告主影响' + sp);
       translatedNodes.set(kids[1], kids[1].nodeValue);
-      setTextNodeValueIfChanged(kids[2], ' 的表述。');
+      setTextNodeValueIfChanged(kids[2], sp + '的表述。');
       return true;
     }
 
@@ -6624,7 +6627,7 @@
         (kids[0].nodeValue || '').trim() === 'Antigravity' &&
         /^[\u2019']s agents are powerful/.test((kids[1].nodeValue || '').trim())) {
       translatedNodes.set(kids[0], kids[0].nodeValue);
-      setTextNodeValueIfChanged(kids[1], ' 的智能体能力强大，能帮你比以往更快更好地完成大量工作，但仍请务必核实智能体执行的操作。');
+      setTextNodeValueIfChanged(kids[1], sp + '的智能体能力强大，能帮你比以往更快更好地完成大量工作，但仍请务必核实智能体执行的操作。');
       return true;
     }
 
@@ -6638,9 +6641,9 @@
             let k = j + 1;
             while (k < texts.length && !(texts[k].nodeValue || '').trim()) k++;
             if (k < texts.length && (texts[k].nodeValue || '').trim() === '.') {
-              setTextNodeValueIfChanged(texts[i], '订阅新闻通讯、使用技巧以及其他关于 ');
+              setTextNodeValueIfChanged(texts[i], '订阅新闻通讯、使用技巧以及其他关于' + sp);
               translatedNodes.set(texts[j], texts[j].nodeValue);
-              setTextNodeValueIfChanged(texts[k], ' 的通知。');
+              setTextNodeValueIfChanged(texts[k], sp + '的通知。');
               return true;
             }
           }

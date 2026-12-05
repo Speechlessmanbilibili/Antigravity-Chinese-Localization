@@ -1769,7 +1769,7 @@ async function performCableGetAssertion(request, origin, deps) {
                 }
                 scannerProc = null;
             }
-            modal?.updateStatus('正在连接你的设备…');
+            modal?.updateStatus('正在连接你的设备……');
             const psk = deriveCableKey(session.qrSecret, components.decryptedEid, CableKeyPurpose.PSK, PSK_SIZE);
             const handshake = new NoiseKNpsk0Initiator(psk, session.identityPrivateKey);
             const initialHandshakeMsg = handshake.buildInitialMessage();
@@ -1809,7 +1809,7 @@ async function performCableGetAssertion(request, origin, deps) {
                                 throw new Error('Invalid caBLEv2 post-handshake CBOR map');
                             }
                             postHandshakeReceived = true;
-                            modal?.updateStatus('请在你的设备上验证以继续…');
+                            modal?.updateStatus('请在你的设备上验证以继续……');
                             const ctapFrame = Buffer.concat([
                                 Buffer.from([CableMessageType.CTAP]),
                                 ctapCommandBytes,
