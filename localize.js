@@ -2075,8 +2075,8 @@ function describeSshConfigProblem(file, { what, why, fix }) {
                     ? 'An agent needs your confirmation'
                     : 'An agent needs your permission',`,
       `                title: row.status === 'needs_confirmation'
-                    ? '有智能体需要您确认'
-                    : '有智能体需要您授权',`
+                    ? '有智能体需要你确认'
+                    : '有智能体需要你授权',`
     );
   }
 
@@ -2093,7 +2093,7 @@ function describeSshConfigProblem(file, { what, why, fix }) {
       `const STATUS_TEXT = {
     needs_confirmation: '需要确认',
     needs_permission: '需要授权',
-    in_control: '由您接管',
+    in_control: '由你接管',
     working: '正在处理',
 };`
     );

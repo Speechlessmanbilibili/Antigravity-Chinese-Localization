@@ -147,7 +147,7 @@ check('extracted/dist 完整同步 v2.38.0 新增的 23 个主进程模块', mis
 const computerTrayJs = fs.readFileSync(path.join(distDir, 'computer', 'computerTray.js'), 'utf8');
 check(
   'computerTray.js 原生系统通知已汉化',
-  computerTrayJs.includes('有智能体需要您确认') && computerTrayJs.includes('有智能体需要您授权'),
+  computerTrayJs.includes('有智能体需要你确认') && computerTrayJs.includes('有智能体需要你授权'),
   true
 );
 
@@ -156,7 +156,7 @@ check(
   'desktopTrayController.js 托盘状态、称谓、菜单项与默认名已汉化',
   desktopTrayJs.includes("needs_confirmation: '需要确认'") &&
     desktopTrayJs.includes("needs_permission: '需要授权'") &&
-    desktopTrayJs.includes("in_control: '由您接管'") &&
+    desktopTrayJs.includes("in_control: '由你接管'") &&
     desktopTrayJs.includes("working: '正在处理'") &&
     desktopTrayJs.includes("label: '在 Antigravity 中查看'") &&
     desktopTrayJs.includes("label: r.status === 'needs_confirmation' ? '拒绝并停止' : '停止'") &&
@@ -222,20 +222,20 @@ const staticCases = [
   ['API Keys', 'API 密钥'],
   ['Gemini API Key', 'Gemini API 密钥'],
   ['API key saved.', 'API 密钥已保存。'],
-  ['Using your Gemini API key', '正在使用您的 Gemini API 密钥'],
+  ['Using your Gemini API key', '正在使用你的 Gemini API 密钥'],
   ['Banked Resets', '备用配额重置'],
   ['banked reset', '备用重置'],
   ['1 banked reset', '1 次备用重置'],
   ['1 banked reset available', '1 次备用重置可用'],
   ['Use 1 banked reset?', '使用 1 次备用重置？'],
   ['Gemini 5h + 7d', 'Gemini 5 小时 + 7 天'],
-  ['Gemini quota restored to 100%! Your banked reset was applied.', 'Gemini 配额已恢复至 100%！已应用您的备用重置。'],
+  ['Gemini quota restored to 100%! Your banked reset was applied.', 'Gemini 配额已恢复至 100%！已应用你的备用重置。'],
   ['Computer app access', '电脑应用访问权限'],
   ['Computer use: app permissions', '桌面控制：应用权限'],
   ['Sensitive action confirmation', '敏感操作确认'],
   ['Revoke all Always', '撤销全部“始终允许”'],
   ['Take over myself', '由我亲自接管'],
-  ['You’re in control', '由您接管中'],
+  ['You’re in control', '由你接管中'],
   ['Trusted (inherited)', '已信任（继承）'],
   ['This project is in Restricted Mode', '此项目正处于受限模式'],
   ['Personal Agents', '个人智能体'],
@@ -260,8 +260,8 @@ const staticCases = [
   ["Approve isn't available for this action.", '无法直接批准此操作。'],
   ['Deny & Stop', '拒绝并停止'],
   ['Verified', '已验证'],
-  ['Stopping…', '正在停止…'],
-  ['You have a banked reset', '您有可用的备用重置'],
+  ['Stopping…', '正在停止……'],
+  ['You have a banked reset', '你有可用的备用重置'],
   ['Not responding', '未响应'],
 ];
 
@@ -291,14 +291,14 @@ const dynamicCases = [
   ['Changes take effect after restarting Antigravity 2.0.', '重启 Antigravity 2.0 后更改生效。'],
   ['Always allow Notion (still asks before deleting or sending)', '始终允许 Notion（删除或发送前仍会询问）'],
   ['Never allow Terminal', '永不允许 Terminal'],
-  ['Allow stays disabled until the host verifies this app. You can wait, retry, or deny.', '在主机完成此应用身份校验前，“允许”将保持禁用。您可以等待、重试或拒绝。'],
+  ['Allow stays disabled until the host verifies this app. You can wait, retry, or deny.', '在主机完成此应用身份校验前，“允许”将保持禁用。你可以等待、重试或拒绝。'],
   ['Couldn’t verify this app with my.mac.local. Allow stays disabled — retry or deny.', '无法通过 my.mac.local 校验此应用。“允许”保持禁用——请重试或拒绝。'],
   ['· verified by macOS', '· 已由 macOS 验证'],
   ['Click again in Antigravity.', '请在 Antigravity 中再次点击。'],
   ['Click again in the app.', '请在应用内再次点击。'],
   ['Stopped 2 agents · Always-allowed apps unchanged', '已停止 2 个智能体 · 始终允许的应用设置不变'],
-  ['Researcher waits while you use its tab; other agents keep working. Select Done to hand the tab back.', '您使用该标签页期间 Researcher 将暂停等待，其他智能体继续工作。选择“完成”即可交回标签页。'],
-  ['Researcher has stopped; other agents keep working. The tab is yours until you select Done.', 'Researcher 已停止，其他智能体继续工作。选择“完成”前该标签页由您控制。'],
+  ['Researcher waits while you use its tab; other agents keep working. Select Done to hand the tab back.', '你使用该标签页期间 Researcher 将暂停等待，其他智能体继续工作。选择“完成”即可交回标签页。'],
+  ['Researcher has stopped; other agents keep working. The tab is yours until you select Done.', 'Researcher 已停止，其他智能体继续工作。选择“完成”前该标签页由你控制。'],
   ['3 agents are busy', '3 个智能体正忙'],
   ['Context window 72% full', '上下文窗口已使用 72%'],
   ['Context window about 85% full, compacted since the last response', '上下文窗口已使用约 85%（自上次回复后已压缩）'],
@@ -312,12 +312,12 @@ const dynamicCases = [
   ['File "big.bin" exceeds the 256 KiB per-file limit.', '文件“big.bin”超过单文件 256 KiB 上限。'],
   ['Delete All Personal Agents Data?', '删除全部个人智能体数据？'],
   ['Delete all Remote Agents data', '删除所有远程智能体数据'],
-  ['Managed by your organization', '由您的组织统一管理'],
+  ['Managed by your organization', '由你的组织统一管理'],
   ['Clone from remote', '从远端克隆'],
   ['Clone from this computer', '从本机克隆'],
   ['Last used 12/4/2026', '上次使用：12/4/2026'],
-  ['Enter your server URL to connect an account.', '请输入您的服务器 URL 以连接账户。'],
-  ['Your connection expired. Enter your server hostname to reconnect.', '您的连接已过期，请输入您的服务器主机名以重新连接。'],
+  ['Enter your server URL to connect an account.', '请输入你的服务器 URL 以连接账号。'],
+  ['Your connection expired. Enter your server hostname to reconnect.', '你的连接已过期，请输入你的服务器主机名以重新连接。'],
   ['Screenshot of the target in the app', '目标界面在应用中的截图'],
   ['No server is listening on port 3000 inside the remote workspace. Start it, or ask the agent to, then retry.', '远程工作区内的端口 3000 上没有正在监听的服务。请启动服务（或让智能体启动）后重试。'],
   ['No server is listening on port 8080 inside the cloud workspace. Start it, or ask the agent to, then retry.', '云端工作区内的端口 8080 上没有正在监听的服务。请启动服务（或让智能体启动）后重试。'],
@@ -383,16 +383,16 @@ translateNode(bankedModal);
 check(
   'Banked Reset 确认弹窗多节点合句',
   bankedModal.textContent,
-  '这会将您的 Gemini 限额恢复至 100%（使用最早过期的备用重置：Gemini 配额重置，Dec 31 过期）。使用后还将剩余 2 次备用重置。'
+  '这会将你的 Gemini 限额恢复至 100%（使用最早过期的备用重置：Gemini 配额重置，Dec 31 过期）。使用后还将剩余 2 次备用重置。'
 );
 
 const offerStrong = mockEl('span', [mockText('You have '), mockEl('strong', [mockText('Gemini quota reset')]), mockText(' — use it now to restore 100%.')]);
 translateNode(offerStrong);
-check('Banked Reset 横幅（<strong> 插值）', offerStrong.textContent, '您拥有 Gemini 配额重置——立即使用以恢复至 100%。');
+check('Banked Reset 横幅（<strong> 插值）', offerStrong.textContent, '你拥有 Gemini 配额重置——立即使用以恢复至 100%。');
 
 const offer4Text = mockEl('span', [mockText('You have '), mockText('a banked reset'), mockText(' '), mockText('— use it now to restore 100%.')]);
 translateNode(offer4Text);
-check('Banked Reset 横幅（4-TextNode）', offer4Text.textContent, '您拥有 1 次备用重置——立即使用以恢复至 100%。');
+check('Banked Reset 横幅（4-TextNode）', offer4Text.textContent, '你拥有 1 次备用重置——立即使用以恢复至 100%。');
 
 const sensNamed = mockEl('div', [mockText('A sensitive action is waiting.'), mockText(' '), mockText('Open '), mockText('Antigravity'), mockText(' to approve or take over.')]);
 translateNode(sensNamed);
@@ -415,7 +415,7 @@ translateNode(delModal);
 check(
   '7-TextNode Delete All Remote Agents Data? 弹窗正文',
   delModal.textContent,
-  '此操作将永久删除您的所有远程智能体对话、项目、定时任务、已连接插件和设置，并停止所有正在运行的远程智能体。此操作无法撤销。桌面应用和您的 Google 账户中的数据不受影响，之后您仍可继续使用远程智能体。'
+  '此操作将永久删除你的所有远程智能体对话、项目、定时任务、已连接插件和设置，并停止所有正在运行的远程智能体。此操作无法撤销。桌面应用和你的 Google 账号中的数据不受影响，之后你仍可继续使用远程智能体。'
 );
 
 const apiSub = mockEl('div', [
@@ -427,7 +427,7 @@ translateNode(apiSub);
 check(
   '嵌套 <span><a> API Keys 副标题合句',
   apiSub.textContent,
-  '添加您的 Google AI Studio 密钥，即可在本机对话中按 API 价格使用 Gemini 模型。'
+  '添加你的 Google AI Studio 密钥，即可在本机对话中按 API 价格使用 Gemini 模型。'
 );
 
 const chromeReq = mockEl('div', [
@@ -553,7 +553,7 @@ translateNode(inControl4);
 check(
   '4-TextNode You\'re in control — Finish in Slack',
   inControl4.textContent,
-  '由您接管中——智能体已停止。请在 Slack 中完成操作，如需智能体继续执行请再发消息。'
+  '由你接管中——智能体已停止。请在 Slack 中完成操作，如需智能体继续执行请再发消息。'
 );
 
 const couldNotLoad4 = mockEl('div', [mockText('Could not load '), mockText('my-app'), mockText(': '), mockText('timeout')]);
@@ -576,7 +576,7 @@ check(
   preloadJs.includes('备用配额重置') &&
     preloadJs.includes('从 Chrome 导入') &&
     preloadJs.includes('此项目正处于受限模式') &&
-    preloadJs.includes('由您接管中') &&
+    preloadJs.includes('由你接管中') &&
     wizardPreloadJs.includes('备用配额重置') &&
     wizardPreloadJs.includes('从 Chrome 导入'),
   true
