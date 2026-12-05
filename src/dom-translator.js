@@ -4732,7 +4732,7 @@
           const itemCn = itemTrim === 'a banked reset'
             ? '1 次备用重置'
             : (Object.prototype.hasOwnProperty.call(dictionary, itemTrim) ? dictionary[itemTrim] : (lowerDictionary.get(itemTrim.toLowerCase()) || itemTrim));
-          return padCjk('您拥有', itemCn, '') + '——立即使用以恢复至 100%。';
+          return padCjk('你拥有', itemCn, '') + '——立即使用以恢复至 100%。';
         }
       );
       cacheSet(trimmed, fixed);
@@ -4748,7 +4748,7 @@
           const lblCn = Object.prototype.hasOwnProperty.call(dictionary, label) ? dictionary[label] : (lowerDictionary.get(label.toLowerCase()) || label);
           const remCn = rem === 'no banked resets' ? '无备用重置' : rem.replace(/^(\d+) banked resets?$/, '$1 次备用重置');
           const expPart = exp ? '，' + exp.trim() + ' 过期' : '';
-          return padCjk('这会将您的', limCn, '恢复至 100%') + '（使用' + kindCn + '：' + lblCn + expPart + '）。使用后还将剩余' + (/^\d/.test(remCn) ? ' ' : '') + remCn + '。';
+          return padCjk('这会将你的', limCn, '恢复至 100%') + '（使用' + kindCn + '：' + lblCn + expPart + '）。使用后还将剩余' + (/^\d/.test(remCn) ? ' ' : '') + remCn + '。';
         }
       );
       cacheSet(trimmed, fixed);
@@ -4898,7 +4898,7 @@
     if (/^Allow stays disabled until ([^\r\n]{1,80}) verifies this app\. You can wait, retry, or deny\.?$/.test(trimmed)) {
       const fixed = trimmed.replace(
         /^Allow stays disabled until ([^\r\n]{1,80}) verifies this app\. You can wait, retry, or deny\.?$/,
-        (_m, host) => padCjk('在', host === 'the host' ? '主机' : host, '完成此应用身份校验前，“允许”将保持禁用。您可以等待、重试或拒绝。')
+        (_m, host) => padCjk('在', host === 'the host' ? '主机' : host, '完成此应用身份校验前，“允许”将保持禁用。你可以等待、重试或拒绝。')
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -4966,7 +4966,7 @@
     if (trimmed.includes('waits while you use its tab') && /^([^\r\n]*\S)\s+waits while you use its tab; other agents keep working\. Select Done to hand the tab back\.?$/.test(trimmed)) {
       const fixed = trimmed.replace(
         /^([^\r\n]*\S)\s+waits while you use its tab; other agents keep working\. Select Done to hand the tab back\.?$/,
-        (_m, who) => padCjk('您使用该标签页期间', who, '将暂停等待，其他智能体继续工作。选择“完成”即可交回标签页。')
+        (_m, who) => padCjk('你使用该标签页期间', who, '将暂停等待，其他智能体继续工作。选择“完成”即可交回标签页。')
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -4975,7 +4975,7 @@
     if (trimmed.includes('has stopped; other agents keep working') && /^([^\r\n]*\S)\s+has stopped; other agents keep working\. The tab is yours until you select Done\.?$/.test(trimmed)) {
       const fixed = trimmed.replace(
         /^([^\r\n]*\S)\s+has stopped; other agents keep working\. The tab is yours until you select Done\.?$/,
-        (_m, who) => padCjk('', who, '已停止，其他智能体继续工作。选择“完成”前该标签页由您控制。')
+        (_m, who) => padCjk('', who, '已停止，其他智能体继续工作。选择“完成”前该标签页由你控制。')
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -5133,7 +5133,7 @@
       const surfaceMap = { remote: '远程', 'personal agents': '个人智能体', 'team agents': '团队智能体', cloud: '云端' };
       const fixed = trimmed.replace(
         /^Permanently delete your ([^\r\n]{1,60}) conversations, projects, scheduled tasks, connected plugins and settings\. Data in the desktop app and your Google account are not affected\.?$/,
-        (_m, scope) => padCjk('永久删除您的', surfaceMap[scope.toLowerCase()] || scope, '对话、项目、定时任务、已连接插件及设置。桌面应用和您的 Google 账户中的数据不会受到影响。')
+        (_m, scope) => padCjk('永久删除你的', surfaceMap[scope.toLowerCase()] || scope, '对话、项目、定时任务、已连接插件及设置。桌面应用和你的 Google 账号中的数据不会受到影响。')
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -5143,7 +5143,7 @@
       const surfaceMap = { remote: '远程', 'personal agents': '个人智能体', 'team agents': '团队智能体', cloud: '云端' };
       const fixed = trimmed.replace(
         /^Configure global network secrets( and environment variables)? for your ([^\r\n.]{1,60}) environments\.?$/,
-        (_m, withEnv, scope) => padCjk('为您的', surfaceMap[scope.toLowerCase()] || scope, '环境配置全局网络密钥' + (withEnv ? '与环境变量' : '') + '。')
+        (_m, withEnv, scope) => padCjk('为你的', surfaceMap[scope.toLowerCase()] || scope, '环境配置全局网络密钥' + (withEnv ? '与环境变量' : '') + '。')
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -5172,7 +5172,7 @@
     if (/^Connect an account for ([^\r\n]{1,120}) so the agent can run automations while you['’]re offline\.?$/.test(trimmed)) {
       const fixed = trimmed.replace(
         /^Connect an account for ([^\r\n]{1,120}) so the agent can run automations while you['’]re offline\.?$/,
-        (_m, target) => padCjk('连接', target, '账户，以便智能体在您离线时也能运行自动化任务。')
+        (_m, target) => padCjk('连接', target, '账号，以便智能体在你离线时也能运行自动化任务。')
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -5258,7 +5258,7 @@
       const m = trimmed.match(/^Managed by ([^\r\n]{1,80}[^.\r\n\s])(\.)?$/);
       const who = m[1];
       if (!/^(?:Terraform|Kubernetes|systemd|Docker|Helm|Ansible|Chef|Puppet|npm|yarn|pnpm|pip|cargo|brew)$/i.test(who)) {
-        const whoCn = who.toLowerCase() === 'your organization' ? '您的组织' : (who.toLowerCase() === 'plugin' ? '插件' : who);
+        const whoCn = who.toLowerCase() === 'your organization' ? '你的组织' : (who.toLowerCase() === 'plugin' ? '插件' : who);
         const fixed = padCjk('由', whoCn, '管理') + (m[2] ? '。' : '');
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
@@ -5284,7 +5284,7 @@
       const fieldMap = { 'server hostname': '服务器主机名', 'server url': '服务器 URL' };
       const fixed = trimmed.replace(
         /^Enter your ([^\r\n]{1,60}[^.\r\n\s]) to (connect an account|continue to OAuth sign-in)\.?$/,
-        (_m, field, act) => padCjk('请输入您的', fieldMap[field.toLowerCase()] || field, act === 'connect an account' ? '以连接账户。' : '以继续 OAuth 登录。')
+        (_m, field, act) => padCjk('请输入你的', fieldMap[field.toLowerCase()] || field, act === 'connect an account' ? '以连接账号。' : '以继续 OAuth 登录。')
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -5294,7 +5294,7 @@
       const fieldMap = { 'server hostname': '服务器主机名', 'server url': '服务器 URL' };
       const fixed = trimmed.replace(
         /^Your connection expired\. Enter your ([^\r\n]{1,60}[^.\r\n\s]) to reconnect\.?$/,
-        (_m, field) => padCjk('您的连接已过期，请输入您的', fieldMap[field.toLowerCase()] || field, '以重新连接。')
+        (_m, field) => padCjk('你的连接已过期，请输入你的', fieldMap[field.toLowerCase()] || field, '以重新连接。')
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -6938,18 +6938,18 @@
         }
         if (
           (t0 === "Always isn't offered for " || t0 === '不支持设置“始终允许”：') &&
-          (t2 === ': it can reach your messages, files or the web.' || t2 === '——它可访问您的消息、文件或网络。')
+          (t2 === ': it can reach your messages, files or the web.' || t2 === '——它可访问你的消息、文件或网络。')
         ) {
           setTextNodeValueIfChanged(children[0], '不支持设置“始终允许”：');
           translatedNodes.set(children[1], t1);
-          setTextNodeValueIfChanged(children[2], '——它可访问您的消息、文件或网络。');
+          setTextNodeValueIfChanged(children[2], '——它可访问你的消息、文件或网络。');
           return true;
         }
         if (
-          (t0 === "You're in control — the agent has stopped. Finish in " || t0 === '由您接管中——智能体已停止。请在以下应用中完成操作：') &&
+          (t0 === "You're in control — the agent has stopped. Finish in " || t0 === '由你接管中——智能体已停止。请在以下应用中完成操作：') &&
           (t2 === ', then message the agent if you want it to continue.' || t2 === '，如需智能体继续执行请再发消息。')
         ) {
-          setTextNodeValueIfChanged(children[0], '由您接管中——智能体已停止。请在以下应用中完成操作：');
+          setTextNodeValueIfChanged(children[0], '由你接管中——智能体已停止。请在以下应用中完成操作：');
           if (t1.trim() === 'the app') {
             setTextNodeValueIfChanged(children[1], '该应用');
           } else {
@@ -6981,12 +6981,12 @@
           return true;
         }
         if (
-          (t0 === 'You have ' || t0 === '您拥有 ' || t0 === '您拥有') &&
+          (t0 === 'You have ' || t0 === '你拥有 ' || t0 === '你拥有') &&
           (t2.trim() === '— use it now to restore 100%.' || t2 === '——立即使用以恢复至 100%。')
         ) {
           const itemTrim = t1.trim();
           const itemCn = itemTrim === 'a banked reset' ? '1 次备用重置' : translateString(itemTrim);
-          setTextNodeValueIfChanged(children[0], /^[\u4e00-\u9fff]/.test(itemCn) ? '您拥有' : '您拥有 ');
+          setTextNodeValueIfChanged(children[0], /^[\u4e00-\u9fff]/.test(itemCn) ? '你拥有' : '你拥有 ');
           setTextNodeValueIfChanged(children[1], itemCn);
           setTextNodeValueIfChanged(children[2], '——立即使用以恢复至 100%。');
           return true;
@@ -7018,26 +7018,26 @@
         const b2 = children[2].nodeValue || '';
         const b3 = children[3].nodeValue || '';
         if (
-          (b0 === 'You have ' || b0 === '您拥有 ' || b0 === '您拥有') &&
+          (b0 === 'You have ' || b0 === '你拥有 ' || b0 === '你拥有') &&
           (b3 === '— use it now to restore 100%.' || b3 === '——立即使用以恢复至 100%。')
         ) {
           const itemTrim = b1.trim();
           const itemCn = itemTrim === 'a banked reset' ? '1 次备用重置' : translateString(itemTrim);
-          setTextNodeValueIfChanged(children[0], /^[\u4e00-\u9fff]/.test(itemCn) ? '您拥有' : '您拥有 ');
+          setTextNodeValueIfChanged(children[0], /^[\u4e00-\u9fff]/.test(itemCn) ? '你拥有' : '你拥有 ');
           setTextNodeValueIfChanged(children[1], itemCn);
           setTextNodeValueIfChanged(children[2], '');
           setTextNodeValueIfChanged(children[3], '——立即使用以恢复至 100%。');
           return true;
         }
         if (
-          (b0 === "You're in control — the agent has stopped. Finish in" || b0 === 'You’re in control — the agent has stopped. Finish in' || b0 === '由您接管中——智能体已停止。请在' || b0 === '由您接管中——智能体已停止。请在 ') &&
+          (b0 === "You're in control — the agent has stopped. Finish in" || b0 === 'You’re in control — the agent has stopped. Finish in' || b0 === '由你接管中——智能体已停止。请在' || b0 === '由你接管中——智能体已停止。请在 ') &&
           (b1 === ' ' || b1 === '') &&
           b2.trim() &&
           (b3 === ', then message the agent if you want it to continue.' || b3 === '中完成操作，如需智能体继续执行请再发消息。' || b3 === ' 中完成操作，如需智能体继续执行请再发消息。')
         ) {
           const appTrim = b2.trim();
           const isGenericApp = appTrim === 'the app' || appTrim === '该应用';
-          setTextNodeValueIfChanged(children[0], isGenericApp ? '由您接管中——智能体已停止。请在' : '由您接管中——智能体已停止。请在 ');
+          setTextNodeValueIfChanged(children[0], isGenericApp ? '由你接管中——智能体已停止。请在' : '由你接管中——智能体已停止。请在 ');
           setTextNodeValueIfChanged(children[1], '');
           if (isGenericApp) {
             setTextNodeValueIfChanged(children[2], '该应用');
@@ -7105,9 +7105,9 @@
         const d4 = children[4].nodeValue || '';
         const d6 = children[6].nodeValue || '';
         if (
-          (d0 === 'This permanently deletes all of your ' || d0 === '此操作将永久删除您的所有') &&
+          (d0 === 'This permanently deletes all of your ' || d0 === '此操作将永久删除你的所有') &&
           (d2.startsWith(' conversations, projects, scheduled tasks') || d2.startsWith('对话、项目、定时任务')) &&
-          (d4.includes('Data in the desktop app and your Google account') || d4.includes('桌面应用和您的 Google 账户中的数据'))
+          (d4.includes('Data in the desktop app and your Google account') || d4.includes('桌面应用和你的 Google 账号中的数据'))
         ) {
           const aMap = {
             'remote agents': '远程智能体',
@@ -7116,11 +7116,11 @@
             'cloud agents': '云端智能体',
           };
           const mapAgent = (raw) => aMap[raw.trim().toLowerCase()] || translateString(raw.trim());
-          setTextNodeValueIfChanged(children[0], '此操作将永久删除您的所有');
+          setTextNodeValueIfChanged(children[0], '此操作将永久删除你的所有');
           setTextNodeValueIfChanged(children[1], mapAgent(children[1].nodeValue || ''));
           setTextNodeValueIfChanged(children[2], '对话、项目、定时任务、已连接插件和设置，并停止所有正在运行的');
           setTextNodeValueIfChanged(children[3], mapAgent(children[3].nodeValue || ''));
-          setTextNodeValueIfChanged(children[4], '。此操作无法撤销。桌面应用和您的 Google 账户中的数据不受影响，之后您仍可继续使用');
+          setTextNodeValueIfChanged(children[4], '。此操作无法撤销。桌面应用和你的 Google 账号中的数据不受影响，之后你仍可继续使用');
           setTextNodeValueIfChanged(children[5], mapAgent(children[5].nodeValue || ''));
           setTextNodeValueIfChanged(children[6], d6.includes('afterwards') || d6 === '。' ? '。' : d6);
           return true;
