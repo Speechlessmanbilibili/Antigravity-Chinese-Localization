@@ -80,14 +80,14 @@ function disconnectedPageUrl(page, token) {
     const connecting = page.state !== 'disconnected';
     const restarting = page.state === 'restarting';
     const title = restarting
-        ? '正在重启…'
+        ? '正在重启……'
         : connecting
-            ? '正在重新连接…'
+            ? '正在重新连接……'
             : '已断开连接';
     const heading = restarting
-        ? `正在重启 ${host} 上的 Antigravity 服务端…`
+        ? `正在重启 ${host} 上的 Antigravity 服务端……`
         : connecting
-            ? `正在重新连接到 ${host}…`
+            ? `正在重新连接到 ${host}……`
             : `已断开与 ${host} 的连接`;
     const details = connecting
         ? []

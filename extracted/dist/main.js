@@ -873,7 +873,7 @@ electron_1.app.on('before-quit', async (event) => {
         defaultId: 1,
         cancelId: 0,
         title: '确认退出',
-        message: '您确定要退出吗？',
+        message: '你确定要退出吗？',
         detail: '可能还有智能体或后台任务正在运行。',
     };
     (0, utils_1.setShowQuitConfirmation)(false);
