@@ -138,6 +138,20 @@ check('Could not apply the selected permissions: denied', translateString('Could
 check('App view for tool', translateString('App view for tool'), '应用视图：工具');
 check('Scheduled automation is running now.', translateString('Scheduled automation is running now.'), '定时自动化正在运行中。');
 check('Type a message or attach an image to send', translateString('Type a message or attach an image to send'), '输入消息或添加图片后即可发送');
+check('自动化智能体三段式卡片', translateString('Flash · This computer · Same conversation'), 'Flash · 本机 · 同一对话');
+check('自动化智能体两段式卡片', translateString('Flash · This computer'), 'Flash · 本机');
+check('自动化读取来源只读（GitHub）', translateString('GitHub, read-only'), 'GitHub（只读）');
+check('自动化读取来源只读（Local files）', translateString('Local files, read-only'), '本地文件（只读）');
+check('自动化单日星期定时', translateString('Mondays at 9 AM'), '每周一 9 AM');
+check('自动化多日星期定时', translateString('Mon, Wed, Fri at 9 AM'), '周一、周三、周五 9 AM');
+check('自动化整点区间定时', translateString('Every hour, 9 AM to 5 PM'), '每小时（9 AM 至 5 PM）');
+check('自动化工作日整点区间定时', translateString('Every hour, 9 AM to 5 PM, on weekdays'), '每个工作日每小时（9 AM 至 5 PM）');
+check('自动化下次运行星期本地化', translateString('Next run on Monday around 9:00 AM GMT+8'), '下次运行：周一 9:00 AM GMT+8 左右');
+check('自动化下次运行日期本地化', translateString('Next run on December 10 around 9:00 AM GMT+8'), '下次运行：12 月 10 日 9:00 AM GMT+8 左右');
+check('自动化运行记录短星期时间', translateString('Mon 7:30 PM'), '周一 7:30 PM');
+check('自动化运行记录等待输入摘要', translateString('Waiting for your input: check PR'), '等待你的输入：check PR');
+check('自动化运行记录运行中摘要', translateString('Running: check PR'), '正在运行：check PR');
+check('自动化运行记录失败摘要', translateString('Failed: timeout'), '失败：timeout');
 
 // 4c. 多节点合句（Hold <kbd> to add to Agent / Zipping <name>… / Select all in <title> / Loading <app>）
 const mkText = (v) => ({ nodeType: 3, nodeValue: v });

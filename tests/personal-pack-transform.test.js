@@ -137,6 +137,8 @@ check('打包态动态规则：Running for 12m 30s', translatePacked('Running fo
 check('打包态动态规则：Thinking for 12s…', translatePacked('Thinking for 12s…'), '正在思考12秒……');
 check('打包态动态规则：Started 3 subagents', translatePacked('Started 3 subagents'), '已启动3个子智能体');
 check('打包态动态规则：2 tools disabled', translatePacked('2 tools disabled'), '已禁用2个工具');
+check('打包态动态规则：Flash · This computer · Same conversation', translatePacked('Flash · This computer · Same conversation'), 'Flash · 本机 · 同一对话');
+check('打包态动态规则：Next run on December 10 around 9:00 AM GMT+8', translatePacked('Next run on December 10 around 9:00 AM GMT+8'), '下次运行：12月10日9:00 AM GMT+8左右');
 check('打包态动态规则：Thought for 12s', translatePacked('Thought for 12s'), '思考了12秒');
 check('打包态动态规则：Updated Dec 3', translatePacked('Updated Dec 3'), '更新于12月3日');
 check('打包态动态规则：20h ago', translatePacked('20h ago'), '20小时前');

@@ -6024,7 +6024,8 @@ const dictionary = {
     "Unable to load preview media.": "无法加载预览媒体。",
     "Send command input?": "要发送命令输入吗？",
     "Page was short enough to be read as a single document.": "页面内容较短，已作为单份文档完整读取。",
-    "Long pages like this one will be broken down into outlines and read as needed. Read more at our docs.": "像这样较长的页面会被拆分为大纲并按需读取。更多说明请参阅我们的文档。"
+    "Long pages like this one will be broken down into outlines and read as needed. Read more at our docs.": "像这样较长的页面会被拆分为大纲并按需读取。更多说明请参阅我们的文档。",
+    "Same conversation": "同一对话"
 };
 
 const coreWords = {
