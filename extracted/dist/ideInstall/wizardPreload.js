@@ -6087,7 +6087,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Unable to load preview media.": "无法加载预览媒体。",
     "Send command input?": "要发送命令输入吗？",
     "Page was short enough to be read as a single document.": "页面内容较短，已作为单份文档完整读取。",
-    "Long pages like this one will be broken down into outlines and read as needed. Read more at our docs.": "像这样较长的页面会被拆分为大纲并按需读取。更多说明请参阅我们的文档。"
+    "Long pages like this one will be broken down into outlines and read as needed. Read more at our docs.": "像这样较长的页面会被拆分为大纲并按需读取。更多说明请参阅我们的文档。",
+    "Same conversation": "同一对话"
 };
 
   const coreWords = {
@@ -6300,6 +6301,31 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     if (!month || day < 1 || day > 31) return null;
     const year = m[3];
     return (year ? year + ' 年 ' : '') + month + ' 月 ' + day + ' 日';
+  }
+
+  // 个人特化：自动化详情页定时周期与下次运行日期中的英文星期与日期本地化
+  const SCHEDULE_DAY_MAP = {
+    monday: '周一', tuesday: '周二', wednesday: '周三', thursday: '周四', friday: '周五', saturday: '周六', sunday: '周日',
+    mondays: '每周一', tuesdays: '每周二', wednesdays: '每周三', thursdays: '每周四', fridays: '每周五', saturdays: '每周六', sundays: '每周日',
+    mon: '周一', tue: '周二', wed: '周三', thu: '周四', fri: '周五', sat: '周六', sun: '周日',
+    weekdays: '每个工作日', weekends: '每个周末',
+  };
+
+  function translateScheduleDaySpecCn(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    const direct = SCHEDULE_DAY_MAP[s.toLowerCase()];
+    if (direct) return direct;
+    const dateCn = parseEnglishDateCn(s);
+    if (dateCn) return dateCn;
+    if (/(?:,\s*|\s+and\s+)/i.test(s)) {
+      const parts = s.split(/(?:,\s*and\s+|,\s*|\s+and\s+)/i).map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const mapped = parts.map(p => SCHEDULE_DAY_MAP[p.toLowerCase()]);
+        if (mapped.every(Boolean)) return mapped.join('、');
+      }
+    }
+    return null;
   }
 
   // 个人特化：将常见英文相对时间（如 20h ago、5m ago、<1m ago、just now、2 hours ago、1h 20m ago）译为自然中文
@@ -7321,13 +7347,32 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }
 
     if (/^Next run on (.+?) around (.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Next run on (.+?) around (.+)$/i, '下次运行：$1 $2 左右');
+      const fixed = trimmed.replace(/^Next run on (.+?) around (.+)$/i, (_m, dayRaw, timeRaw) => {
+        const dayCn = translateScheduleDaySpecCn(dayRaw) || dayRaw;
+        return '下次运行：' + dayCn + ' ' + timeRaw + ' 左右';
+      });
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Every\s+(\d+)\s+(hours?|minutes?)(?:\s+on\s+(.+))?$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Every\s+(\d+)\s+(hours?|minutes?)(?:\s+on\s+(.+))?$/i, (_m, n, u, d) => '每 ' + n + (/hour/i.test(u) ? ' 小时' : ' 分钟') + (d ? '（' + d + '）' : ''));
+      const fixed = trimmed.replace(/^Every\s+(\d+)\s+(hours?|minutes?)(?:\s+on\s+(.+))?$/i, (_m, n, u, d) => {
+        const dayCn = d ? (translateScheduleDaySpecCn(d) || d) : '';
+        return '每 ' + n + (/hour/i.test(u) ? ' 小时' : ' 分钟') + (dayCn ? '（' + dayCn + '）' : '');
+      });
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 个人特化：整点区间周期（如 Every hour, 9 AM to 5 PM / Every hour, 9 AM to 5 PM, on weekdays）
+    if (/^Every hour,\s*([^,\r\n]{1,20})\s+to\s+([^,\r\n]{1,20})(?:,\s*on\s+(.+))?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Every hour,\s*([^,\r\n]{1,20})\s+to\s+([^,\r\n]{1,20})(?:,\s*on\s+(.+))?$/i,
+        (_m, startT, endT, dayRaw) => {
+          const dayCn = dayRaw ? (translateScheduleDaySpecCn(dayRaw) || dayRaw) : '';
+          return (dayCn ? dayCn : '') + '每小时（' + startT + ' 至 ' + endT + '）';
+        }
+      );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -7337,6 +7382,49 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
         const map = { daily: '每天 ', weekdays: '每个工作日 ', weekends: '每个周末 ' };
         return (map[p.toLowerCase()] || p + ' ') + t;
       });
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 个人特化：按单日或多日星期触发的定时描述（如 Mondays at 9 AM / Mon, Wed, Fri at 9 AM）
+    if (/^([A-Za-z, ]{3,45})\s+at\s+(\d{1,2}(?::\d{2})?\s*(?:AM|PM)(?:(?:,\s*|\s+and\s+)\d{1,2}(?::\d{2})?\s*(?:AM|PM))*)$/i.test(trimmed)) {
+      const mDayAt = trimmed.match(/^([A-Za-z, ]{3,45})\s+at\s+(.+)$/i);
+      const dayCn = mDayAt ? translateScheduleDaySpecCn(mDayAt[1]) : null;
+      if (dayCn) {
+        const fixed = dayCn + ' ' + mDayAt[2];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }
+
+    // 个人特化：自动化运行记录短星期时间标签（如 Mon 7:30 PM）
+    if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(\d{1,2}(?::\d{2})?\s*(?:AM|PM))$/i.test(trimmed)) {
+      const mShortDay = trimmed.match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(.+)$/i);
+      const fixed = SCHEDULE_DAY_MAP[mShortDay[1].toLowerCase()] + ' ' + mShortDay[2];
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 个人特化：自动化“读取”卡片只读来源后缀（如 GitHub, read-only / Local files, read-only）
+    if (/^([^\r\n]{1,100}),\s*read-only$/.test(trimmed)) {
+      const mRo = trimmed.match(/^([^\r\n]{1,100}),\s*read-only$/);
+      const srcCn = mRo[1]
+        .replace(/\bLocal files\b/g, '本地文件')
+        .replace(/\s+and\s+/g, ' 与 ');
+      const fixed = srcCn + '（只读）';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 个人特化：自动化运行记录带摘要动态行（Waiting for your input: ... / Running: ... / Failed: ...）
+    if (/^(Waiting for your input|Running|Failed):\s*(.+)$/.test(trimmed)) {
+      const mRunRow = trimmed.match(/^(Waiting for your input|Running|Failed):\s*(.+)$/);
+      const rowPrefixMap = {
+        'Waiting for your input': '等待你的输入：',
+        Running: '正在运行：',
+        Failed: '失败：',
+      };
+      const fixed = rowPrefixMap[mRunRow[1]] + mRunRow[2];
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -11584,8 +11672,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
-    if (trimmed.endsWith('This computer') && /^([^\r\n]*\S)\s*·\s*This computer$/.test(trimmed)) {
-      const fixed = trimmed.replace(/^([^\r\n]*\S)\s*·\s*This computer$/, (_m, left) => left + ' · 本机');
+    if (
+      (trimmed.endsWith('This computer') || trimmed.endsWith('Same conversation')) &&
+      /^([^\r\n]*\S)\s*·\s*This computer(?:\s*·\s*Same conversation)?$/.test(trimmed)
+    ) {
+      const fixed = trimmed.replace(
+        /^([^\r\n]*\S)\s*·\s*This computer(\s*·\s*Same conversation)?$/,
+        (_m, left, sameConv) => left + ' · 本机' + (sameConv ? ' · 同一对话' : '')
+      );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
