@@ -18,7 +18,7 @@ const { loadTranslatorSandbox } = require('./helpers/translator-loader');
 
 console.log('=== 开始 personal/zh-polish 个人中文规范与动态翻译守卫测试 ===\n');
 
-const { translateString } = loadTranslatorSandbox();
+const { translateString, tryCombinedSentenceTranslation } = loadTranslatorSandbox();
 
 let passed = 0;
 let total = 0;
@@ -96,6 +96,82 @@ check('独立复合耗时 1h 2m 3s', translateString('1h 2m 3s'), '1 小时 2 �
 check('Worked for 2m 47s -> 工作了 2 分 47 秒', translateString('Worked for 2m 47s'), '工作了 2 分 47 秒');
 check('Thought for 12s -> 思考了 12 秒', translateString('Thought for 12s'), '思考了 12 秒');
 check('Thinking (5s)… -> 正在思考（5 秒）……', translateString('Thinking (5s)…'), '正在思考（5 秒）……');
+check('Thinking for 12s… 尾部省略号规范为 ……', translateString('Thinking for 12s…'), '正在思考 12 秒……');
+check('Thinking… 译为正在思考……', translateString('Thinking…'), '正在思考……');
+check('Sending… 译为正在发送……', translateString('Sending…'), '正在发送……');
+check('Connecting... 译为正在连接……', translateString('Connecting...'), '正在连接……');
+check('Uninstalling... 译为正在卸载……', translateString('Uninstalling...'), '正在卸载……');
+
+// 4b. 定时器、倒计时、底部状态条组合态与同类实时状态翻译
+check('Waiting for 30s timer, 9s left', translateString('Waiting for 30s timer, 9s left'), '正在等待 30 秒定时器，剩余 9 秒');
+check('Waiting for 1h 30m timer, 1h 12m left', translateString('Waiting for 1h 30m timer, 1h 12m left'), '正在等待 1 小时 30 分钟定时器，剩余 1 小时 12 分钟');
+check('Waiting for 2d timer, 1d 3h 15m left', translateString('Waiting for 2d timer, 1d 3h 15m left'), '正在等待 2 天定时器，剩余 1 天 3 小时 15 分钟');
+check('Waiting for timer, 9s left', translateString('Waiting for timer, 9s left'), '正在等待定时器，剩余 9 秒');
+check('Waiting for 30s timer', translateString('Waiting for 30s timer'), '正在等待 30 秒定时器');
+check('Waiting for timer', translateString('Waiting for timer'), '正在等待定时器');
+check('Waiting for 2 timers', translateString('Waiting for 2 timers'), '正在等待 2 个定时器');
+check('Waiting for 30s timer, 2 tasks running', translateString('Waiting for 30s timer, 2 tasks running'), '正在等待 30 秒定时器，2 个任务正在运行');
+check(
+  'Waiting for 2 timers, 3 subagents/tasks running, 1 blocked',
+  translateString('Waiting for 2 timers, 3 subagents/tasks running, 1 blocked'),
+  '正在等待 2 个定时器，3 个子智能体与任务正在运行，1 项等待处理'
+);
+check('1 subagent running, 1 blocked', translateString('1 subagent running, 1 blocked'), '1 个子智能体正在运行，1 项等待处理');
+check('3 accumulated items', translateString('3 accumulated items'), '3 个累计项目');
+check('单条定时任务标签 30s timer', translateString('30s timer'), '30 秒定时器');
+check('单条定时任务标签 cron (*/5 * * * *)', translateString('cron (*/5 * * * *)'), '定时任务（*/5 * * * *）');
+check('Finished waiting 30s.', translateString('Finished waiting 30s.'), '已等待 30 秒。');
+check('Running for 12m 30s', translateString('Running for 12m 30s'), '已运行 12 分 30 秒');
+check('Starting 3 subagents', translateString('Starting 3 subagents'), '正在启动 3 个子智能体');
+check('Started 3 subagents', translateString('Started 3 subagents'), '已启动 3 个子智能体');
+check('2 tools disabled', translateString('2 tools disabled'), '已禁用 2 个工具');
+check('Listing src', translateString('Listing src'), '正在列出目录 src');
+check('Searching foo', translateString('Searching foo'), '正在搜索 foo');
+check('Worked', translateString('Worked'), '已工作');
+check('Subagent needs approval', translateString('Subagent needs approval'), '子智能体需要批准');
+check('Question waiting', translateString('Question waiting'), '问题等待回答');
+check('Working — restore split view', translateString('Working — restore split view'), '正在工作 — 恢复分屏视图');
+check('2 tasks running — restore split view', translateString('2 tasks running — restore split view'), '2 个任务正在运行 — 恢复分屏视图');
+check('Run failed: network error', translateString('Run failed: network error'), '运行失败：network error');
+check('Automation error: timeout', translateString('Automation error: timeout'), '自动化错误：timeout');
+check('Could not apply the selected permissions: denied', translateString('Could not apply the selected permissions: denied'), '无法应用所选权限：denied');
+check('App view for tool', translateString('App view for tool'), '应用视图：工具');
+check('Scheduled automation is running now.', translateString('Scheduled automation is running now.'), '定时自动化正在运行中。');
+check('Type a message or attach an image to send', translateString('Type a message or attach an image to send'), '输入消息或添加图片后即可发送');
+
+// 4c. 多节点合句（Hold <kbd> to add to Agent / Zipping <name>… / Select all in <title> / Loading <app>）
+const mkText = (v) => ({ nodeType: 3, nodeValue: v });
+const mkEl = (tag, kids, attrs = {}) => {
+  const el = {
+    nodeType: 1,
+    tagName: tag,
+    childNodes: kids,
+    firstChild: kids[0] || null,
+    parentElement: null,
+    classList: { contains: () => false },
+    className: '',
+    getAttribute: (k) => (Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null),
+    hasAttribute: (k) => Object.prototype.hasOwnProperty.call(attrs, k),
+    closest: (sel) => (sel.includes(attrs['data-testid'] || '__none__') ? el : null),
+  };
+  kids.forEach((c) => { c.parentElement = el; });
+  return el;
+};
+const holdSpan = mkEl('SPAN', [mkText('Hold '), mkEl('SPAN', [mkText('Shift')]), mkText(' to add to Agent')]);
+check('Hold <kbd> to add to Agent 命中', tryCombinedSentenceTranslation(holdSpan), true);
+check('Hold <kbd> to add to Agent 译文', holdSpan.childNodes[0].nodeValue + '|' + holdSpan.childNodes[2].nodeValue, '按住 | 以添加到智能体');
+
+const zipDiv = mkEl('DIV', [mkText('Zipping '), mkText('demo.zip'), mkText('…')]);
+check('Zipping <name>… 命中', tryCombinedSentenceTranslation(zipDiv), true);
+check('Zipping <name>… 译文', zipDiv.childNodes.map((n) => n.nodeValue).join(''), '正在打包 demo.zip……');
+
+const loadDiv = mkEl('DIV', [mkText('Loading '), mkText('MyApp')], { 'data-testid': 'mcp-app-pane-loading' });
+check('Loading <app> 命中', tryCombinedSentenceTranslation(loadDiv), true);
+check('Loading <app> 译文', loadDiv.childNodes.map((n) => n.nodeValue).join(''), '正在加载 MyApp');
+
+const selectSpan = mkEl('SPAN', [mkText('Select all in '), mkText('Backend')]);
+check('Select all in <title> 命中', tryCombinedSentenceTranslation(selectSpan), true);
+check('Select all in <title> 译文', selectSpan.childNodes.map((n) => n.nodeValue).join(''), '全选 Backend');
 
 // 5. 词典级全库防回退守卫（未来同步上游新版自动检测遗漏）
 const entries = Object.entries(dictionary).filter(([, v]) => typeof v === 'string');

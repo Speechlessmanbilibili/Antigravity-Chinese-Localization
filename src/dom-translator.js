@@ -244,6 +244,42 @@
     return /[\u3400-\u9fff]/.test(query) ? '可试试英文关键词。' : '';
   }
 
+  // 个人特化：底部状态栏定时器、倒计时剩余时间与子智能体/任务组合状态条（预编译正则常量，避免热路径重复分配）
+  const IDLE_DUR_PATTERN = '(?:\\d+\\s*(?:d(?:ays?)?|h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)(?:\\s+\\d+\\s*(?:h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)){0,3})';
+  const TIMER_LABEL_RE = new RegExp('^(' + IDLE_DUR_PATTERN + ')\\s+timer$', 'i');
+  const WAITING_TIMER_RE = new RegExp('^Waiting for (?:(\\d+) timers|timer|(' + IDLE_DUR_PATTERN + ')\\s+timer|([^,\\r\\n]{1,40}?)\\s+timer)$', 'i');
+  const LEFT_TIME_RE = new RegExp('^(' + IDLE_DUR_PATTERN + ')\\s+left$', 'i');
+  const FINISHED_WAITING_RE = new RegExp('^Finished waiting (' + IDLE_DUR_PATTERN + ')(\\.?)$', 'i');
+
+  function translateIdleStatusSegment(seg) {
+    const s = seg.trim();
+    if (!s) return null;
+    const mWait = s.match(WAITING_TIMER_RE);
+    if (mWait) {
+      if (mWait[1] !== undefined) return { cn: '正在等待 ' + mWait[1] + ' 个定时器', strong: true };
+      if (mWait[2] !== undefined) return { cn: '正在等待 ' + formatDurationCn(mWait[2]) + '定时器', strong: true };
+      if (mWait[3] !== undefined) return { cn: '正在等待 ' + mWait[3].trim() + ' 定时器', strong: true };
+      return { cn: '正在等待定时器', strong: true };
+    }
+    const mLeft = s.match(LEFT_TIME_RE);
+    if (mLeft) {
+      return { cn: '剩余 ' + formatDurationCn(mLeft[1]), strong: true };
+    }
+    const mBoth = s.match(/^(\d+)\s+subagents\/tasks\s+running$/i);
+    if (mBoth) return { cn: mBoth[1] + ' 个子智能体与任务正在运行', strong: true };
+    const mSubRun = s.match(/^(\d+)\s+subagents?\s+running$/i);
+    if (mSubRun) return { cn: mSubRun[1] + ' 个子智能体正在运行', strong: true };
+    const mTaskRun = s.match(/^(\d+)\s+tasks?\s+running$/i);
+    if (mTaskRun) return { cn: mTaskRun[1] + ' 个任务正在运行', strong: true };
+    const mSubBlk = s.match(/^(\d+)\s+subagents?\s+blocked$/i);
+    if (mSubBlk) return { cn: mSubBlk[1] + ' 个子智能体等待处理', strong: true };
+    const mBlk = s.match(/^(\d+)\s+blocked$/i);
+    if (mBlk) return { cn: mBlk[1] + ' 项等待处理', strong: false };
+    const mAcc = s.match(/^(\d+)\s+accumulated\s+items$/i);
+    if (mAcc) return { cn: mAcc[1] + ' 个累计项目', strong: true };
+    return null;
+  }
+
   function translateString(text) {
     if (!text || typeof text !== 'string') return text;
     const trimmed = text.trim();
@@ -295,6 +331,97 @@
       }
     }
 
+    // 个人特化：后台定时任务单条标题（如 30s timer、1h 30m timer、cron (*/5 * * * *)、Finished waiting 30s.）
+    if (TIMER_LABEL_RE.test(trimmed)) {
+      const mTimer = trimmed.match(TIMER_LABEL_RE);
+      const fixed = formatDurationCn(mTimer[1]) + '定时器';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^cron\s*\(([^)\r\n]{1,60})\)$/i.test(trimmed)) {
+      const mCron = trimmed.match(/^cron\s*\(([^)\r\n]{1,60})\)$/i);
+      const fixed = '定时任务（' + mCron[1].trim() + '）';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (FINISHED_WAITING_RE.test(trimmed)) {
+      const mFin = trimmed.match(FINISHED_WAITING_RE);
+      const fixed = '已等待 ' + formatDurationCn(mFin[1]) + (mFin[2] ? '。' : '');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 个人特化：底部状态栏原子态与逗号组合态（如 Waiting for 30s timer, 9s left / Waiting for 2 timers, 3 subagents/tasks running, 1 blocked）
+    if (/(?:Waiting for .*\btimer|subagents?(?:\/tasks)?\s+(?:running|blocked)|tasks?\s+running|accumulated items|\bleft$)/i.test(trimmed)) {
+      const idleParts = trimmed.split(/,\s+/);
+      if (idleParts.length >= 1 && idleParts.length <= 5) {
+        const mapped = [];
+        let allMatched = true;
+        let hasStrong = false;
+        for (let i = 0; i < idleParts.length; i++) {
+          const r = translateIdleStatusSegment(idleParts[i]);
+          if (!r) {
+            allMatched = false;
+            break;
+          }
+          if (r.strong) hasStrong = true;
+          mapped.push(r.cn);
+        }
+        if (allMatched && hasStrong) {
+          const fixed = mapped.join('，');
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
+    }
+
+    // 个人特化：独立阻塞计数（如 1 blocked）
+    if (/^(\d+)\s+blocked$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+blocked$/i, '$1 项等待处理');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 个人特化：分屏悬浮状态按钮无障碍标签（如 Working — restore split view / 2 tasks running — restore split view）
+    if (/^([^\r\n]{1,80}?)\s+—\s+restore split view$/.test(trimmed)) {
+      const mSplit = trimmed.match(/^([^\r\n]{1,80}?)\s+—\s+restore split view$/);
+      const labelCn = translateString(mSplit[1].trim());
+      const fixed = labelCn + ' — 恢复分屏视图';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 个人特化：工具栏折叠子智能体启动状态（如 Starting 3 subagents / Started 3 subagents）
+    if (/^(Starting|Started)\s+(\d+)\s+subagents?$/i.test(trimmed)) {
+      const mStartSub = trimmed.match(/^(Starting|Started)\s+(\d+)\s+subagents?$/i);
+      const fixed = (/^starting$/i.test(mStartSub[1]) ? '正在启动 ' : '已启动 ') + mStartSub[2] + ' 个子智能体';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 个人特化：自动化运行、权限应用与应用视图动态错误/标题模板
+    if (/^(Run failed|Automation error|Could not apply the selected permissions):\s*(.+)$/.test(trimmed)) {
+      const mErr = trimmed.match(/^(Run failed|Automation error|Could not apply the selected permissions):\s*(.+)$/);
+      const errPrefixMap = {
+        'Run failed': '运行失败：',
+        'Automation error': '自动化错误：',
+        'Could not apply the selected permissions': '无法应用所选权限：',
+      };
+      const fixed = errPrefixMap[mErr[1]] + mErr[2];
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^App view for\s+([^\r\n]{1,80})$/.test(trimmed)) {
+      const mAppView = trimmed.match(/^App view for\s+([^\r\n]{1,80})$/);
+      const target = mAppView[1].trim();
+      const fixed = '应用视图：' + (target.toLowerCase() === 'tool' ? '工具' : target);
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
     // 个人特化：后台命令或工具折叠栏的中文任务摘要动作前缀（如 Running 采集…… / Ran 采集……；避开“命令”及“3 命令”计数夹生词交由后置命令规则补量词）
     if (/^(?:Running|Ran)\s+[^\r\n]*[\u4e00-\u9fff]/.test(trimmed)) {
       const toolSummaryMatch = trimmed.match(/^(Running|Ran)\s+([^\r\n]{1,160})$/);
@@ -326,6 +453,26 @@
           Updating: '正在更新 ',
         };
         const fixed = fileVerbMap[fileActMatch[1]] + fileActMatch[2];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }
+
+    // 个人特化：目录列举与实时搜索工具步骤前缀（来自 Lfd：Listing <dir> / Searching <query>；静态词典精确条目已在上方优先命中）
+    if (/^Listing\s+[^\s<>:"|?*]{1,80}$/.test(trimmed)) {
+      const listTarget = trimmed.slice('Listing '.length).trim();
+      if (listTarget && !/^(?:of|the|all|files|items|directories|folders)$/i.test(listTarget)) {
+        const fixed = '正在列出目录 ' + listTarget;
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }
+
+    if (/^Searching\s+[^\r\n.!?…]{1,80}$/.test(trimmed)) {
+      const searchTarget = trimmed.slice('Searching '.length).trim();
+      // 避开普通英文介词短语（Searching for/in/the...）与已由词典或组合句处理的消息搜索句式
+      if (searchTarget && !/^(?:for|in|on|at|to|the|a|an|older|earlier|messages?|codebase|loaded)\b/i.test(searchTarget)) {
+        const fixed = '正在搜索 ' + searchTarget;
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -1154,6 +1301,12 @@
       return replaceTrimmed(text, trimmed, fixed);
     }
 
+    if (/^(\d+)\s+(?:tools?|工具)\s+disabled$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+(?:tools?|工具)\s+disabled$/i, '已禁用 $1 个工具');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
     if (/^Loading (?:plugin|skill|bundle)[.…]*$/i.test(trimmed)) {
       const fixed = /bundle/i.test(trimmed) ? '正在加载插件组合包……' : (/skill/i.test(trimmed) ? '正在加载技能……' : '正在加载插件……');
       cacheSet(trimmed, fixed);
@@ -1679,7 +1832,18 @@
     }
 
     if (/^Thinking (?:for|持续) (.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Thinking (?:for|持续) (.+)$/i, (_m, t) => '正在思考 ' + formatActionDurationCn(t));
+      const fixed = trimmed.replace(/^Thinking (?:for|持续) (.+)$/i, (_m, rawT) => {
+        const hasEllipsis = /(?:…|\.\.\.)$/.test(rawT.trim());
+        const coreT = rawT.trim().replace(/(?:…{1,2}|\.\.\.)$/, '').trim();
+        return '正在思考 ' + formatActionDurationCn(coreT) + (hasEllipsis ? '……' : '');
+      });
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Running for (\d+\s*(?:d(?:ays?)?|h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)(?:\s+\d+\s*(?:h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)){0,3})$/i.test(trimmed)) {
+      const mRunFor = trimmed.match(/^Running for (.+)$/i);
+      const fixed = '已运行 ' + formatActionDurationCn(mRunFor[1]);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -5462,6 +5626,7 @@
       else if (matchPunc === '?') trailPunc = '？';
       else if (matchPunc === '!') trailPunc = '！';
       else if (matchPunc === ':') trailPunc = '：';
+      else if (matchPunc === '...' || matchPunc === '…') trailPunc = '……';
       else trailPunc = matchPunc;
     }
 
@@ -6711,6 +6876,21 @@
     if (tryMcpSearchEmptyTranslation(element)) return true;
     if (trySettingsSearchEmptyTranslation(element)) return true;
 
+    // 个人特化：按键提示“Hold <kbd> to add to Agent”（中间为复合元素节点，无法走单叶文本锚点）
+    const spInline = __AGY_PACK_AUTOSPACE_COMPACT__ ? '' : ' ';
+    if (
+      children.length === 3 &&
+      children[0].nodeType === Node.TEXT_NODE &&
+      children[1].nodeType === Node.ELEMENT_NODE &&
+      children[2].nodeType === Node.TEXT_NODE &&
+      (children[0].nodeValue === 'Hold ' || children[0].nodeValue === '按住 ' || children[0].nodeValue === '按住') &&
+      (children[2].nodeValue === ' to add to Agent' || children[2].nodeValue === ' 以添加到智能体' || children[2].nodeValue === '以添加到智能体')
+    ) {
+      setTextNodeValueIfChanged(children[0], '按住' + spInline);
+      setTextNodeValueIfChanged(children[2], spInline + '以添加到智能体');
+      return true;
+    }
+
     const slots = [];
     for (const child of children) {
       if (child.nodeType === Node.TEXT_NODE) {
@@ -7146,6 +7326,41 @@
             translatedNodes.set(children[3], p3);
             setTextNodeValueIfChanged(children[4], ' 以批准或接管。');
           }
+          return true;
+        }
+      }
+      // 个人特化：双段与三段纯文本节点（MCP 应用加载 Loading <title>、附件压缩 Zipping <name>…、分组全选 Select all in <title>）
+      if (children.length === 2 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const z0 = children[0].nodeValue || '';
+        const z1 = (children[1].nodeValue || '').trim();
+        if (z1) {
+          if (
+            (z0 === 'Loading ' || z0 === '正在加载 ' || z0 === '正在加载') &&
+            element.closest && element.closest('[data-testid="mcp-app-pane-loading"]')
+          ) {
+            setTextNodeValueIfChanged(children[0], '正在加载' + spInline);
+            translatedNodes.set(children[1], children[1].nodeValue);
+            return true;
+          }
+          if (z0 === 'Select all in ' || z0 === '全选 ' || z0 === '全选') {
+            setTextNodeValueIfChanged(children[0], '全选' + spInline);
+            translatedNodes.set(children[1], children[1].nodeValue);
+            return true;
+          }
+        }
+      }
+      if (children.length === 3 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const z0 = children[0].nodeValue || '';
+        const z1 = (children[1].nodeValue || '').trim();
+        const z2 = children[2].nodeValue || '';
+        if (
+          z1 &&
+          (z0 === 'Zipping ' || z0 === '正在打包 ' || z0 === '正在打包') &&
+          (z2 === '…' || z2 === '...' || z2 === '……')
+        ) {
+          setTextNodeValueIfChanged(children[0], '正在打包' + spInline);
+          translatedNodes.set(children[1], children[1].nodeValue);
+          setTextNodeValueIfChanged(children[2], '……');
           return true;
         }
       }

@@ -53,7 +53,7 @@ const { translateNode, translateString } = loadTranslatorSandbox({
 assert.equal(label(filter), '排序并筛选对话（已启用 2 项）');
 assert.equal(filter.getAttribute('aria-expanded'), 'false');
 assert.equal(label(search), '搜索此对话中的消息');
-assert.equal(search.getAttribute('placeholder'), '搜索消息…');
+assert.equal(search.getAttribute('placeholder'), '搜索消息……');
 assert.equal(search.getAttribute('value'), 'Settings');
 assert.equal(label(unrelated), active(2));
 assert.equal(label(unrelatedSearch), searchLabel);

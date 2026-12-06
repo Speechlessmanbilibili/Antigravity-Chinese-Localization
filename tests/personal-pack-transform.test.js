@@ -131,6 +131,12 @@ check('打包态静态词典：Connect to WSL', translatePacked('Connect to WSL'
 check('打包态静态词典：Sign in with Google', translatePacked('Sign in with Google'), '使用Google账号登录');
 check('打包态静态词典：Image exceeds the 20 MB maximum size', translatePacked('Image exceeds the 20 MB maximum size'), '图片超过20 MB上限');
 check('打包态动态规则：Worked for 2m 47s', translatePacked('Worked for 2m 47s'), '工作了2分47秒');
+check('打包态动态规则：Waiting for 30s timer, 9s left', translatePacked('Waiting for 30s timer, 9s left'), '正在等待30秒定时器，剩余9秒');
+check('打包态动态规则：Waiting for 2 timers, 3 subagents/tasks running, 1 blocked', translatePacked('Waiting for 2 timers, 3 subagents/tasks running, 1 blocked'), '正在等待2个定时器，3个子智能体与任务正在运行，1项等待处理');
+check('打包态动态规则：Running for 12m 30s', translatePacked('Running for 12m 30s'), '已运行12分30秒');
+check('打包态动态规则：Thinking for 12s…', translatePacked('Thinking for 12s…'), '正在思考12秒……');
+check('打包态动态规则：Started 3 subagents', translatePacked('Started 3 subagents'), '已启动3个子智能体');
+check('打包态动态规则：2 tools disabled', translatePacked('2 tools disabled'), '已禁用2个工具');
 check('打包态动态规则：Thought for 12s', translatePacked('Thought for 12s'), '思考了12秒');
 check('打包态动态规则：Updated Dec 3', translatePacked('Updated Dec 3'), '更新于12月3日');
 check('打包态动态规则：20h ago', translatePacked('20h ago'), '20小时前');
