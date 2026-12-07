@@ -7304,7 +7304,96 @@ if (!isRemoteWindow) {
     "Send command input?": "要发送命令输入吗？",
     "Page was short enough to be read as a single document.": "页面内容较短，已作为单份文档完整读取。",
     "Long pages like this one will be broken down into outlines and read as needed. Read more at our docs.": "像这样较长的页面会被拆分为大纲并按需读取。更多说明请参阅我们的文档。",
-    "Same conversation": "同一对话"
+    "Long pages like this one will be broken down into outlines and read as needed. Read more at our": "像这样较长的页面会被拆分为大纲并按需读取。更多说明请参阅我们的",
+    "Same conversation": "同一对话",
+    "Started": "已启动",
+    "Asking": "正在提问",
+    "Asked": "已提问",
+    "Scrolled": "已滚动",
+    "Wait for": "等待",
+    "Checkpoint": "检查点",
+    "Messaged": "已发消息",
+    "Messaging": "正在发消息",
+    "Reading terminal:": "正在读取终端：",
+    "Read terminal:": "已读取终端：",
+    "Read resource:": "读取资源：",
+    "Read resource: ": "读取资源：",
+    "List resources:": "列出资源：",
+    "List resources: ": "列出资源：",
+    "Unnamed resource": "未命名资源",
+    "Section header:": "章节标题：",
+    "Section header: ": "章节标题：",
+    "Executing notebook": "正在运行 Notebook",
+    "Executed notebook": "已运行 Notebook",
+    "Failed to execute notebook": "运行 Notebook 失败",
+    "Executing notebook cells": "正在运行 Notebook 单元格",
+    "Executed notebook cells": "已运行 Notebook 单元格",
+    "Failed to execute notebook cells": "运行 Notebook 单元格失败",
+    "Simulating Key Press in Browser": "正在浏览器中模拟按键",
+    "Click to respond to the question.": "点击回答此问题。",
+    "Click to respond to the questions.": "点击回答这些问题。",
+    "Web search prioritized results from ": "网页搜索优先展示来自以下站点的结果：",
+    "Web search prioritized results from": "网页搜索优先展示来自以下站点的结果：",
+    ". The LLM decided that this would yield the best results. If this is not desired, you can simply tell the agent to search without a domain filter.": "。模型判断这能带来更佳的搜索结果；如不需要，可直接告知智能体不使用域名筛选进行搜索。",
+    "Add env secret": "添加环境变量机密",
+    "Add secret": "添加机密",
+    "+ Add Hook": "+ 添加钩子",
+    "Browse Connectors": "浏览连接器",
+    "Grant repository access": "授予仓库访问权限",
+    "Allowed hosts": "允许的主机",
+    "Disabled by your organization": "已被你的组织禁用",
+    "No environment variables saved for this project yet.": "此项目尚未保存任何环境变量。",
+    "Telemetry is off for all conversations.": "所有对话的遥测均已关闭。",
+    "Deliverable ready to review.": "交付物已准备好，可供审阅。",
+    "Published site ready to view.": "已发布的站点可供查看。",
+    "Removed bookmark": "已移除书签",
+    "Requested changes": "已请求修改",
+    "Manually Captured": "手动捕获",
+    "Manually Rejected": "手动拒绝",
+    "User uploaded image": "用户上传的图片",
+    "Document attachment": "文档附件",
+    "Zip attachment": "ZIP 压缩包附件",
+    "Mermaid diagram": "Mermaid 图表",
+    "Selected region": "已选区域",
+    "Canvas page · display only": "画布页面 · 仅展示",
+    "Cancel (Ctrl+D)": "取消（Ctrl+D）",
+    "Add an optional message, ⏎ to submit comments": "添加可选说明，按 ⏎ 提交评论",
+    "Dismiss conversation open elsewhere warning": "关闭“对话已在别处打开”提示",
+    "Inspecting documentation, config, or issues...": "正在检查文档、配置或问题……",
+    "To use browser tools, you need to enable remote debugging:": "要使用浏览器工具，需先启用远程调试：",
+    "A snapshot was saved before running. To restore your previous output:": "运行前已保存快照。如需恢复先前的输出：",
+    "Video player error:": "视频播放器错误：",
+    "Suggested plugin:": "推荐插件：",
+    "The skill is now available": "该技能现已可用",
+    "Its customizations are now available": "其自定义项现已可用",
+    "An embedded page on this page says": "此页面中的嵌入网页显示",
+    "This page says": "此页面显示",
+    "Checking...": "正在检查……",
+    "Checking…": "正在检查……",
+    "Installing...": "正在安装……",
+    "Installing…": "正在安装……",
+    "Posting...": "正在发送……",
+    "Posting…": "正在发送……",
+    "Replacing...": "正在替换……",
+    "Replacing…": "正在替换……",
+    "Resolving...": "正在解析……",
+    "Resolving…": "正在解析……",
+    "Agent ID:": "智能体 ID：",
+    "Agent ID: ": "智能体 ID：",
+    "Page title:": "页面标题：",
+    "Page title: ": "页面标题：",
+    "Unable to load PDF:": "无法加载 PDF：",
+    "Unable to load PDF: ": "无法加载 PDF：",
+    "Sign-in failed:": "登录失败：",
+    "Sign-in failed: ": "登录失败：",
+    "Couldn't switch accounts:": "无法切换账号：",
+    "Couldn't switch accounts: ": "无法切换账号：",
+    "Used for:": "用途：",
+    "Used for: ": "用途：",
+    "Current parameter:": "当前参数：",
+    "Current parameter: ": "当前参数：",
+    "Invalid embed:": "无效的嵌入内容：",
+    "Invalid embed: ": "无效的嵌入内容："
 };
 
   const coreWords = {
@@ -7491,7 +7580,12 @@ if (!isRemoteWindow) {
     if (text === trimmed) return normalized;
     const idx = text.indexOf(trimmed);
     if (idx === -1) return normalized;
-    return text.slice(0, idx) + normalized + text.slice(idx + trimmed.length);
+    let tail = text.slice(idx + trimmed.length);
+    // 打包态若译文以中文全角冒号结尾，移除原英文 ": " 遗留的单个尾随半角空格
+    if (__AGY_PACK_AUTOSPACE_COMPACT__ && !skipCompact && normalized.endsWith('：') && tail.startsWith(' ')) {
+      tail = tail.slice(1);
+    }
+    return text.slice(0, idx) + normalized + tail;
   }
 
   // 统一配额重置时长格式化（严格附带单词边界 \b，修复 "3 天ays" 并支持秒级单位）
@@ -13108,6 +13202,687 @@ if (!isRemoteWindow) {
       return replaceTrimmed(text, trimmed, fixed);
     }
 
+    // ===== 全前端审计补齐：子智能体、步骤渲染器、上下文窗口、计数与状态尾注 =====
+    // 1. 子智能体启动 / 发消息单行标题（严格防正文误译：限制长度、无句末标点且排除英文长句虚词）
+    if (/^(Starting|Started|Messaging|Messaged)\s+([^\r\n.!?。！？,，]{1,60})$/.test(trimmed)) {
+      const mSubAct = trimmed.match(/^(Starting|Started|Messaging|Messaged)\s+([^\r\n.!?。！？,，]{1,60})$/);
+      const verb = mSubAct[1];
+      const target = mSubAct[2].trim();
+      const targetWords = target.split(/\s+/);
+      const hasSentenceStopword = /\b(?:the|a|an|to|in|on|at|with|from|for|by|of|that|this|is|are|was|were|and|or|but|it|we|you|they|when|while|after|before)\b/i.test(target);
+      if (
+        !/^(?:during|from)\b/i.test(target) &&
+        !/^\d+\s+subagents?$/i.test(target) &&
+        (target === 'Browser Use' || /[\u4e00-\u9fff]/.test(target) || (!hasSentenceStopword && targetWords.length <= 3))
+      ) {
+        const targetCn = target === 'Browser Use' ? '浏览器操作' : target;
+        let fixed = '';
+        if (verb === 'Starting') fixed = '正在启动 ' + targetCn;
+        else if (verb === 'Started') fixed = '已启动 ' + targetCn;
+        else if (verb === 'Messaging') fixed = padCjk('正在向', targetCn, '发送消息');
+        else fixed = padCjk('已向', targetCn, '发送消息');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }
+
+    // 2. 侧边提问来源提示（Started during / Started from ...）
+    if (/^(Started during|Started from)\s+(.+?)(?:\.\s+Show in (main conversation|subagent conversation))?$/.test(trimmed)) {
+      const mOrigin = trimmed.match(/^(Started during|Started from)\s+(.+?)(?:\.\s+Show in (main conversation|subagent conversation))?$/);
+      const head = mOrigin[1] === 'Started during' ? '发起于以下对话进行期间：' : '发起自';
+      let srcPart = mOrigin[2].trim();
+      if (srcPart === 'the main conversation') srcPart = '主对话';
+      else if (srcPart === 'the subagent conversation') srcPart = '子智能体对话';
+      const showTail = mOrigin[3]
+        ? ('。在' + (mOrigin[3] === 'main conversation' ? '主对话' : '子智能体对话') + '中显示')
+        : '';
+      const fixed = (mOrigin[1] === 'Started during' ? head + srcPart : padCjk(head, srcPart, '')) + showTail;
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 3. 收件箱等待计数与自动命名编号（后台静默运行横幅已由上游规则覆盖）
+    if (/^(\d+)\s+needing your input$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+needing your input$/i, '$1 项需要你输入');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+waiting on you$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+waiting on you$/i, '$1 项正在等待你处理');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Show\s+(\d+)\s+more\s+subagents?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Show\s+(\d+)\s+more\s+subagents?$/i, '显示其余 $1 个子智能体');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Unnamed Agent|Unnamed skill|Automation|UI Plugin|Rule|Source|Image|User uploaded media|Chunk)\s+(\d+)$/.test(trimmed)) {
+      const mNamedNum = trimmed.match(/^(Unnamed Agent|Unnamed skill|Automation|UI Plugin|Rule|Source|Image|User uploaded media|Chunk)\s+(\d+)$/);
+      const prefixNumMap = {
+        'Unnamed Agent': '未命名智能体',
+        'Unnamed skill': '未命名技能',
+        Automation: '自动化',
+        'UI Plugin': 'UI 插件',
+        Rule: '规则',
+        Source: '来源',
+        Image: '图片',
+        'User uploaded media': '用户上传的媒体',
+        Chunk: '分块',
+      };
+      const fixed = prefixNumMap[mNamedNum[1]] + ' ' + mNamedNum[2];
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 4. 提问卡片、步骤渲染器与浏览器交互动态文案
+    if (/^(\d+)\s+questions?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+questions?$/i, '$1 个问题');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Question\s+(\d+)\s+of\s+(\d+)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Question\s+(\d+)\s+of\s+(\d+)$/i, '第 $1 / $2 个问题');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Cancel Questionnaire and Stop the Agent\s*\(([^)]+)\)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Cancel Questionnaire and Stop the Agent\s*\(([^)]+)\)$/i, '取消问卷并停止智能体（$1）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(.+?)\s*\(write-in\)$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^(.+?)\s*\(write-in\)$/, '$1（自行填写）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+chunks?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+chunks?$/i, '$1 个分块');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Showing first\s+(\d+)\s+references?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Showing first\s+(\d+)\s+references?$/i, '仅显示前 $1 条引用');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Sending|Sent|Error sending|Rejected sending|Suggested sending)\s+(.+?)\s+to command$/.test(trimmed)) {
+      const mCmdIn = trimmed.match(/^(Sending|Sent|Error sending|Rejected sending|Suggested sending)\s+(.+?)\s+to command$/);
+      const act = mCmdIn[1];
+      const payload = mCmdIn[2];
+      let fixed = '';
+      if (act === 'Sending') fixed = padCjk('正在向命令发送', payload, '');
+      else if (act === 'Sent') fixed = padCjk('已向命令发送', payload, '');
+      else if (act === 'Error sending') fixed = padCjk('向命令发送', payload, '失败');
+      else if (act === 'Rejected sending') fixed = padCjk('已拒绝向命令发送', payload, '');
+      else fixed = padCjk('建议向命令发送', payload, '');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Clicking|Clicked)\s+element\s+"(.+)"$/.test(trimmed)) {
+      const mClk = trimmed.match(/^(Clicking|Clicked)\s+element\s+"(.+)"$/);
+      const isIng = mClk[1] === 'Clicking';
+      const desc = mClk[2];
+      const fixed = desc === 'in Browser'
+        ? (isIng ? '正在点击浏览器中的元素' : '已点击浏览器中的元素')
+        : ((isIng ? '正在点击元素“' : '已点击元素“') + desc + '”');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Typing|Typed)\s+'(.+)'\s+in Browser$/.test(trimmed)) {
+      const mTyp = trimmed.match(/^(Typing|Typed)\s+'(.+)'\s+in Browser$/);
+      const fixed = (mTyp[1] === 'Typing' ? '正在浏览器中输入“' : '已在浏览器中输入“') + mTyp[2] + '”';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(-?\d+)px\s+(horizontally|vertically)(?:,(-?\d+)px\s+(horizontally|vertically))?$/.test(trimmed)) {
+      const mWh = trimmed.match(/^(-?\d+)px\s+(horizontally|vertically)(?:,(-?\d+)px\s+(horizontally|vertically))?$/);
+      const axisCn = (ax) => (ax === 'horizontally' ? '水平' : '垂直');
+      let fixed = axisCn(mWh[2]) + ' ' + mWh[1] + ' px';
+      if (mWh[3] && mWh[4]) fixed += '，' + axisCn(mWh[4]) + ' ' + mWh[3] + ' px';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Checkpoint(?:\s+#(\d+))?(?:\s+\(Steps\s+(\d+)[–-](\d+)\))?(?:\s+\(Intent Only\))?$/.test(trimmed)) {
+      const mCk = trimmed.match(/^Checkpoint(?:\s+#(\d+))?(?:\s+\(Steps\s+(\d+)[–-](\d+)\))?(?:\s+\(Intent Only\))?$/);
+      if (mCk[1] || mCk[2] || /\(Intent Only\)$/.test(trimmed)) {
+        let fixed = mCk[1] ? ('检查点 #' + mCk[1]) : '检查点';
+        if (mCk[2] && mCk[3]) fixed += '（步骤 ' + mCk[2] + '～' + mCk[3] + '）';
+        if (/\(Intent Only\)$/.test(trimmed)) fixed += '（仅意图）';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }
+
+    // 5. 计数、媒体播放器、端口预览与筛选空态（上下文窗口与文件变更计数已由上游规则覆盖）
+    if (/^\+(\d+)\s+attachments?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^\+(\d+)\s+attachments?$/i, '+$1 个附件');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^\+(\d+)\s+more\s+\(Show all\)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^\+(\d+)\s+more\s+\(Show all\)$/i, '另有 $1 项（显示全部）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^\+(\d+)\s+more$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^\+(\d+)\s+more$/i, '另有 $1 项');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s*\/\s*(\d+)\s+rows$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s*\/\s*(\d+)\s+rows$/i, '$1 / $2 行');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+rows$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+rows$/i, '$1 行');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+left$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+left$/i, '剩余 $1');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+files?\s+changed$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+files?\s+changed$/i, '$1 个文件已变更');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+lines?\s+added,\s*(\d+)\s+lines?\s+removed$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+lines?\s+added,\s*(\d+)\s+lines?\s+removed$/i, '新增 $1 行，删除 $2 行');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+MCP servers?\s+failed to start$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^(\d+)\s+MCP servers?\s+failed to start$/i, '$1 个 MCP 服务器启动失败');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(\d+)\s+(comments?|repl(?:y|ies)|turns?|added|failed|skipped|excluded|demoted)$/i.test(trimmed)) {
+      const mCnt = trimmed.match(/^(\d+)\s+(comments?|repl(?:y|ies)|turns?|added|failed|skipped|excluded|demoted)$/i);
+      const k = mCnt[2].toLowerCase();
+      let suffix = '';
+      if (k.startsWith('comment')) suffix = ' 条评论';
+      else if (k.startsWith('repl')) suffix = ' 条回复';
+      else if (k.startsWith('turn')) suffix = ' 轮';
+      else if (k === 'added') suffix = ' 项已添加';
+      else if (k === 'failed') suffix = ' 项失败';
+      else if (k === 'skipped') suffix = ' 项已跳过';
+      else if (k === 'excluded') suffix = ' 项已排除';
+      else suffix = ' 项已降级';
+      const fixed = mCnt[1] + suffix;
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Turn|Step)\s+(\d+)\s+of\s+(\d+)$/i.test(trimmed)) {
+      const mOf = trimmed.match(/^(Turn|Step)\s+(\d+)\s+of\s+(\d+)$/i);
+      const fixed = '第 ' + mOf[2] + ' / ' + mOf[3] + (mOf[1].toLowerCase() === 'turn' ? ' 轮' : ' 步');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Go to turn\s+(\d+)\s+of\s+(\d+)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Go to turn\s+(\d+)\s+of\s+(\d+)$/i, '跳转到第 $1 / $2 轮');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Plan,\s*(\d+)\s+of\s+(\d+)\s+steps?\s+done$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Plan,\s*(\d+)\s+of\s+(\d+)\s+steps?\s+done$/i, '计划，已完成 $1 / $2 步');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Open image\s+(\d+)\s+of\s+(\d+)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Open image\s+(\d+)\s+of\s+(\d+)$/i, '打开第 $1 / $2 张图片');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Playback speed\s+([\d.]+)x$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Playback speed\s+([\d.]+)x$/i, '播放速度 $1x');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Zoom\s+(\d+)%,\s*reset to fit$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Zoom\s+(\d+)%,\s*reset to fit$/i, '缩放 $1%，点击恢复适配');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Downloads,\s*(\d+)%\s+complete$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Downloads,\s*(\d+)%\s+complete$/i, '下载，已完成 $1%');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Show\s+(\d+)\s+earlier steps?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Show\s+(\d+)\s+earlier steps?$/i, '显示更早的 $1 个步骤');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Show\s+([\d,]+)\s+more\s+\(([\d,]+)\s+remaining\)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Show\s+([\d,]+)\s+more\s+\(([\d,]+)\s+remaining\)$/i, '再显示 $1 项（剩余 $2 项）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Show\s+([\d,]+)\s+more$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Show\s+([\d,]+)\s+more$/i, '再显示 $1 项');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Show in Sidebar\s*\((\d+)\/(\d+)\)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Show in Sidebar\s*\((\d+)\/(\d+)\)$/i, '在侧栏中显示（$1/$2）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Stop\s+(\d+)\s+selected$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Stop\s+(\d+)\s+selected$/i, '停止已选的 $1 项');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Use banked reset\s*\((.+?)\s+left\)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Use banked reset\s*\((.+?)\s+left\)$/i, '使用备用配额重置（剩余 $1）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Reset\s+(\d+)\s+overrides?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Reset\s+(\d+)\s+overrides?$/i, '重置 $1 项覆盖设置');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Unfold lines\s+(\d+)-(\d+)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Unfold lines\s+(\d+)-(\d+)$/i, '展开第 $1-$2 行');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Line\s+(\d+)\s*→\s*(\d+)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Line\s+(\d+)\s*→\s*(\d+)$/i, '第 $1 → $2 行');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Nothing is running on port\s+(\d+)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Nothing is running on port\s+(\d+)$/i, '端口 $1 上没有运行中的服务');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^The preview did not respond on port\s+(\d+)\.?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^The preview did not respond on port\s+(\d+)\.?$/i, '端口 $1 上的预览未响应。');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^No server is listening on port\s+(\d+)\s+inside the\s+(.+?)\s+workspace\.\s*Start it, or ask the agent to, then retry\.?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^No server is listening on port\s+(\d+)\s+inside the\s+(.+?)\s+workspace\.\s*Start it, or ask the agent to, then retry\.?$/i,
+        (_m, port, surf) => {
+          const sMap = { local: '本地', remote: '远程', cloud: '云端' };
+          const sCn = sMap[surf.toLowerCase()] || surf;
+          return padCjk('', sCn, '工作区内的端口 ' + port + ' 上没有正在监听的服务。请先启动它，或让智能体启动后再重试。');
+        }
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Resume the conversation to start its workspace again,\s*then start the server on port\s+(\d+)\s+and retry\.?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Resume the conversation to start its workspace again,\s*then start the server on port\s+(\d+)\s+and retry\.?$/i,
+        '请先恢复对话以重新启动其工作区，然后在端口 $1 上启动服务并重试。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^No messages in last\s+(\d+)\s+steps?\s*·\s*Load more$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^No messages in last\s+(\d+)\s+steps?\s*·\s*Load more$/i, '最近 $1 步内暂无消息 · 加载更多');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^No connectors match\s+[“"](.+)[”"]$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^No connectors match\s+[“"](.+)[”"]$/i, '未找到与“$1”匹配的连接器');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^No plugins found for\s+[“"](.+)[”"]\.?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^No plugins found for\s+[“"](.+)[”"]\.?$/i, '未找到与“$1”匹配的插件。');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    // 6. 冒号前缀、操作标签与状态后缀动态模板（Filter skills and rules / Details for / Plugins in 已由上游 aria-label 规则覆盖）
+    if (/^(Account this MCP server uses|Add environment variable|Add network secret|Blocked|Cost summary|Delete side question|Environment|Fix with Agent|Plugin):\s*(.+)$/.test(trimmed)) {
+      const mCol = trimmed.match(/^(Account this MCP server uses|Add environment variable|Add network secret|Blocked|Cost summary|Delete side question|Environment|Fix with Agent|Plugin):\s*(.+)$/);
+      const colMap = {
+        'Account this MCP server uses': '此 MCP 服务器使用的账号',
+        'Add environment variable': '添加环境变量',
+        'Add network secret': '添加网络机密',
+        Blocked: '已阻止',
+        'Cost summary': '费用摘要',
+        'Delete side question': '删除侧边提问',
+        Environment: '环境',
+        'Fix with Agent': '让智能体修复',
+        Plugin: '插件',
+      };
+      const fixed = colMap[mCol[1]] + '：' + mCol[2];
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Preview unavailable\s*—\s*(.+)$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Preview unavailable\s*—\s*(.+)$/, '预览不可用 — $1');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Auth code|Review permissions|More actions|Screenshot) for ([^\r\n]{1,80})$/.test(trimmed)) {
+      const mFor = trimmed.match(/^(Auth code|Review permissions|More actions|Screenshot) for ([^\r\n]{1,80})$/);
+      const who = mFor[2].trim();
+      let fixed = '';
+      if (mFor[1] === 'Auth code') fixed = padCjk('', who, '的验证码');
+      else if (mFor[1] === 'Review permissions') fixed = padCjk('审阅', who, '的权限');
+      else if (mFor[1] === 'More actions') fixed = padCjk('', who, '的更多操作');
+      else fixed = padCjk('', who, '的截图');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Review ([^\r\n]{1,80}) before installing$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Review ([^\r\n]{1,80}) before installing$/, (_m, x) => padCjk('安装前审阅', x, ''));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Run ([^\r\n]{1,80}) now$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Run ([^\r\n]{1,80}) now$/, (_m, x) => padCjk('立即运行', x, ''));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Retry loading ([^\r\n]{1,80}) configuration$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Retry loading ([^\r\n]{1,80}) configuration$/, (_m, x) => padCjk('重试加载', x, '配置'));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Retrying transcription \(attempt (\d+)\)[….]*$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Retrying transcription \(attempt (\d+)\)[….]*$/i, '正在重试转录（第 $1 次尝试）……');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Exceeded the customization token budget \(([\d,]+) tokens\) and was excluded from context\.?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Exceeded the customization token budget \(([\d,]+) tokens\) and was excluded from context\.?$/i,
+        '已超出自定义词元预算（$1 个词元），已从上下文中排除。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Compare responses from (\d+) models side-by-side to find the best result\.?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Compare responses from (\d+) models side-by-side to find the best result\.?$/i,
+        '并排对比 $1 个模型的回复，以选出最佳结果。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Low contrast ratio \(([\d.]+:1)\)\.\s*Text may be hard to read\.?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Low contrast ratio \(([\d.]+:1)\)\.\s*Text may be hard to read\.?$/i, '对比度偏低（$1），文本可能较难辨认。');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^File exceeds (\d+) bytes \((\d+) bytes\)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^File exceeds (\d+) bytes \((\d+) bytes\)$/i, '文件超过 $1 字节（当前 $2 字节）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Install folder "([^"]+)" is already in use$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Install folder "([^"]+)" is already in use$/i, '安装文件夹“$1”已被占用');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Enabled "([^"]+)"\.?$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Enabled "([^"]+)"\.?$/, '已启用“$1”。');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Search Google for "([^"]+)"$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Search Google for "([^"]+)"$/i, '在 Google 中搜索“$1”');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^([^\r\n]{1,80})\s+\((Disabled|disabled by admin|excluded by current filter|incompatible with current filter)\)$/.test(trimmed)) {
+      const mSuf = trimmed.match(/^([^\r\n]{1,80})\s+\((Disabled|disabled by admin|excluded by current filter|incompatible with current filter)\)$/);
+      const sufMap = {
+        Disabled: '已禁用',
+        'disabled by admin': '已被管理员禁用',
+        'excluded by current filter': '已被当前筛选条件排除',
+        'incompatible with current filter': '与当前筛选条件不兼容',
+      };
+      const fixed = mSuf[1] + '（' + sufMap[mSuf[2]] + '）';
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^([^\r\n,]{1,60}),\s*(Offline|error|setup required)$/.test(trimmed)) {
+      const mSt = trimmed.match(/^([^\r\n,]{1,60}),\s*(Offline|error|setup required)$/);
+      const stMap = { Offline: '离线', error: '出错', 'setup required': '需要配置' };
+      const fixed = mSt[1] + '，' + stMap[mSt[2]];
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^([^\r\n]{1,80})\.\s*(Click to retry\.|Hide plan|Show plan|Switch mic(?:rophone)?\.?)$/.test(trimmed)) {
+      const mDot = trimmed.match(/^([^\r\n]{1,80})\.\s*(Click to retry\.|Hide plan|Show plan|Switch mic(?:rophone)?\.?)$/);
+      const tail = mDot[2];
+      const tailCn = tail.startsWith('Click')
+        ? '点击重试。'
+        : (tail === 'Hide plan' ? '隐藏计划' : (tail === 'Show plan' ? '显示计划' : '切换麦克风'));
+      const fixed = mDot[1] + '。' + tailCn;
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^([^\r\n]{1,80})\s+—\s+(Inserts|Toggles):\s*(.+)$/.test(trimmed)) {
+      const mIns = trimmed.match(/^([^\r\n]{1,80})\s+—\s+(Inserts|Toggles):\s*(.+)$/);
+      const fixed = mIns[1] + ' — ' + (mIns[2] === 'Inserts' ? '插入：' : '切换：') + mIns[3];
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Switch environment \(([^)]+)\)$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Switch environment \(([^)]+)\)$/, '切换环境（$1）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Select ([^\r\n]{1,40}) Theme$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Select ([^\r\n]{1,40}) Theme$/, (_m, th) => padCjk('选择', th, '主题'));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Delete (?:All|all) (Antigravity|Gemini|Agents?) (?:Data|data)(\?)?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Delete (?:All|all) (Antigravity|Gemini|Agents?) (?:Data|data)(\?)?$/,
+        (_m, prod, qm) => {
+          const pCn = /^agents?$/i.test(prod) ? '智能体' : prod;
+          return padCjk('删除全部', pCn, '数据') + (qm ? '？' : '');
+        }
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Help us improve ([^\r\n]{1,40})\.$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Help us improve ([^\r\n]{1,40})\.$/, (_m, p) => padCjk('帮助我们改进', p, '。'));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Welcome to ([^\r\n]{1,40})!$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Welcome to ([^\r\n]{1,40})!$/, (_m, p) => padCjk('欢迎使用', p, '！'));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Receive product updates, tips, and promotions from Google ([^\r\n]{1,40}) via email\.?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^Receive product updates, tips, and promotions from Google ([^\r\n]{1,40}) via email\.?$/,
+        '通过电子邮件接收来自 Google $1 的产品更新、使用技巧与推广资讯。'
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^When toggled on, ([^\r\n]{1,40}) collects usage data to help Google enhance performance and features\.?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^When toggled on, ([^\r\n]{1,40}) collects usage data to help Google enhance performance and features\.?$/,
+        (_m, p) => padCjk('开启后，', p, '会收集使用数据，帮助 Google 改进性能与功能。')
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^([0-9,]+)\s+cookies? for ([^\r\n]{1,80})$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^([0-9,]+)\s+cookies? for ([^\r\n]{1,80})$/, (_m, n, site) => padCjk('', site, '的 ' + n + ' 个 Cookie'));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Uploading ([^\r\n]{1,80}?)(?:\.\.\.|…)?$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Uploading ([^\r\n]{1,80}?)(?:\.\.\.|…)?$/, (_m, name) => padCjk('正在上传', name, '……'));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Open ([^\r\n]{1,60}) skill$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Open ([^\r\n]{1,60}) skill$/, (_m, s) => padCjk('打开', s, '技能'));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Remove context from ([^\r\n]{1,80})$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Remove context from ([^\r\n]{1,80})$/, (_m, s) => padCjk('移除来自', s, '的上下文'));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Remove ([^\r\n]{1,80}) from list$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Remove ([^\r\n]{1,80}) from list$/, (_m, s) => padCjk('从列表中移除', s, ''));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Show ([^\r\n]{1,80}) in folder$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Show ([^\r\n]{1,80}) in folder$/, (_m, s) => padCjk('在文件夹中显示', s, ''));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^View ([^\r\n]{1,80}) full screen$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^View ([^\r\n]{1,80}) full screen$/, (_m, s) => padCjk('全屏查看', s, ''));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Build with ([^\r\n]{1,40}) Plugins$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Build with ([^\r\n]{1,40}) Plugins$/, (_m, s) => padCjk('使用', s, '插件构建'));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Relaunch ([^\r\n]{1,40}) for ([^\r\n]{1,40})$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Relaunch ([^\r\n]{1,40}) for ([^\r\n]{1,40})$/, (_m, app, perm) => padCjk('重新启动', app, '以启用') + padCjk('', perm, ''));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^([^\r\n]{1,40}) needs ([^\r\n]{1,40}) to use your computer\.?$/.test(trimmed)) {
+      const fixed = trimmed.replace(
+        /^([^\r\n]{1,40}) needs ([^\r\n]{1,40}) to use your computer\.?$/,
+        (_m, app, perm) => padCjk('', app, '需要') + padCjk('', perm, '权限才能操控你的电脑。')
+      );
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Up (\d+[dhms](?:\s+\d+[dhms])*)$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Up (\d+[dhms](?:\s+\d+[dhms])*)$/, (_m, dur) => '已运行 ' + formatDurationCn(dur));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^and (\d+) others?$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^and (\d+) others?$/i, '以及其他 $1 项');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^([^\r\n,]{1,40}),\s*voice (\d+) of (\d+)$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^([^\r\n,]{1,40}),\s*voice (\d+) of (\d+)$/i, '$1，第 $2 / $3 个语音');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Moved ([^\r\n]{1,80}) (up|down)$/.test(trimmed)) {
+      const fixed = trimmed.replace(/^Moved ([^\r\n]{1,80}) (up|down)$/, (_m, name, dir) => padCjk('已将', name, dir === 'up' ? '上移' : '下移'));
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^Edit (project|workspace) name$/i.test(trimmed)) {
+      const fixed = trimmed.replace(/^Edit (project|workspace) name$/i, (_m, k) => '编辑' + (k.toLowerCase() === 'project' ? '项目' : '工作区') + '名称');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
     if (/^Gemini ([0-9a-z,\s-]{1,80}) limits?$/i.test(trimmed)) {
       const mWin = trimmed.match(/^Gemini ([0-9a-z,\s-]{1,80}) limits?$/i);
       const rawParts = mWin[1].trim().split(/(?:,\s*|\s+and\s+)/i).filter(Boolean);
@@ -14599,7 +15374,10 @@ if (!isRemoteWindow) {
             '显示更多（': '显示更多',
             'Send all (': '全部发送',
             '全部发送 (': '全部发送',
-            '全部发送（': '全部发送'
+            '全部发送（': '全部发送',
+            'Hide non-admin (': '隐藏非管理员',
+            '隐藏非管理员 (': '隐藏非管理员',
+            '隐藏非管理员（': '隐藏非管理员'
           };
           if (Object.prototype.hasOwnProperty.call(simpleCountPrefixMap, preRaw) && (postRaw === ')' || postRaw === '）')) {
             setTextNodeValueIfChanged(children[0], simpleCountPrefixMap[preRaw] + openP);
@@ -14634,6 +15412,62 @@ if (!isRemoteWindow) {
             setTextNodeValueIfChanged(children[2], __AGY_PACK_AUTOSPACE_COMPACT__ ? '项' : ' 项');
             return true;
           }
+        }
+        // 兼容 React 三段计数文本节点：{count}{" question"}{""|"s"}、{count}{" result"}{""|"s"}、{count}{" "}{"text resource(s)"}
+        const c0 = (children[0].nodeValue || '').trim();
+        const c1 = children[1].nodeValue || '';
+        const c2 = children[2].nodeValue || '';
+        if (/^\d+$/.test(c0)) {
+          if ((c1 === ' question' || c1 === ' 个问题' || c1 === '个问题') && (c2 === '' || c2 === 's')) {
+            translatedNodes.set(children[0], children[0].nodeValue);
+            setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '个问题' : ' 个问题');
+            setTextNodeValueIfChanged(children[2], '');
+            return true;
+          }
+          if ((c1 === ' result' || c1 === ' 条结果' || c1 === '条结果') && (c2 === '' || c2 === 's')) {
+            translatedNodes.set(children[0], children[0].nodeValue);
+            setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '条结果' : ' 条结果');
+            setTextNodeValueIfChanged(children[2], '');
+            return true;
+          }
+          if ((c1 === ' ' || c1 === '') && (c2 === 'text resource' || c2 === 'text resources' || c2 === '个文本资源')) {
+            translatedNodes.set(children[0], children[0].nodeValue);
+            setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '' : ' ');
+            setTextNodeValueIfChanged(children[2], '个文本资源');
+            return true;
+          }
+        }
+      }
+      // 兼容 React 两段计数文本节点：{count}{" subagents"}（子智能体调用步骤条）
+      if (children.length === 2 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const n0 = (children[0].nodeValue || '').trim();
+        const n1 = children[1].nodeValue || '';
+        if (/^\d+$/.test(n0) && (n1 === ' subagents' || n1 === ' subagent' || n1 === ' 个子智能体' || n1 === '个子智能体')) {
+          translatedNodes.set(children[0], children[0].nodeValue);
+          setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '个子智能体' : ' 个子智能体');
+          return true;
+        }
+      }
+      // 兼容侧栏子智能体计数五段文本节点：{"("}{count}{" subagent"}{""|"s"}{")"}
+      if (children.length === 5 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const s0 = children[0].nodeValue || '';
+        const s1 = (children[1].nodeValue || '').trim();
+        const s2 = children[2].nodeValue || '';
+        const s3 = children[3].nodeValue || '';
+        const s4 = children[4].nodeValue || '';
+        if (
+          (s0 === '(' || s0 === '（') &&
+          /^\d+$/.test(s1) &&
+          (s2 === ' subagent' || s2 === ' 个子智能体' || s2 === '个子智能体') &&
+          (s3 === '' || s3 === 's') &&
+          (s4 === ')' || s4 === '）')
+        ) {
+          setTextNodeValueIfChanged(children[0], '（');
+          translatedNodes.set(children[1], children[1].nodeValue);
+          setTextNodeValueIfChanged(children[2], __AGY_PACK_AUTOSPACE_COMPACT__ ? '个子智能体' : ' 个子智能体');
+          setTextNodeValueIfChanged(children[3], '');
+          setTextNodeValueIfChanged(children[4], '）');
+          return true;
         }
       }
       // 兼容远程会话搜索空态 React 四段文本节点：
