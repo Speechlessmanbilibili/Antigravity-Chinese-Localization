@@ -6229,15 +6229,27 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
 
   // 个人打包期自动间距紧凑开关：源码与开发态默认关闭（保持上游测试兼容），打包脚本写入 app.asar.ready 时置为 true
   const __AGY_PACK_AUTOSPACE_COMPACT__ = false;
+  // 个人打包态统一将动态步骤标签里的半角冒号加空格规范为中文全角冒号
+  const PACK_COLON = __AGY_PACK_AUTOSPACE_COMPACT__ ? '：' : ': ';
 
-  // 仅移除汉字与拉丁字母或数字之间的单个半角空格，保留符号（/ . @ % +）、单位与中中分隔空格，交由 CSS text-autospace 自动排版
+  // 仅移除全角中文间隔号 · 两侧的半角空格（不吃换行符），打包态开启 lang="zh-CN" 时消除过宽留白
+  function compactMiddotSpacing(str) {
+    if (!__AGY_PACK_AUTOSPACE_COMPACT__ || typeof str !== 'string' || !str.includes('·')) {
+      return str;
+    }
+    return str.replace(/ +·/g, '·').replace(/· +/g, '·');
+  }
+
+  // 移除汉字与拉丁字母或数字之间的单个半角空格及全角间隔号 · 两侧的半角空格，保留其余符号（/ . @ % + —）、单位与中中分隔空格
   function compactCjkAsciiSpacing(str) {
     if (!__AGY_PACK_AUTOSPACE_COMPACT__ || typeof str !== 'string' || !str.includes(' ')) {
       return str;
     }
     return str
       .replace(/([\u4e00-\u9fff]) ([A-Za-z0-9])/g, '$1$2')
-      .replace(/([A-Za-z0-9]) ([\u4e00-\u9fff])/g, '$1$2');
+      .replace(/([A-Za-z0-9]) ([\u4e00-\u9fff])/g, '$1$2')
+      .replace(/ +·/g, '·')
+      .replace(/· +/g, '·');
   }
 
   // FIFO 有界字符串翻译缓存（彻底防止长期运行会话缓存锁死）
@@ -7639,12 +7651,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
 
     // ===== 智能体执行标签、工具组与步骤状态动态匹配 =====
     if (/^Ran\s+命令:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Ran\s+命令:\s*(.+)$/i, (_m, cmd) => '已运行命令: ' + cmd);
+      const fixed = trimmed.replace(/^Ran\s+命令:\s*(.+)$/i, (_m, cmd) => '已运行命令' + PACK_COLON + cmd);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
     if (/^Running\s+命令:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Running\s+命令:\s*(.+)$/i, (_m, cmd) => '正在运行命令: ' + cmd);
+      const fixed = trimmed.replace(/^Running\s+命令:\s*(.+)$/i, (_m, cmd) => '正在运行命令' + PACK_COLON + cmd);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -7785,13 +7797,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
 
     // ===== 具体工具步骤行模式 =====
     if (/^Ran\s+command:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Ran\s+command:\s*(.+)$/i, (_m, cmd) => '已运行命令: ' + cmd);
+      const fixed = trimmed.replace(/^Ran\s+command:\s*(.+)$/i, (_m, cmd) => '已运行命令' + PACK_COLON + cmd);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Running\s+command:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Running\s+command:\s*(.+)$/i, (_m, cmd) => '正在运行命令: ' + cmd);
+      const fixed = trimmed.replace(/^Running\s+command:\s*(.+)$/i, (_m, cmd) => '正在运行命令' + PACK_COLON + cmd);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -7857,79 +7869,82 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }
 
     if (/^Used MCP tool:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Used MCP tool:\s*(.+)$/i, (_m, t) => '调用 MCP 工具: ' + t);
+      const fixed = trimmed.replace(/^Used MCP tool:\s*(.+)$/i, (_m, t) => '调用 MCP 工具' + PACK_COLON + t);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Used tool:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Used tool:\s*(.+)$/i, (_m, t) => '调用工具: ' + t);
+      const fixed = trimmed.replace(/^Used tool:\s*(.+)$/i, (_m, t) => '调用工具' + PACK_COLON + t);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Generated image:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Generated image:\s*(.+)$/i, (_m, t) => '生成图像: ' + t);
+      const fixed = trimmed.replace(/^Generated image:\s*(.+)$/i, (_m, t) => '生成图像' + PACK_COLON + t);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Browser task:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Browser task:\s*(.+)$/i, (_m, t) => '浏览器任务: ' + t);
+      const fixed = trimmed.replace(/^Browser task:\s*(.+)$/i, (_m, t) => '浏览器任务' + PACK_COLON + t);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Opened browser:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Opened browser:\s*(.+)$/i, (_m, t) => '已打开浏览器: ' + t);
+      const fixed = trimmed.replace(/^Opened browser:\s*(.+)$/i, (_m, t) => '已打开浏览器' + PACK_COLON + t);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Read URL:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Read URL:\s*(.+)$/i, (_m, t) => '读取 URL: ' + t);
+      const fixed = trimmed.replace(/^Read URL:\s*(.+)$/i, (_m, t) => '读取 URL' + PACK_COLON + t);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Searched web:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Searched web:\s*(.+)$/i, (_m, t) => '网页搜索: ' + t);
+      const fixed = trimmed.replace(/^Searched web:\s*(.+)$/i, (_m, t) => '网页搜索' + PACK_COLON + t);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Invoked subagent:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Invoked subagent:\s*(.+)$/i, (_m, t) => '调用子智能体: ' + t);
+      const fixed = trimmed.replace(/^Invoked subagent:\s*(.+)$/i, (_m, t) => '调用子智能体' + PACK_COLON + t);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Searched for files:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Searched for files:\s*(.+)$/i, (_m, t) => '搜索文件: ' + t);
+      const fixed = trimmed.replace(/^Searched for files:\s*(.+)$/i, (_m, t) => '搜索文件' + PACK_COLON + t);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Searched for\s+"([^"]+)"$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Searched for\s+"([^"]+)"$/i, (_m, q) => '搜索: "' + q + '"');
+      const fixed = trimmed.replace(
+        /^Searched for\s+"([^"]+)"$/i,
+        (_m, q) => (__AGY_PACK_AUTOSPACE_COMPACT__ ? ('搜索：“' + q + '”') : ('搜索: "' + q + '"'))
+      );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Code search:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Code search:\s*(.+)$/i, (_m, q) => '代码搜索: ' + q);
+      const fixed = trimmed.replace(/^Code search:\s*(.+)$/i, (_m, q) => '代码搜索' + PACK_COLON + q);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Internal search:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Internal search:\s*(.+)$/i, (_m, q) => '内部搜索: ' + q);
+      const fixed = trimmed.replace(/^Internal search:\s*(.+)$/i, (_m, q) => '内部搜索' + PACK_COLON + q);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Listed directory\s+(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Listed directory\s+(.+)$/i, (_m, d) => '列出目录: ' + d);
+      const fixed = trimmed.replace(/^Listed directory\s+(.+)$/i, (_m, d) => '列出目录' + PACK_COLON + d);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -7943,13 +7958,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }
 
     if (/^Select model,\s*current:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Select model,\s*current:\s*(.+)$/i, (_m, m) => '选择模型，当前为: ' + m);
+      const fixed = trimmed.replace(/^Select model,\s*current:\s*(.+)$/i, (_m, m) => '选择模型，当前为' + PACK_COLON + m);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
 
     if (/^Opens external link:\s*(.+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Opens external link:\s*(.+)$/i, (_m, u) => '打开外部链接: ' + u);
+      const fixed = trimmed.replace(/^Opens external link:\s*(.+)$/i, (_m, u) => '打开外部链接' + PACK_COLON + u);
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -7987,6 +8002,22 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
 
     if (/^See all\s*\(([^)]+)\)$/i.test(trimmed)) {
       const fixed = trimmed.replace(/^See all\s*\(([^)]+)\)$/i, (_m, n) => '查看全部（' + n + '）');
+      cacheSet(trimmed, fixed);
+      return replaceTrimmed(text, trimmed, fixed);
+    }
+
+    if (/^(Generation Steps|Show submitted|Show more|Send all|Show all)\s*\(([^)]+)\)$/i.test(trimmed)) {
+      const fullParenMap = {
+        'generation steps': '生成步骤',
+        'show submitted': '显示已提交',
+        'show more': '显示更多',
+        'send all': '全部发送',
+        'show all': '显示全部'
+      };
+      const fixed = trimmed.replace(
+        /^(Generation Steps|Show submitted|Show more|Send all|Show all)\s*\(([^)]+)\)$/i,
+        (_m, lbl, n) => fullParenMap[lbl.toLowerCase()] + '（' + n + '）'
+      );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -8044,7 +8075,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
         const dCn = d
           .replace(/\s+\(Not running\)$/, '（未运行）')
           .replace(/\s+\(Sidecar disabled\)$/, '（Sidecar 已禁用）');
-        return '正在配置 WSL: ' + dCn;
+        return '正在配置 WSL' + PACK_COLON + dCn;
       });
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -8176,7 +8207,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }
 
     if (/^Edited (.*) \+(\d+) -(\d+)$/i.test(trimmed)) {
-      const fixed = trimmed.replace(/^Edited (.*) \+(\d+) -(\d+)$/i, (_m, f, a, d) => '编辑 ' + f + ' (+' + a + ' -' + d + ')');
+      const fixed = trimmed.replace(
+        /^Edited (.*) \+(\d+) -(\d+)$/i,
+        (_m, f, a, d) => (__AGY_PACK_AUTOSPACE_COMPACT__
+          ? ('编辑 ' + f + '（+' + a + ' -' + d + '）')
+          : ('编辑 ' + f + ' (+' + a + ' -' + d + ')'))
+      );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
     }
@@ -10287,7 +10323,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     if (/^(.+?) \((\d+)\), click to remove your reaction$/.test(trimmed)) {
       const fixed = trimmed.replace(
         /^(.+?) \((\d+)\), click to remove your reaction$/,
-        (_m, emoji, count) => emoji + ' (' + count + ')，点击移除你的回应'
+        (_m, emoji, count) => (__AGY_PACK_AUTOSPACE_COMPACT__
+          ? (emoji + '（' + count + '），点击移除你的回应')
+          : (emoji + ' (' + count + ')，点击移除你的回应'))
       );
       cacheSet(trimmed, fixed);
       return replaceTrimmed(text, trimmed, fixed);
@@ -13024,10 +13062,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
 
   // 仅在值发生实际变化时才写入 TextNode.nodeValue，严格遵循 WHATWG DOM §4.10 规范避免同值写入触发无意义 characterData 死循环
   function setTextNodeValueIfChanged(node, val) {
-    if (node.nodeValue !== val) {
-      node.nodeValue = val;
+    const out = __AGY_PACK_AUTOSPACE_COMPACT__ && typeof val === 'string' && val.includes('·')
+      ? compactMiddotSpacing(val)
+      : val;
+    if (node.nodeValue !== out) {
+      node.nodeValue = out;
     }
-    translatedNodes.set(node, val);
+    translatedNodes.set(node, out);
   }
 
   // 首次启动引导页与「帮助改进 Antigravity」复选框（PR #132）：React 把整句切成多段文本与内联标签，
@@ -13313,46 +13354,68 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
           }
         }
       }
-      // 兼容 Feed 空态/侧栏按钮 React 三段文本节点：
-      // {"Show all ("}{count}{")"}、{"Show all ("}{count}{" hidden)"}、
-      // {"Reset ("}{count}{" cleared)"} 与 {"Restore "}{count}{" cleared"}
-      // 严格保留中间动态计数文本节点引用不动，仅改写前后固定文本节点
+      // 兼容 Feed 空态/侧栏按钮及折叠列表 React 三段文本节点：
+      // {"Show all (" / "See all (" / "Generation Steps (" / "Show submitted (" / "Show more (" / "Send all ("}{count}{")"}、
+      // {"Show all ("}{count}{" hidden)"}、{"Reset ("}{count}{" cleared)"} 与 {"Restore "}{count}{" cleared"}
+      // 严格保留中间动态计数文本节点引用不动，仅改写前后固定文本节点；打包态成对统一为中文全角括号
       if (children.length === 3 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
         const preRaw = children[0].nodeValue || '';
         const midRaw = (children[1].nodeValue || '').trim();
         const postRaw = children[2].nodeValue || '';
         if (/^\d+$/.test(midRaw)) {
-          if ((preRaw === 'Show all (' || preRaw === '显示全部 (') && postRaw === ')') {
-            setTextNodeValueIfChanged(children[0], '显示全部 (');
+          const openP = __AGY_PACK_AUTOSPACE_COMPACT__ ? '（' : ' (';
+          const closeP = __AGY_PACK_AUTOSPACE_COMPACT__ ? '）' : ')';
+          const simpleCountPrefixMap = {
+            'Show all (': '显示全部',
+            '显示全部 (': '显示全部',
+            '显示全部（': '显示全部',
+            'See all (': '查看全部',
+            '查看全部 (': '查看全部',
+            '查看全部（': '查看全部',
+            'Generation Steps (': '生成步骤',
+            '生成步骤 (': '生成步骤',
+            '生成步骤（': '生成步骤',
+            'Show submitted (': '显示已提交',
+            '显示已提交 (': '显示已提交',
+            '显示已提交（': '显示已提交',
+            'Show more (': '显示更多',
+            '显示更多 (': '显示更多',
+            '显示更多（': '显示更多',
+            'Send all (': '全部发送',
+            '全部发送 (': '全部发送',
+            '全部发送（': '全部发送'
+          };
+          if (Object.prototype.hasOwnProperty.call(simpleCountPrefixMap, preRaw) && (postRaw === ')' || postRaw === '）')) {
+            setTextNodeValueIfChanged(children[0], simpleCountPrefixMap[preRaw] + openP);
             translatedNodes.set(children[1], children[1].nodeValue);
-            translatedNodes.set(children[2], ')');
+            setTextNodeValueIfChanged(children[2], closeP);
             return true;
           }
           if (
-            (preRaw === 'Show all (' || preRaw === '显示全部 (') &&
-            (postRaw === ' hidden)' || postRaw === ' 个已隐藏)')
+            (preRaw === 'Show all (' || preRaw === '显示全部 (' || preRaw === '显示全部（') &&
+            (postRaw === ' hidden)' || postRaw === ' 个已隐藏)' || postRaw === '个已隐藏）')
           ) {
-            setTextNodeValueIfChanged(children[0], '显示全部 (');
+            setTextNodeValueIfChanged(children[0], '显示全部' + openP);
             translatedNodes.set(children[1], children[1].nodeValue);
-            setTextNodeValueIfChanged(children[2], ' 个已隐藏)');
+            setTextNodeValueIfChanged(children[2], __AGY_PACK_AUTOSPACE_COMPACT__ ? '个已隐藏）' : ' 个已隐藏)');
             return true;
           }
           if (
-            (preRaw === 'Reset (' || preRaw === '重置 (') &&
-            (postRaw === ' cleared)' || postRaw === ' 项已清除)')
+            (preRaw === 'Reset (' || preRaw === '重置 (' || preRaw === '重置（') &&
+            (postRaw === ' cleared)' || postRaw === ' 项已清除)' || postRaw === '项已清除）')
           ) {
-            setTextNodeValueIfChanged(children[0], '重置 (');
+            setTextNodeValueIfChanged(children[0], '重置' + openP);
             translatedNodes.set(children[1], children[1].nodeValue);
-            setTextNodeValueIfChanged(children[2], ' 项已清除)');
+            setTextNodeValueIfChanged(children[2], __AGY_PACK_AUTOSPACE_COMPACT__ ? '项已清除）' : ' 项已清除)');
             return true;
           }
           if (
-            (preRaw === 'Restore ' || preRaw === '恢复已清除的 ') &&
-            (postRaw === ' cleared' || postRaw === ' 项')
+            (preRaw === 'Restore ' || preRaw === '恢复已清除的 ' || preRaw === '恢复已清除的') &&
+            (postRaw === ' cleared' || postRaw === ' 项' || postRaw === '项')
           ) {
-            setTextNodeValueIfChanged(children[0], '恢复已清除的 ');
+            setTextNodeValueIfChanged(children[0], __AGY_PACK_AUTOSPACE_COMPACT__ ? '恢复已清除的' : '恢复已清除的 ');
             translatedNodes.set(children[1], children[1].nodeValue);
-            setTextNodeValueIfChanged(children[2], ' 项');
+            setTextNodeValueIfChanged(children[2], __AGY_PACK_AUTOSPACE_COMPACT__ ? '项' : ' 项');
             return true;
           }
         }
@@ -13846,13 +13909,17 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     if (translatedNodes.get(node) === original) return;
     if (tryMcpSearchEmptyTranslation(node.parentElement)) return;
     const trimmed = original.trim();
-    const translated = (trimmed === 'New' && isSwarmUnreadDividerTextNode(node))
+    let translated = (trimmed === 'New' && isSwarmUnreadDividerTextNode(node))
       ? replaceTrimmed(original, trimmed, '新消息')
       : (trimmed === 'New' && isNewBadgeTextNode(node))
         ? replaceTrimmed(original, trimmed, '新')
         : (trimmed === 'Free' && isContextUsagePanelTextNode(node))
           ? replaceTrimmed(original, trimmed, '剩余')
           : translateString(original);
+    // 打包态统一清除非保护区 UI 文本节点中全角间隔号 · 两侧的半角空格（含独立 " · " 节点、首尾残留空格与未译 UI 标签）
+    if (__AGY_PACK_AUTOSPACE_COMPACT__ && translated && translated.includes('·')) {
+      translated = compactMiddotSpacing(translated);
+    }
     if (original !== translated) {
       node.nodeValue = translated;
       translatedNodes.set(node, translated);
@@ -14205,6 +14272,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     let translated = translateString(original);
     if (translated === original && attrName === 'aria-label') {
       translated = translateAriaActionLabel(original);
+    }
+    if (__AGY_PACK_AUTOSPACE_COMPACT__ && translated && translated.includes('·')) {
+      translated = compactMiddotSpacing(translated);
     }
     if (original !== translated) {
       el.setAttribute(attrName, translated);
