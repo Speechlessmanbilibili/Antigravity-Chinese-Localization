@@ -19,6 +19,7 @@ const {
   PACK_COMPACT_FLAG_ON,
   stripCjkAsciiSpacing,
   buildPackedDomTranslatorInjection,
+  normalizeMainProcessPunctuation,
 } = require('../src/personal-pack-transform');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -82,7 +83,8 @@ check('保留：艾特与冒号后缀空格', stripCjkAsciiSpacing('即可使用
 check('保留：百分号后接汉字', stripCjkAsciiSpacing('100.0% 的自定义额度可用。'), '100.0% 的自定义额度可用。');
 check('保留：加号后缀接汉字', stripCjkAsciiSpacing('配备 600,000+ 真实应用与 325+ 个连接器'), '配备600,000+ 真实应用与325+ 个连接器');
 check('保留：反引号行内代码两侧空格', stripCjkAsciiSpacing('你可以使用 `/goal` 命令来……'), '你可以使用 `/goal` 命令来……');
-check('保留：分隔符与运算符空格', stripCjkAsciiSpacing('远程 - SSH / 工作区 + 工作树 / 旁白视图 · AI 生成'), '远程 - SSH / 工作区 + 工作树 / 旁白视图 · AI生成');
+check('保留：半角分隔符、破折号与运算符空格', stripCjkAsciiSpacing('远程 - SSH / 工作区 + 工作树 / 等待批准 — 点击重试'), '远程 - SSH / 工作区 + 工作树 / 等待批准 — 点击重试');
+check('去空格：全角间隔号两侧空格', stripCjkAsciiSpacing('旁白视图 · AI 生成 / 由 Gemini Live 提供支持 · / · 已验证'), '旁白视图·AI生成 / 由Gemini Live提供支持·/·已验证');
 check('保留：数字与西文单位间空格', stripCjkAsciiSpacing('图片超过 20 MB 上限，且 view.json 超过 64 KB'), '图片超过20 MB上限，且view.json超过64 KB');
 check('保留：中文动作前缀与中文任务名间的空格', stripCjkAsciiSpacing('正在运行 采集 Gemini、账号'), '正在运行 采集Gemini、账号');
 
@@ -121,11 +123,12 @@ const sandbox = {
 sandbox.globalThis = sandbox;
 const exportSnippet = packedInjection.replace(
   /(\}\)\(\);\s*\/\/ Antigravity 2\.0 Chinese Localization Engine End\s*)$/,
-  'globalThis.__packedTranslateString = translateString;\n$1'
+  'globalThis.__packedTranslateString = translateString;\nglobalThis.__packedTranslateNode = translateNode;\n$1'
 );
 vm.createContext(sandbox);
 vm.runInContext(exportSnippet, sandbox);
 const translatePacked = sandbox.__packedTranslateString;
+const translatePackedNode = sandbox.__packedTranslateNode;
 
 check('打包态静态词典：Connect to WSL', translatePacked('Connect to WSL'), '连接到WSL');
 check('打包态静态词典：Sign in with Google', translatePacked('Sign in with Google'), '使用Google账号登录');
@@ -137,8 +140,101 @@ check('打包态动态规则：Running for 12m 30s', translatePacked('Running fo
 check('打包态动态规则：Thinking for 12s…', translatePacked('Thinking for 12s…'), '正在思考12秒……');
 check('打包态动态规则：Started 3 subagents', translatePacked('Started 3 subagents'), '已启动3个子智能体');
 check('打包态动态规则：2 tools disabled', translatePacked('2 tools disabled'), '已禁用2个工具');
-check('打包态动态规则：Flash · This computer · Same conversation', translatePacked('Flash · This computer · Same conversation'), 'Flash · 本机 · 同一对话');
+check('打包态动态规则：Flash · This computer · Same conversation', translatePacked('Flash · This computer · Same conversation'), 'Flash·本机·同一对话');
+check('打包态静态词典：全角间隔号两侧去空格', translatePacked('Signed in here · Available in Chrome'), '已在此处登录·Chrome中可用');
+check('打包态静态词典：前置间隔号去空格', translatePacked('· verified'), '·已验证');
+check('打包态动态规则：破折号 — 保留两侧空格', translatePacked('Working — restore split view'), '正在工作 — 恢复分屏视图');
 check('打包态动态规则：Next run on December 10 around 9:00 AM GMT+8', translatePacked('Next run on December 10 around 9:00 AM GMT+8'), '下次运行：12月10日9:00 AM GMT+8左右');
+
+// 3a. 打包态中文全角标点规范化（半角冒号、成对括号、弯引号与命令参数保护）
+check('打包态标点：Ran command 半角冒号转全角且保留命令内直引号', translatePacked('Ran command: echo "a: b"'), '已运行命令：echo "a: b"');
+check('打包态标点：Running command 半角冒号转全角', translatePacked('Running command: npm test'), '正在运行命令：npm test');
+check('打包态标点：Ran 命令: 半角冒号转全角', translatePacked('Ran 命令: git status'), '已运行命令：git status');
+check('打包态标点：Used MCP tool 半角冒号转全角', translatePacked('Used MCP tool: read_file'), '调用MCP工具：read_file');
+check('打包态标点：Used tool 半角冒号转全角', translatePacked('Used tool: grep'), '调用工具：grep');
+check('打包态标点：Generated image 半角冒号转全角', translatePacked('Generated image: banner.png'), '生成图像：banner.png');
+check('打包态标点：Browser task 半角冒号转全角', translatePacked('Browser task: check status'), '浏览器任务：check status');
+check('打包态标点：Opened browser 半角冒号转全角', translatePacked('Opened browser: https://example.com'), '已打开浏览器：https://example.com');
+check('打包态标点：Read URL 半角冒号转全角', translatePacked('Read URL: https://example.com/a:b'), '读取URL：https://example.com/a:b');
+check('打包态标点：Searched web 半角冒号转全角', translatePacked('Searched web: antigravity'), '网页搜索：antigravity');
+check('打包态标点：Invoked subagent 半角冒号转全角', translatePacked('Invoked subagent: research'), '调用子智能体：research');
+check('打包态标点：Searched for files 半角冒号转全角', translatePacked('Searched for files: *.js'), '搜索文件：*.js');
+check('打包态标点：Searched for 冒号与直引号均转全角', translatePacked('Searched for "foo"'), '搜索：“foo”');
+check('打包态标点：Code search 半角冒号转全角', translatePacked('Code search: translateString'), '代码搜索：translateString');
+check('打包态标点：Internal search 半角冒号转全角', translatePacked('Internal search: quota'), '内部搜索：quota');
+check('打包态标点：Listed directory 半角冒号转全角', translatePacked('Listed directory src/'), '列出目录：src/');
+check('打包态标点：Select model current 半角冒号转全角', translatePacked('Select model, current: Gemini 4'), '选择模型，当前为：Gemini 4');
+check('打包态标点：Opens external link 半角冒号转全角', translatePacked('Opens external link: https://example.com'), '打开外部链接：https://example.com');
+check('打包态标点：Setting up WSL 半角冒号转全角', translatePacked('Setting up WSL: Ubuntu (Not running)'), '正在配置WSL：Ubuntu（未运行）');
+check('打包态标点：Edited 文件增删统计转全角括号', translatePacked('Edited app.js +10 -2'), '编辑app.js（+10 -2）');
+check('打包态标点：表情回应计数转全角括号', translatePacked('👍 (3), click to remove your reaction'), '👍（3），点击移除你的回应');
+check('打包态标点：单节点 Send all (3) 转全角括号', translatePacked('Send all (3)'), '全部发送（3）');
+check('打包态标点：单节点 Generation Steps (5) 转全角括号', translatePacked('Generation Steps (5)'), '生成步骤（5）');
+
+// 3b. 打包态 DOM 节点级全角间隔号去空格（独立 " · " / 首尾残留 / 未译 UI 标签，且跳过受保护代码区）
+const mkDomText = (v) => ({ nodeType: 3, nodeValue: v, parentElement: null });
+const mkDomEl = (tag, kids, attrs = {}) => {
+  const el = {
+    nodeType: 1,
+    tagName: tag,
+    childNodes: kids,
+    firstChild: kids[0] || null,
+    parentElement: null,
+    classList: { contains: () => false },
+    className: '',
+    getAttribute: (k) => (Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null),
+    hasAttribute: (k) => Object.prototype.hasOwnProperty.call(attrs, k),
+    setAttribute: (k, v) => { attrs[k] = v; },
+    closest: () => null,
+  };
+  kids.forEach((c) => { c.parentElement = el; });
+  return el;
+};
+const sepNode = mkDomText(' · ');
+const leadSepNode = mkDomText('· ');
+const tailSpNode = mkDomText('Powered by Gemini Live · ');
+const rawModelNode = mkDomText('Orchestrator · Gemini 4 Neon High');
+const uiSpan = mkDomEl('SPAN', [sepNode, leadSepNode, tailSpNode, rawModelNode], { title: 'v2.38.0 · stable' });
+translatePackedNode(uiSpan);
+check('打包态 DOM：独立 " · " 分隔符节点去空格', sepNode.nodeValue, '·');
+check('打包态 DOM：独立 "· " 分隔符节点去空格', leadSepNode.nodeValue, '·');
+check('打包态 DOM：首尾残留空格的间隔号译文去空格', tailSpNode.nodeValue, '由Gemini Live提供支持·');
+check('打包态 DOM：未译纯英文 UI 标签间隔号去空格', rawModelNode.nodeValue, 'Orchestrator·Gemini 4 Neon High');
+check('打包态 DOM：元素属性 title 间隔号去空格', uiSpan.getAttribute('title'), 'v2.38.0·stable');
+
+const codeNode = mkDomText('A · B');
+const codeEl = mkDomEl('CODE', [codeNode]);
+translatePackedNode(codeEl);
+check('打包态 DOM：受保护 <code> 内 " · " 原样保留不被改动', codeNode.nodeValue, 'A · B');
+
+// 3c. 打包态三段文本节点拆分括号成对转为中文全角括号
+const splitShowAllBtn = mkDomEl('BUTTON', [mkDomText('Show all ('), mkDomText('12'), mkDomText(')')]);
+translatePackedNode(splitShowAllBtn);
+check('打包态 DOM 三段括号：Show all (12)', splitShowAllBtn.childNodes.map((n) => n.nodeValue).join(''), '显示全部（12）');
+
+const splitGenSteps = mkDomEl('DIV', [mkDomText('Generation Steps ('), mkDomText('4'), mkDomText(')')]);
+translatePackedNode(splitGenSteps);
+check('打包态 DOM 三段括号：Generation Steps (4)', splitGenSteps.childNodes.map((n) => n.nodeValue).join(''), '生成步骤（4）');
+
+const splitHiddenBtn = mkDomEl('BUTTON', [mkDomText('Show all ('), mkDomText('3'), mkDomText(' hidden)')]);
+translatePackedNode(splitHiddenBtn);
+check('打包态 DOM 三段括号：Show all (3 hidden)', splitHiddenBtn.childNodes.map((n) => n.nodeValue).join(''), '显示全部（3个已隐藏）');
+
+const splitResetBtn = mkDomEl('BUTTON', [mkDomText('Reset ('), mkDomText('5'), mkDomText(' cleared)')]);
+translatePackedNode(splitResetBtn);
+check('打包态 DOM 三段括号：Reset (5 cleared)', splitResetBtn.childNodes.map((n) => n.nodeValue).join(''), '重置（5项已清除）');
+
+const splitRestoreBtn = mkDomEl('BUTTON', [mkDomText('Restore '), mkDomText('5'), mkDomText(' cleared')]);
+translatePackedNode(splitRestoreBtn);
+check('打包态 DOM 三段文本：Restore 5 cleared', splitRestoreBtn.childNodes.map((n) => n.nodeValue).join(''), '恢复已清除的5项');
+
+// 3d. 主进程 hudAgents 间隔号打包期去空格（Windows 本地包无此文件，直接对纯函数断言）
+const hudSample = "text: `${(0, overlay_1.overlayDisplayName)(label)} · ${app || '正在启动'} · ${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,";
+check(
+  '主进程标点规范：hudAgents.js 间隔号去空格',
+  normalizeMainProcessPunctuation('dist/computer/hudAgents.js', hudSample),
+  "text: `${(0, overlay_1.overlayDisplayName)(label)}·${app || '正在启动'}·${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,"
+);
 check('打包态动态规则：Thought for 12s', translatePacked('Thought for 12s'), '思考了12秒');
 check('打包态动态规则：Updated Dec 3', translatePacked('Updated Dec 3'), '更新于12月3日');
 check('打包态动态规则：20h ago', translatePacked('20h ago'), '20小时前');
@@ -170,9 +266,61 @@ if (fs.existsSync(readyAsarPath)) {
   const splashJs = extractFileFromAsar(readyAsarPath, 'dist/provisionSplash.js');
   check('app.asar.ready provisionSplash.js 中文与英文间手动空格已移除', splashJs.includes('正在下载Antigravity二进制组件……'), true);
 
-  // 原生菜单、系统弹窗与错误提示保持手动中西文空格（与 Web UI 形成鲜明对比）
+  // 原生菜单、系统弹窗与错误提示保持手动中西文空格，同时完成标点规范化与间隔号去空格
   const sshArgsJs = extractFileFromAsar(readyAsarPath, 'dist/remote/sshArgs.js');
   check('app.asar.ready 原生弹窗 sshArgs.js 保留手动中西文空格', sshArgsJs.includes('SSH 端口转发失败'), true);
+  check('app.asar.ready 原生弹窗 sshArgs.js 全角括号规范化', sshArgsJs.includes('无法连接到 SSH 主机（${String(code)}）。'), true);
+
+  const trayCtrlJs = extractFileFromAsar(readyAsarPath, 'dist/computer/desktopTrayController.js');
+  check('app.asar.ready 托盘 desktopTrayController.js 间隔号去空格', trayCtrlJs.includes('return `${r.label}${app}·${STATUS_TEXT[r.status]}`;'), true);
+
+  const mainJs = extractFileFromAsar(readyAsarPath, 'dist/main.js');
+  check('app.asar.ready main.js 中文弯引号规范化', mainJs.includes('WSL 发行版“${WSL_DISTRO}”已不再安装。'), true);
+
+  const wslJs = extractFileFromAsar(readyAsarPath, 'dist/wsl.js');
+  check(
+    'app.asar.ready wsl.js 全角冒号、弯引号与六点省略号规范化',
+    wslJs.includes('无法在 WSL 中打开此位置：${winPath}') &&
+      wslJs.includes('此文件夹属于 WSL 发行版“${unc[1]}”，但当前窗口连接到“${distro}”。') &&
+      wslJs.includes("'正在下载 Antigravity 二进制组件……'") &&
+      wslJs.includes('`正在安装到 ${distro}……`'),
+    true
+  );
+
+  const signInCbJs = extractFileFromAsar(readyAsarPath, 'dist/remote/signInCallback.js');
+  check('app.asar.ready signInCallback.js 全角括号规范化', signInCbJs.includes('无法完成登录（HTTP ${status}）。'), true);
+
+  const sshBridgeJs = extractFileFromAsar(readyAsarPath, 'dist/remote/sshBridge.js');
+  check('app.asar.ready sshBridge.js 中文弯引号规范化', sshBridgeJs.includes('请输入 SSH 主机，例如“devbox”或“user@host”。'), true);
+
+  const sshConfigJs = extractFileFromAsar(readyAsarPath, 'dist/remote/sshConfigHosts.js');
+  check(
+    'app.asar.ready sshConfigHosts.js 全角括号规范化',
+    sshConfigJs.includes('文件开头包含字节顺序标记（BOM）') && sshConfigJs.includes('不能位于网络共享路径上（${shown}）。'),
+    true
+  );
+
+  const sshConnJs = extractFileFromAsar(readyAsarPath, 'dist/remote/sshConnection.js');
+  check(
+    'app.asar.ready sshConnection.js 全角括号与弯引号规范化',
+    sshConnJs.includes('拒绝停止（HTTP ${status}）。') &&
+      sshConnJs.includes('提供登录令牌（${why}）。') &&
+      sshConnJs.includes('无法运行“${sshBin}”。') &&
+      sshConnJs.includes('通过 SSH 隧道响应（${(0, types_1.sanitizeRemoteText)(lastErr, 200)}）。') &&
+      sshConnJs.includes('重新登录（${errorMessage(err)}）。'),
+    true
+  );
+
+  const sshDestJs = extractFileFromAsar(readyAsarPath, 'dist/remote/sshDestination.js');
+  check(
+    'app.asar.ready sshDestination.js 全部直引号转中文弯引号',
+    !sshDestJs.includes('缺少 "@" 之前的用户名。') &&
+      sshDestJs.includes('缺少“@”之前的用户名。') &&
+      sshDestJs.includes('“]”后存在意外字符“${rest}”。') &&
+      sshDestJs.includes('例如“devbox”或“user@host:2222”。'),
+    true
+  );
+
   const menuJs = extractFileFromAsar(readyAsarPath, 'dist/menu.js');
   check(
     'app.asar.ready 原生菜单 menu.js 保留手动中西文空格',

@@ -54,6 +54,7 @@ function main() {
 
     let preloadTransformed = 0;
     let inlineHtmlTransformed = 0;
+    let mainPunctTransformed = 0;
 
     for (const { abs, rel } of distJsFiles) {
       const original = fs.readFileSync(abs, 'utf8');
@@ -64,6 +65,8 @@ function main() {
           preloadTransformed++;
         } else if (INLINE_HTML_TARGETS.has(rel)) {
           inlineHtmlTransformed++;
+        } else {
+          mainPunctTransformed++;
         }
       }
       // 打包前对每个 dist/*.js 执行完整 JS 语法校验，杜绝任何字符串引号或模板破坏
@@ -71,7 +74,7 @@ function main() {
     }
 
     console.log(
-      `[pack-personal] 变换完成：preload=${preloadTransformed} 个，内联 HTML=${inlineHtmlTransformed} 个，已校验 ${distJsFiles.length} 个 JS 文件语法。`
+      `[pack-personal] 变换完成：preload=${preloadTransformed} 个，内联 HTML=${inlineHtmlTransformed} 个，主进程标点=${mainPunctTransformed} 个，已校验 ${distJsFiles.length} 个 JS 文件语法。`
     );
 
     const isWin = process.platform === 'win32';

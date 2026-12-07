@@ -3,11 +3,12 @@
 /**
  * 个人分支打包期排版变换模块：
  * 1. 仅在打包生成 app.asar.ready 时移除静态词典、动态模板输出与内联 HTML 中“汉字与字母或数字之间”的单个半角空格，
- *    将中西文间距交给 Chromium 的 CSS text-autospace: normal 自动排版；
- * 2. 严格保留符号边界（如 /browser、.gitignore、@drive:、100% 的、600,000+ 真实、·、—、+、`）、
+ *    以及全角中文间隔号“·”两侧的半角空格，将中西文间距交给 Chromium 的 CSS text-autospace: normal 自动排版；
+ * 2. 严格保留其余符号边界（如 /browser、.gitignore、@drive:、100% 的、600,000+ 真实、—、-、+、`）、
  *    纯西文与单位空格（如 64 KB、20 MB）及中中分隔空格（如 正在运行 采集……）；
  * 3. 为 8 个不经由 preload.js 的独立内联 HTML 页面注入 lang="zh-CN" 与全域中文排版增强样式；
- * 4. 严格不改动 Electron 原生菜单、托盘与系统对话框脚本，避免原生控件因不支持 text-autospace 而挤成一团。
+ * 4. 在打包期精准规范主进程与弹窗文案中的残留半角冒号、成对半角括号、直引号、单省略号及全角间隔号两侧空格，
+ *    同时严格保留原生菜单、托盘与系统对话框中的手动中西文空格，避免原生控件因不支持 text-autospace 而挤成一团。
  */
 
 const { buildDomTranslatorInjection, dictionary, coreWords } = require('./build-injection');
@@ -36,14 +37,17 @@ const INLINE_HTML_TYPOGRAPHY_CSS =
   'code,code *,code::before,code::after,pre,pre *,pre::before,pre::after,kbd,kbd *,kbd::before,kbd::after,samp,samp *,var,var *{' +
   'text-spacing-trim:space-all;text-autospace:no-autospace;font-feature-settings:normal}';
 
-// 仅移除汉字与拉丁字母或数字之间的单个半角空格，保留符号、单位与中中分隔空格
+// 移除汉字与拉丁字母或数字之间的单个半角空格，以及全角中文间隔号“·”两侧的半角空格；
+// 保留其余符号（/ . @ % + — -）、单位与中中分隔空格
 function stripCjkAsciiSpacing(text) {
   if (typeof text !== 'string' || !text.includes(' ')) {
     return text;
   }
   return text
     .replace(/([\u4e00-\u9fff]) ([A-Za-z0-9])/g, '$1$2')
-    .replace(/([A-Za-z0-9]) ([\u4e00-\u9fff])/g, '$1$2');
+    .replace(/([A-Za-z0-9]) ([\u4e00-\u9fff])/g, '$1$2')
+    .replace(/ +·/g, '·')
+    .replace(/· +/g, '·');
 }
 
 // 对词典对象的所有中文译文值做确定性去空格，不改动原始对象与英文键名
@@ -97,26 +101,155 @@ function transformInlineHtmlModule(relPath, source) {
   return out;
 }
 
-// 统一文件级打包变换入口：仅处理 preload 与 8 个内联 HTML，原生菜单/托盘/对话框脚本原样保留
+// 主进程脚本打包期中文标点精确规范映射表（仅修正半角冒号/括号/直引号、单省略号及全角间隔号两侧空格，保留原生控件中西文空格）
+const MAIN_PROCESS_PUNCTUATION_PATCHES = {
+  'dist/computer/hudAgents.js': [
+    [
+      "text: `${(0, overlay_1.overlayDisplayName)(label)} · ${app || '正在启动'} · ${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,",
+      "text: `${(0, overlay_1.overlayDisplayName)(label)}·${app || '正在启动'}·${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,",
+    ],
+  ],
+  'dist/computer/desktopTrayController.js': [
+    [
+      'return `${r.label}${app} · ${STATUS_TEXT[r.status]}`;',
+      'return `${r.label}${app}·${STATUS_TEXT[r.status]}`;',
+    ],
+  ],
+  'dist/main.js': [
+    [
+      'WSL 发行版 "${WSL_DISTRO}" 已不再安装。',
+      'WSL 发行版“${WSL_DISTRO}”已不再安装。',
+    ],
+  ],
+  'dist/wsl.js': [
+    [
+      '此文件夹属于 WSL 发行版 "${unc[1]}"，但当前窗口连接到 "${distro}"。',
+      '此文件夹属于 WSL 发行版“${unc[1]}”，但当前窗口连接到“${distro}”。',
+    ],
+    [
+      '无法在 WSL 中打开此位置: ${winPath}',
+      '无法在 WSL 中打开此位置：${winPath}',
+    ],
+    [
+      "'正在下载 Antigravity 二进制组件\\u2026'",
+      "'正在下载 Antigravity 二进制组件……'",
+    ],
+    [
+      '`正在安装到 ${distro}\\u2026`',
+      '`正在安装到 ${distro}……`',
+    ],
+  ],
+  'dist/provisionSplash.js': [
+    [
+      "text.startsWith('Installing into ') ? text.replace('Installing into ', '正在安装到 ') : text",
+      "text.startsWith('Installing into ') ? text.replace('Installing into ', '正在安装到 ').replace(/(?:\\.\\.\\.|\\u2026)$/, '……') : text",
+    ],
+  ],
+  'dist/remote/signInCallback.js': [
+    [
+      '${host} 上的 Antigravity 无法完成登录 (HTTP ${status})。请返回 Antigravity 重新发起登录。',
+      '${host} 上的 Antigravity 无法完成登录（HTTP ${status}）。请返回 Antigravity 重新发起登录。',
+    ],
+  ],
+  'dist/remote/sshArgs.js': [
+    [
+      '无法连接到 SSH 主机 (${String(code)})。',
+      '无法连接到 SSH 主机（${String(code)}）。',
+    ],
+  ],
+  'dist/remote/sshBridge.js': [
+    [
+      '请输入 SSH 主机，例如 "devbox" 或 "user@host"。',
+      '请输入 SSH 主机，例如“devbox”或“user@host”。',
+    ],
+  ],
+  'dist/remote/sshConfigHosts.js': [
+    [
+      '文件开头包含字节顺序标记 (BOM)',
+      '文件开头包含字节顺序标记（BOM）',
+    ],
+    [
+      '不能位于网络共享路径上 (${shown})。',
+      '不能位于网络共享路径上（${shown}）。',
+    ],
+  ],
+  'dist/remote/sshConnection.js': [
+    [
+      '${this.label} 上的 Antigravity 服务端拒绝停止 (HTTP ${status})。',
+      '${this.label} 上的 Antigravity 服务端拒绝停止（HTTP ${status}）。',
+    ],
+    [
+      '${this.label} 上的 Antigravity 服务端未向此窗口提供登录令牌 (${why})。',
+      '${this.label} 上的 Antigravity 服务端未向此窗口提供登录令牌（${why}）。',
+    ],
+    [
+      '无法运行 "${sshBin}"。请安装 OpenSSH 或设置环境变量 ANTIGRAVITY_SSH_BIN。',
+      '无法运行“${sshBin}”。请安装 OpenSSH 或设置环境变量 ANTIGRAVITY_SSH_BIN。',
+    ],
+    [
+      '${this.label} 上的 Antigravity 服务端未通过 SSH 隧道响应 (${(0, types_1.sanitizeRemoteText)(lastErr, 200)})。',
+      '${this.label} 上的 Antigravity 服务端未通过 SSH 隧道响应（${(0, types_1.sanitizeRemoteText)(lastErr, 200)}）。',
+    ],
+    [
+      '请关闭占用该端口的程序后重新登录。(${errorMessage(err)})',
+      '请关闭占用该端口的程序后重新登录（${errorMessage(err)}）。',
+    ],
+  ],
+  'dist/remote/sshDestination.js': [
+    ['缺少 "@" 之前的用户名。', '缺少“@”之前的用户名。'],
+    ['用户名不能以 "-" 开头。', '用户名不能以“-”开头。'],
+    ['"${shown}" 不是有效的用户名。', '“${shown}”不是有效的用户名。'],
+    ['主机名不能以 "-" 开头。', '主机名不能以“-”开头。'],
+    ['"${host}" 不是有效的主机名。', '“${host}”不是有效的主机名。'],
+    ['端口 "${port}" 无效：请使用 1 到 65535 之间的数字。', '端口“${port}”无效：请使用 1 到 65535 之间的数字。'],
+    ['"${addr}" 不是有效的 IPv6 地址。', '“${addr}”不是有效的 IPv6 地址。'],
+    ['"${hostPort}" 中的 IPv6 地址后缺少 "]"。', '“${hostPort}”中的 IPv6 地址后缺少“]”。'],
+    ['"]" 后存在意外字符 "${rest}"。', '“]”后存在意外字符“${rest}”。'],
+    ['用户名 "${s}" 中的百分号编码无效。', '用户名“${s}”中的百分号编码无效。'],
+    ['请在 ssh:// URI 的用户名中将 "@" 写作 %40。', '请在 ssh:// URI 的用户名中将“@”写作 %40。'],
+    ['请输入 SSH 主机，例如 "devbox" 或 "user@host:2222"。', '请输入 SSH 主机，例如“devbox”或“user@host:2222”。'],
+    ['SSH 主机地址不能以 "-" 开头。', 'SSH 主机地址不能以“-”开头。'],
+  ],
+};
+
+// 按文件精确规范主进程文案中的残留半角标点与间隔号空格，不改动原生控件的中西文空格
+function normalizeMainProcessPunctuation(relPath, source) {
+  const patches = MAIN_PROCESS_PUNCTUATION_PATCHES[relPath];
+  if (!patches || patches.length === 0) {
+    return source;
+  }
+  let out = source;
+  for (const [from, to] of patches) {
+    if (out.includes(from)) {
+      out = out.split(from).join(to);
+    }
+  }
+  return out;
+}
+
+// 统一文件级打包变换入口：处理 preload、主进程中文标点规范化及 8 个内联 HTML 排版增强
 function transformExtractedFileForPack(relPath, source, packedInjection) {
   const normalizedRel = String(relPath || '').replace(/\\/g, '/');
   if (normalizedRel === 'dist/preload.js' || normalizedRel === 'dist/ideInstall/wizardPreload.js') {
     return transformPreloadFileForPack(source, packedInjection);
   }
+  let out = normalizeMainProcessPunctuation(normalizedRel, source);
   if (INLINE_HTML_TARGETS.has(normalizedRel)) {
-    return transformInlineHtmlModule(normalizedRel, source);
+    out = transformInlineHtmlModule(normalizedRel, out);
   }
-  return source;
+  return out;
 }
 
 module.exports = {
   INLINE_HTML_TARGETS,
   INLINE_HTML_TYPOGRAPHY_CSS,
+  MAIN_PROCESS_PUNCTUATION_PATCHES,
   PACK_COMPACT_FLAG_OFF,
   PACK_COMPACT_FLAG_ON,
   stripCjkAsciiSpacing,
   compactDictionaryObject,
   buildPackedDomTranslatorInjection,
+  normalizeMainProcessPunctuation,
   transformPreloadFileForPack,
   transformInlineHtmlModule,
   transformExtractedFileForPack,
