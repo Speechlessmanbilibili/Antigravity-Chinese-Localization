@@ -171,6 +171,23 @@ check('打包态标点：表情回应计数转全角括号', translatePacked('�
 check('打包态标点：单节点 Send all (3) 转全角括号', translatePacked('Send all (3)'), '全部发送（3）');
 check('打包态标点：单节点 Generation Steps (5) 转全角括号', translatePacked('Generation Steps (5)'), '生成步骤（5）');
 
+// 3a2. 全前端审计补漏（子智能体步骤条、工具渲染器、上下文窗口、状态尾注与防误译）
+check('全前端补漏：独立 Started', translatePacked('Started'), '已启动');
+check('全前端补漏：子智能体单行 Started + 中文角色名', translatePacked('Started 本次改动全面审查员'), '已启动 本次改动全面审查员');
+check('全前端补漏：子智能体单行 Starting Browser Use', translatePacked('Starting Browser Use'), '正在启动 浏览器操作');
+check('全前端补漏：子智能体发消息 Messaged', translatePacked('Messaged 代码审查员'), '已向代码审查员发送消息');
+check('全前端补漏：防止 Started 误译英文长句', translatePacked('Started the server on port 3000.'), 'Started the server on port 3000.');
+check('全前端补漏：侧边提问来源 Started during', translatePacked('Started during “代码审查”. Show in main conversation'), '发起于以下对话进行期间：“代码审查”。在主对话中显示');
+check('全前端补漏：后台静默工作横幅', translatePacked('2 agents are working quietly in the background. Anything that needs your input will show up here.'), '2个智能体正在后台静默运行。任何需要你确认的内容都会显示在这里。');
+check('全前端补漏：提问卡片 Asking / Asked / Question X of Y', [translatePacked('Asking'), translatePacked('Asked'), translatePacked('Question 2 of 5')], ['正在提问', '已提问', '第2 / 5个问题']);
+check('全前端补漏：检查点范围与意图', translatePacked('Checkpoint #2 (Steps 3–8) (Intent Only)'), '检查点 #2（步骤3～8）（仅意图）');
+check('全前端补漏：上下文窗口占用百分比', translatePacked('Context window 68% full'), '上下文窗口已使用68%');
+check('全前端补漏：浏览器按键与点击步骤', [translatePacked('Clicked element "Submit"'), translatePacked("Typed 'hello' in Browser")], ['已点击元素“Submit”', '已在浏览器中输入“hello”']);
+check('全前端补漏：终端与资源步骤前缀', [translatePacked('Reading terminal:'), translatePacked('Read resource: '), translatePacked('List resources: ')], ['正在读取终端：', '读取资源：', '列出资源：']);
+check('全前端补漏：文件变更与行变更统计', [translatePacked('3 Files With Changes'), translatePacked('12 lines added, 4 lines removed')], ['3个已更改文件', '新增12行，删除4行']);
+check('全前端补漏：状态尾注 (disabled by admin)', translatePacked('GitHub MCP (disabled by admin)'), 'GitHub MCP（已被管理员禁用）');
+check('全前端补漏：高频按钮与加载提示', [translatePacked('Add env secret'), translatePacked('Browse Connectors'), translatePacked('Checking...')], ['添加环境变量机密', '浏览连接器', '正在检查……']);
+
 // 3b. 打包态 DOM 节点级全角间隔号去空格（独立 " · " / 首尾残留 / 未译 UI 标签，且跳过受保护代码区）
 const mkDomText = (v) => ({ nodeType: 3, nodeValue: v, parentElement: null });
 const mkDomEl = (tag, kids, attrs = {}) => {
@@ -227,6 +244,30 @@ check('打包态 DOM 三段括号：Reset (5 cleared)', splitResetBtn.childNodes
 const splitRestoreBtn = mkDomEl('BUTTON', [mkDomText('Restore '), mkDomText('5'), mkDomText(' cleared')]);
 translatePackedNode(splitRestoreBtn);
 check('打包态 DOM 三段文本：Restore 5 cleared', splitRestoreBtn.childNodes.map((n) => n.nodeValue).join(''), '恢复已清除的5项');
+
+const splitHideNonAdmin = mkDomEl('BUTTON', [mkDomText('Hide non-admin ('), mkDomText('4'), mkDomText(')')]);
+translatePackedNode(splitHideNonAdmin);
+check('打包态 DOM 三段括号：Hide non-admin (4)', splitHideNonAdmin.childNodes.map((n) => n.nodeValue).join(''), '隐藏非管理员（4）');
+
+const splitSubagentsSpan = mkDomEl('SPAN', [mkDomText('3'), mkDomText(' subagents')]);
+translatePackedNode(splitSubagentsSpan);
+check('打包态 DOM 两段计数：3 subagents', splitSubagentsSpan.childNodes.map((n) => n.nodeValue).join(''), '3个子智能体');
+
+const splitSubagentParen = mkDomEl('SPAN', [mkDomText('('), mkDomText('2'), mkDomText(' subagent'), mkDomText('s'), mkDomText(')')]);
+translatePackedNode(splitSubagentParen);
+check('打包态 DOM 五段计数：(2 subagents)', splitSubagentParen.childNodes.map((n) => n.nodeValue).join(''), '（2个子智能体）');
+
+const splitQuestionsSpan = mkDomEl('SPAN', [mkDomText('3'), mkDomText(' question'), mkDomText('s')]);
+translatePackedNode(splitQuestionsSpan);
+check('打包态 DOM 三段计数：3 questions', splitQuestionsSpan.childNodes.map((n) => n.nodeValue).join(''), '3个问题');
+
+const splitResultsDiv = mkDomEl('DIV', [mkDomText('4'), mkDomText(' result'), mkDomText('s')]);
+translatePackedNode(splitResultsDiv);
+check('打包态 DOM 三段计数：4 results', splitResultsDiv.childNodes.map((n) => n.nodeValue).join(''), '4条结果');
+
+const splitTextResSpan = mkDomEl('SPAN', [mkDomText('2'), mkDomText(' '), mkDomText('text resources')]);
+translatePackedNode(splitTextResSpan);
+check('打包态 DOM 三段计数：2 text resources', splitTextResSpan.childNodes.map((n) => n.nodeValue).join(''), '2个文本资源');
 
 // 3d. 主进程 hudAgents 间隔号打包期去空格（Windows 本地包无此文件，直接对纯函数断言）
 const hudSample = "text: `${(0, overlay_1.overlayDisplayName)(label)} · ${app || '正在启动'} · ${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,";
