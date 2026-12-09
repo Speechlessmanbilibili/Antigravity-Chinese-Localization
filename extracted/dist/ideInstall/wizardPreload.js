@@ -1858,7 +1858,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Review tab": "评审标签页",
     "Terminal tab": "终端标签页",
     "Resolve Merge": "解决合并",
-    "Add comment": "添加注释",
+    "Add comment": "添加评论",
     "Open in Remote Control": "在远程控制中打开",
     "Continue your work from another device with Remote Control. Scan the QR code or open the link below.": "借助远程控制从另一台设备继续工作。请扫描下方二维码或打开下方链接。",
     "Continue your work from another device with Remote Control. Scan the QR code or open the link below": "借助远程控制从另一台设备继续工作。请扫描下方二维码或打开下方链接",
@@ -6506,7 +6506,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Use enterprise SSO": "使用企业 SSO",
     "Workforce Identity Federation URL": "员工身份联合 URL",
     "Secondary action": "次要操作",
-    "not available, opens in your browser": "不可用，将在你的浏览器中打开"
+    "not available, opens in your browser": "不可用，将在你的浏览器中打开",
+    "Edit comment": "编辑评论",
+    "Add Comment": "添加评论",
+    "Learning Proposal": "学习提案",
+    "Scratchpad": "草稿本"
 };
 
   const coreWords = {
@@ -16228,7 +16232,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     return false;
   }
 
-  // 终结型受保护容器（绝不包含 queued-decorators / user-message-actions / thinking-collapsible-trigger，可在 shouldSkipNode 顶部直接 O(1) 放行短路）
+  // 终结型受保护容器（绝不包含 queued-decorators / user-message-actions / thinking-collapsible-trigger / comment-pill，可在 shouldSkipNode 顶部直接 O(1) 放行短路）
   function isTerminalProtectedSelf(cur) {
     if (!cur || cur.nodeType !== Node.ELEMENT_NODE) return false;
     if (cur.classList && (
@@ -16239,7 +16243,98 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     )) {
       return false;
     }
+    if (cur.getAttribute && cur.getAttribute('data-testid') === 'user-message-content') {
+      return false;
+    }
     return true;
+  }
+
+  const USER_UI_PENETRATE_ROOTS = '[data-testid="user-input-step"], [data-testid="user-message-bubble"], [data-testid="user-message-content"], .agy-user-bubble, .chat-input, .input-area';
+  const USER_UI_FORBIDDEN_ANCESTORS = 'pre, code, [role="code"], [data-language], [contenteditable="true"], [data-lexical-editor="true"], [role="textbox"], .monaco-editor, .editor-instance, .thought-content, .thinking-content, .thought-box, .katex, .mjx-container';
+
+  // 读取纯文本叶子标签拼接值（无子元素且限制最大长度，避免热路径触发 reflow 或扫描大正文）
+  function readLeafTextTrimmed(el, maxLen = 40) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return '';
+    if (el.childElementCount > 0) return '';
+    const kids = el.childNodes;
+    if (!kids || kids.length === 0) return '';
+    let out = '';
+    for (let i = 0; i < kids.length; i++) {
+      const k = kids[i];
+      if (k.nodeType === Node.TEXT_NODE) {
+        out += k.nodeValue || '';
+        if (out.length > maxLen) return '';
+      } else {
+        return '';
+      }
+    }
+    return out.trim();
+  }
+
+  // 用户消息气泡与输入栏中的官方评论胶囊（button[data-testid="comment-pill"]）及其紧邻的 "Commented on:" 叶子标签；
+  // 严格锚定官方 data-testid 与兄弟结构，绝不放行用户手打正文。
+  function isUserCommentUiElement(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
+    if (el.closest && el.closest(USER_UI_FORBIDDEN_ANCESTORS)) return false;
+    const commentPill = el.closest
+      ? el.closest('button[data-testid="comment-pill"]')
+      : (el.getAttribute && el.getAttribute('data-testid') === 'comment-pill' ? el : null);
+    if (commentPill) {
+      let cur = el;
+      while (cur && cur !== commentPill && cur !== document.body) {
+        if (isProtectedElementSelf(cur) && isTerminalProtectedSelf(cur)) return false;
+        cur = cur.parentElement;
+      }
+      return true;
+    }
+    if ((el.tagName || '').toUpperCase() === 'SPAN') {
+      const nextEl = el.nextElementSibling;
+      if (
+        nextEl &&
+        (nextEl.tagName || '').toUpperCase() === 'BUTTON' &&
+        nextEl.getAttribute &&
+        nextEl.getAttribute('data-testid') === 'comment-pill'
+      ) {
+        const txt = readLeafTextTrimmed(el, 32);
+        return txt === 'Commented on:' || txt === '已评论：';
+      }
+    }
+    return false;
+  }
+
+  const BUILTIN_BRAIN_ARTIFACT_TITLES = new Set([
+    'Implementation Plan', '实施计划',
+    'Learning Proposal', '学习提案',
+    'Walkthrough', '变更回顾',
+    'Task', '任务',
+    'Task Log', '任务日志',
+    'Scratchpad', '草稿本'
+  ]);
+
+  // 审批继续气泡（Ctd）内指向 brain 内置产物的标题胶囊（如 Implementation Plan / Learning Proposal / Walkthrough）；
+  // 必须同时命中 BRAIN_ARTIFACT_URI_RE 与内置标题白名单，严禁误译普通工作区文件名或自定义产物名。
+  function isUserProceededArtifactPillElement(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE || (el.tagName || '').toUpperCase() !== 'SPAN') return false;
+    if (el.closest && (el.closest(USER_UI_FORBIDDEN_ANCESTORS) || el.closest('[data-testid="user-message-content"]'))) return false;
+    if (!el.closest || !el.closest('.agy-user-bubble') || !el.closest('[data-testid="user-input-step"]')) return false;
+    const pill = el.closest('[data-quotable-inline="true"][data-uri]');
+    if (!pill || !pill.getAttribute) return false;
+    const uri = (pill.getAttribute('data-uri') || '').trim();
+    if (!uri || !BRAIN_ARTIFACT_URI_RE.test(uri)) return false;
+    const txt = readLeafTextTrimmed(el, 40);
+    return BUILTIN_BRAIN_ARTIFACT_TITLES.has(txt);
+  }
+
+  // 审批继续气泡（Ctd，位于 user-input-step 的 .agy-user-bubble 内且不在 user-message-content 中）的固定前缀标签；
+  // 仅放行固定前缀，紧随其后的文件名链接继续保持保护。
+  function isUserProceededLabelElement(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE || (el.tagName || '').toUpperCase() !== 'SPAN') return false;
+    if (el.closest && (el.closest(USER_UI_FORBIDDEN_ANCESTORS) || el.closest('[data-testid="user-message-content"]'))) return false;
+    if (!el.closest || !el.closest('.agy-user-bubble') || !el.closest('[data-testid="user-input-step"]')) return false;
+    const parent = el.parentElement;
+    if (!parent || !(parent.childElementCount >= 2)) return false;
+    const txt = readLeafTextTrimmed(el, 32);
+    return txt === 'Proceeded with' || txt === 'Auto-proceeded with' || txt === '已继续处理' || txt === '已自动继续';
   }
 
   function isSameOrDescendantOf(el, anc) {
@@ -16346,6 +16441,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if (!innerProtected) {
         return false;
       }
+    }
+
+    // 用户消息区与输入栏官方评论胶囊、紧邻 "Commented on:" 标签、审批继续前缀及内置产物标题：精准放行汉化
+    if (isUserCommentUiElement(element) || isUserProceededLabelElement(element) || isUserProceededArtifactPillElement(element)) {
+      return false;
     }
 
     // 非终结型受保护区缓存强校验命中返回
@@ -17696,6 +17796,92 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     root.querySelectorAll(MEDIA_SELECTOR).forEach(translate);
   }
 
+  function translateLeafElementTexts(el) {
+    if (!el || !el.childNodes) return;
+    for (let i = 0; i < el.childNodes.length; i++) {
+      const child = el.childNodes[i];
+      if (child.nodeType === Node.TEXT_NODE) {
+        translateTextNode(child);
+      }
+    }
+  }
+
+  // 用户消息气泡与输入栏整体挂载时穿透受保护外框，仅精准翻译官方评论胶囊、Commented on:、审批继续前缀及操作装饰栏，绝不触碰用户正文与文件名
+  function translateProtectedUserStepUiInSubtree(root) {
+    if (!root || root.nodeType !== Node.ELEMENT_NODE || root.isContentEditable) return;
+    if (root.closest && root.closest(USER_UI_FORBIDDEN_ANCESTORS)) return;
+    const isRelevantRoot = Boolean(
+      (root.matches && root.matches(USER_UI_PENETRATE_ROOTS)) ||
+      (root.closest && root.closest(USER_UI_PENETRATE_ROOTS)) ||
+      (root.classList && (
+        root.classList.contains('group/user-input-step') ||
+        root.classList.contains('agy-user-bubble') ||
+        root.classList.contains('chat-input') ||
+        root.classList.contains('input-area')
+      )) ||
+      (root.getAttribute && (
+        root.getAttribute('data-testid') === 'user-input-step' ||
+        root.getAttribute('data-testid') === 'user-message-bubble' ||
+        root.getAttribute('data-testid') === 'user-message-content'
+      ))
+    );
+    if (!isRelevantRoot) return;
+
+    const handleCommentPill = (pill) => {
+      if (!pill || shouldSkipNode(pill)) return;
+      const countEl = pill.querySelector ? pill.querySelector('[data-testid="comment-pill-count"]') : null;
+      if (countEl && !shouldSkipNode(countEl)) {
+        translateLeafElementTexts(countEl);
+      } else {
+        translateNode(pill);
+      }
+      const prev = pill.previousElementSibling;
+      if (prev && isUserCommentUiElement(prev)) {
+        translateLeafElementTexts(prev);
+      }
+    };
+
+    if (typeof root.querySelectorAll === 'function') {
+      const pills = root.querySelectorAll('button[data-testid="comment-pill"]');
+      for (let i = 0; i < pills.length; i++) handleCommentPill(pills[i]);
+
+      const decorators = root.querySelectorAll('[data-testid="queued-decorators"], [data-testid="user-message-actions"]');
+      for (let i = 0; i < decorators.length; i++) {
+        if (!shouldSkipNode(decorators[i])) translateNode(decorators[i]);
+      }
+
+      const bubbleSpans = root.querySelectorAll('.agy-user-bubble span');
+      for (let i = 0; i < bubbleSpans.length; i++) {
+        if (isUserProceededLabelElement(bubbleSpans[i]) || isUserProceededArtifactPillElement(bubbleSpans[i])) {
+          translateLeafElementTexts(bubbleSpans[i]);
+        }
+      }
+    } else if (root.childNodes && root.childNodes.length > 0) {
+      const stack = [root];
+      while (stack.length > 0) {
+        const cur = stack.pop();
+        if (!cur || cur.nodeType !== Node.ELEMENT_NODE) continue;
+        const tid = cur.getAttribute ? cur.getAttribute('data-testid') : null;
+        if ((cur.tagName || '').toUpperCase() === 'BUTTON' && tid === 'comment-pill') {
+          handleCommentPill(cur);
+          continue;
+        }
+        if (tid === 'queued-decorators' || tid === 'user-message-actions') {
+          if (!shouldSkipNode(cur)) translateNode(cur);
+          continue;
+        }
+        if (isUserProceededLabelElement(cur) || isUserProceededArtifactPillElement(cur)) {
+          translateLeafElementTexts(cur);
+          continue;
+        }
+        const kids = cur.childNodes || [];
+        for (let i = kids.length - 1; i >= 0; i--) {
+          if (kids[i] && kids[i].nodeType === Node.ELEMENT_NODE) stack.push(kids[i]);
+        }
+      }
+    }
+  }
+
   const translatedAttrs = new WeakMap();
 
   function rememberAttrState(el, attrName, value) {
@@ -17815,6 +18001,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
           translateComposerLabel(node);
         }
         translateProtectedMediaInSubtree(node);
+        translateProtectedUserStepUiInSubtree(node);
       }
       return;
     }
