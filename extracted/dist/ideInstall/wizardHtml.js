@@ -241,7 +241,7 @@ function getWizardHtml(iconBase64) {
       <div class="loader">
         <div></div><div></div><div></div>
       </div>
-      <div class="text" style="font-size: 13px; opacity: 0.6; letter-spacing: 0.03em;">正在配置…</div>
+      <div class="text" style="font-size: 13px; opacity: 0.6; letter-spacing: 0.03em;">正在配置……</div>
     </div>
 
     <!-- Step 1: Welcome -->
@@ -250,7 +250,7 @@ function getWizardHtml(iconBase64) {
         <img src="data:image/png;base64,${iconBase64}" alt="Antigravity Icon">
       </div>
       <h1>欢迎使用全新 Antigravity！</h1>
-      <p>Antigravity 经过全面重构，赋予智能体更强大的原生能力。如果您仍需要代码编辑器，可单独下载独立应用 <b>Antigravity IDE</b>。</p>
+      <p>Antigravity 经过全面重构，赋予智能体更强大的原生能力。如果你仍需要代码编辑器，可单独下载独立应用 <b>Antigravity IDE</b>。</p>
       
       <label class="checkbox-label">
         <input type="checkbox" id="chk-download" checked>

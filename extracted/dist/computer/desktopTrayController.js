@@ -52,7 +52,7 @@ const STATUS_ORDER = {
 const STATUS_TEXT = {
     needs_confirmation: '需要确认',
     needs_permission: '需要授权',
-    in_control: '由您接管',
+    in_control: '由你接管',
     working: '正在处理',
 };
 /** The attention source of the main process itself. */

@@ -23,6 +23,131 @@ const wizardAPI = {
 electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
 
 // Antigravity 2.0 Chinese Localization Engine Enhanced
+// 个人 Fork 中文排版增强模块：在渲染进程与子框架中启用上下文标点挤压、中西文自动间距与字距微调
+(function() {
+  // 幂等初始化守卫，避免重复挂载样式或语言监听
+  if (typeof window !== 'undefined') {
+    if (window.__agyPersonalTypographyInitialized) return;
+    window.__agyPersonalTypographyInitialized = true;
+  }
+
+  // 兼容无完整 DOM 的单元测试沙箱环境，缺少基础接口时安全退出
+  if (typeof document === 'undefined' || !document) return;
+
+  // 注入样式节点的固定标识，用于幂等去重与重载后自愈
+  const STYLE_ELEMENT_ID = 'agy-personal-typography';
+  // 强制同步的简体中文文档语言标识，用于激活字体简中字形与中文断行避头尾规则
+  const TARGET_HTML_LANG = 'zh-CN';
+
+  // 中文排版增强样式：界面正文、表单控件、对话框、输入框与伪元素全量启用，仅排除代码、终端与数学公式等语义区域
+  const TYPOGRAPHY_CSS = [
+    ':root,',
+    'body,',
+    'button,',
+    'input,',
+    'textarea,',
+    'select,',
+    'option,',
+    'dialog,',
+    '[contenteditable="true"],',
+    '::placeholder,',
+    '::before,',
+    '::after {',
+    '  text-spacing-trim: trim-start;',
+    '  text-autospace: normal;',
+    '  font-kerning: normal;',
+    '}',
+    '',
+    'code,',
+    'code *,',
+    'code::before,',
+    'code::after,',
+    'pre,',
+    'pre *,',
+    'pre::before,',
+    'pre::after,',
+    'kbd,',
+    'kbd *,',
+    'kbd::before,',
+    'kbd::after,',
+    'samp,',
+    'samp *,',
+    'var,',
+    'var *,',
+    '.monaco-editor,',
+    '.monaco-editor *,',
+    '.xterm,',
+    '.xterm *,',
+    '.katex,',
+    '.katex *,',
+    '[data-testid="markdown-code-block-preview"],',
+    '[data-testid="markdown-code-block-preview"] * {',
+    '  text-spacing-trim: space-all;',
+    '  text-autospace: no-autospace;',
+    '  font-feature-settings: normal;',
+    '}'
+  ].join('\n');
+
+  // 同步文档根节点语言为简体中文，已一致时不重复写入以免触发无效属性变更
+  function syncDocumentLang() {
+    const root = document.documentElement;
+    if (root && root.lang !== TARGET_HTML_LANG) {
+      root.lang = TARGET_HTML_LANG;
+    }
+  }
+
+  // 幂等挂载个人排版样式表，优先挂入 head 末尾并在节点缺失时自动补建
+  function ensureTypographyStyle() {
+    if (typeof document.createElement !== 'function') return;
+    const container = document.head || document.documentElement;
+    if (!container || typeof container.appendChild !== 'function') return;
+
+    const existing = typeof document.getElementById === 'function'
+      ? document.getElementById(STYLE_ELEMENT_ID)
+      : null;
+    if (existing) {
+      if (existing.textContent !== TYPOGRAPHY_CSS) {
+        existing.textContent = TYPOGRAPHY_CSS;
+      }
+      return;
+    }
+
+    const styleEl = document.createElement('style');
+    styleEl.id = STYLE_ELEMENT_ID;
+    styleEl.textContent = TYPOGRAPHY_CSS;
+    container.appendChild(styleEl);
+  }
+
+  // 监听根节点 lang 属性，防止上游前端初始化时将其重置为英文
+  function watchDocumentLang() {
+    const root = document.documentElement;
+    if (!root || typeof MutationObserver !== 'function') return;
+    try {
+      const langObserver = new MutationObserver(() => {
+        syncDocumentLang();
+      });
+      langObserver.observe(root, { attributes: true, attributeFilter: ['lang'] });
+    } catch (_) {
+      // 极简沙箱环境中 MutationObserver 缺少完整实现时静默降级
+    }
+  }
+
+  function applyPersonalTypography() {
+    syncDocumentLang();
+    ensureTypographyStyle();
+    watchDocumentLang();
+  }
+
+  applyPersonalTypography();
+
+  // 页面仍在解析阶段时，待 DOM 就绪后再校验一次以防前端框架重建 head
+  if (document.readyState === 'loading' && typeof document.addEventListener === 'function') {
+    document.addEventListener('DOMContentLoaded', () => {
+      syncDocumentLang();
+      ensureTypographyStyle();
+    }, { once: true });
+  }
+})();
 (function() {
   if (typeof window !== 'undefined') {
     if (window.__agyDomTranslatorInitialized) return;
@@ -43,7 +168,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Quit": "退出",
     "Cancel": "取消",
     "Confirm Quit": "确认退出",
-    "Are you sure you want to quit?": "您确定要退出吗？",
+    "Are you sure you want to quit?": "你确定要退出吗？",
     "There may be agents or background tasks running.": "可能还有智能体或后台任务正在运行。",
     "Connect to WSL": "连接到 WSL",
     "Reopen Locally": "本地重新打开",
@@ -53,8 +178,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Distros": "发行版",
     "Default Distro": "默认发行版",
     "Setting up WSL": "正在配置 WSL",
-    "Setting up WSL…": "正在配置 WSL…",
-    "Downloading the Antigravity binary…": "正在下载 Antigravity 二进制组件…",
+    "Setting up WSL…": "正在配置 WSL……",
+    "Downloading the Antigravity binary…": "正在下载 Antigravity 二进制组件……",
     "Downloading the Antigravity binary": "正在下载 Antigravity 二进制组件",
     "Installing into": "正在安装到",
     "Folder is on the Windows filesystem": "文件夹位于 Windows 文件系统",
@@ -65,11 +190,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Open workspace": "打开工作区",
     "Open Workspaces": "打开工作区",
     "Welcome to the new Antigravity!": "欢迎使用全新 Antigravity！",
-    "Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named": "Antigravity 经过全面重构，赋予智能体更强大的原生能力。如果您仍需要代码编辑器，可单独下载独立应用",
+    "Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named": "Antigravity 经过全面重构，赋予智能体更强大的原生能力。如果你仍需要代码编辑器，可单独下载独立应用",
     "Antigravity IDE": "Antigravity IDE 编辑器",
     "Download the Antigravity IDE": "下载 Antigravity IDE",
     "Explore the new Antigravity": "探索全新 Antigravity",
-    "Setting up…": "正在启动/设置中…",
+    "Setting up…": "正在启动/设置中……",
     "Agent": "智能体",
     "Agents": "智能体",
     "Subagent": "子智能体",
@@ -104,8 +229,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "No agents running": "没有运行中的智能体",
     "Active Workspace": "活动工作区",
     "Search": "搜索",
-    "Search...": "搜索...",
-    "Type a command...": "输入命令...",
+    "Search...": "搜索……",
+    "Type a command...": "输入命令……",
     "Settings & Preferences": "设置与偏好",
     "General": "通用",
     "Themes": "主题",
@@ -119,11 +244,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Progress": "进度",
     "Logs": "日志",
     "Console": "控制台",
-    "Running task...": "任务运行中...",
+    "Running task...": "任务运行中……",
     "Task completed successfully": "任务成功完成",
     "An error occurred": "发生错误",
-    "Connecting to Language Server...": "正在连接语言服务器...",
-    "Connecting to Language Server…": "正在连接语言服务器…",
+    "Connecting to Language Server...": "正在连接语言服务器……",
+    "Connecting to Language Server…": "正在连接语言服务器……",
     "Language Server": "语言服务器",
     "Connected": "已连接",
     "Disconnected": "已断开",
@@ -187,7 +312,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Configure allowed commands outside the sandbox.": "配置允许在沙盒外执行的终端命令。",
     "MCP Tools": "MCP 工具",
     "Tool Permissions": "工具权限",
-    "Configure external tools via Model Context Protocol.": "通过模型上下文协议 (MCP) 配置外部工具。",
+    "Configure external tools via Model Context Protocol.": "通过模型上下文协议（MCP）配置外部工具。",
     "Global": "全局",
     "Sandbox": "沙盒",
     "Sandbox enabled": "沙盒已启用",
@@ -229,17 +354,17 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "No customizations found for this workspace.": "未找到此工作区的自定义项。",
     "Installed MCP Servers": "已安装的 MCP 服务器",
     "No MCP Servers": "无已安装的 MCP 服务器",
-    "You currently don't have any MCP Servers installed.": "您当前未安装任何 MCP 服务器。",
+    "You currently don't have any MCP Servers installed.": "你当前未安装任何 MCP 服务器。",
     "Add an MCP server above": "在上方添加一个 MCP 服务器",
     "Build With Google Plugins": "使用 Google 插件构建",
     "Google Plugins": "Google 插件",
     "Official Google plugins": "Google 官方插件",
     "Official Google plugins designed for Antigravity.": "专为 Antigravity 设计的 Google 官方扩展插件。",
-    "Plugins are packaged collections of skills and MCPs to help the Agent in Antigravity work with Google developer products. You can always change your choices in Settings.": "插件是技能与 MCP 服务器的打包集合，用于帮助 Antigravity 中的智能体更好地协同 Google 开发者产品。您可以随时在设置中更改配置。",
+    "Plugins are packaged collections of skills and MCPs to help the Agent in Antigravity work with Google developer products. You can always change your choices in Settings.": "插件是技能与 MCP 服务器的打包集合，用于帮助 Antigravity 中的智能体更好地协同 Google 开发者产品。你可以随时在设置中更改配置。",
     "Plugins are packaged collections of skills and MCPs to help the Agent in Antigravity work with Google developer products. You can always change your choices in Settings": "插件是技能和 MCP 的打包集合，用于协助 Antigravity 中的智能体使用 Google 开发者产品。你可以随时在设置中更改你的选择",
     "Plugins are packaged collections of skills and MCPs to help the Agent in Antigravity work with Google developer products.": "插件是技能与 MCP 服务器的打包集合，用于帮助 Antigravity 中的智能体更好地协同 Google 开发者产品。",
     "Plugins are packaged collections of skills and MCPs to help the Agent in Antigravity work with Google developer products": "插件是技能和 MCP 的打包集合，用于协助 Antigravity 中的智能体使用 Google 开发者产品",
-    "You can always change your choices in Settings.": "您可以随时在设置中更改配置。",
+    "You can always change your choices in Settings.": "你可以随时在设置中更改配置。",
     "You can always change your choices in Settings": "你可以随时在设置中更改你的选择",
     "Plugins are packaged collections of skills and MCPs to help the Agent in": "插件是技能和 MCP 的打包集合，用于协助智能体在",
     "Antigravity work with Google developer products. You can always change your choices in Settings.": "Antigravity 中协同 Google 开发者产品工作。你可以随时在设置中更改你的选择。",
@@ -267,19 +392,19 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "CodeRabbit is the governance and control layer for agentic software development helping developers trust AI written code.": "CodeRabbit 为智能体软件开发提供治理与控制，帮助开发者提高对 AI 编写代码的信任。",
     "Search U.S. case law, federal dockets and filings, judges and oral arguments from CourtListener, and verify legal citations. Includes skills for legal research, citation checking, docket research and judge research.": "在 CourtListener 检索美国判例、联邦法院案件记录与提交文件、法官和口头辩论，并核验法律引文。包含法律研究、引文核查、案件记录与法官检索技能。",
     "Civil legal guidance for people handling a U.S. court case without a lawyer: assess a case, find procedural deadlines, and get next steps.": "为自行处理美国法院案件的人提供民事法律指引，协助评估案件、查找程序期限和了解后续步骤。",
-    "Databricks skills for the CLI, Apps, Lakebase, Model Serving, Lakeflow Jobs, Spark Declarative Pipelines, Declarative Automation Bundles (DABs), and classic-to-serverless migration. On CLI v1.27.0+, the skills tag CLI requests with loaded skill names in the User-Agent, sent to your Databricks workspace or account and, for some auth types, the token provider. Opt out with DATABRICKS_CLI_DISABLE_TELEMETRY=1.": "Databricks 技能涵盖 CLI、Apps、Lakebase、模型服务、Lakeflow 作业、Spark 声明式管道、声明式自动化捆绑包（DAB）和从经典计算迁移到无服务器计算。在 CLI v1.27.0 及以上版本中，技能会将已加载的技能名称写入 CLI 请求的 User-Agent，并发送到您的 Databricks 工作区或账户。部分身份验证方式也会将其发送给令牌提供方。设置 DATABRICKS_CLI_DISABLE_TELEMETRY=1 可关闭此功能。",
+    "Databricks skills for the CLI, Apps, Lakebase, Model Serving, Lakeflow Jobs, Spark Declarative Pipelines, Declarative Automation Bundles (DABs), and classic-to-serverless migration. On CLI v1.27.0+, the skills tag CLI requests with loaded skill names in the User-Agent, sent to your Databricks workspace or account and, for some auth types, the token provider. Opt out with DATABRICKS_CLI_DISABLE_TELEMETRY=1.": "Databricks 技能涵盖 CLI、Apps、Lakebase、模型服务、Lakeflow 作业、Spark 声明式管道、声明式自动化捆绑包（DAB）和从经典计算迁移到无服务器计算。在 CLI v1.27.0 及以上版本中，技能会将已加载的技能名称写入 CLI 请求的 User-Agent，并发送到你的 Databricks 工作区或账号。部分身份验证方式也会将其发送给令牌提供方。设置 DATABRICKS_CLI_DISABLE_TELEMETRY=1 可关闭此功能。",
     "Use Datadog directly in Antigravity through a preconfigured Datadog MCP server. Query logs, metrics, traces, dashboards, and more through natural conversation.": "通过预配置的 Datadog MCP 服务器直接在 Antigravity 中使用 Datadog，以自然语言查询日志、指标、调用链、仪表板等。",
     "Export Google Antigravity agent, model, tool, and sub-agent spans through the CoreWeave Forge SDK.": "通过 CoreWeave Forge SDK 导出 Google Antigravity 智能体、模型、工具及子智能体的追踪跨度。",
     "Create and edit images with Kling Image 4.0, generate Kling 4.0 and Flash videos with supported HDR settings, reuse Elements, and track tasks.": "用 Kling Image 4.0 创建和编辑图像，用 Kling 4.0 和 Flash 生成视频并使用受支持的 HDR 设置，还可复用 Elements 并跟踪任务进度。",
     "Use legal methods and guidance shared by practitioners directly in Antigravity. Discover legal agent skills and apply their authors' methodologies.": "在 Antigravity 中使用法律从业者分享的方法和指引，查找法律智能体技能并采用作者的方法。",
     "Search and resolve primary legal sources across 230+ jurisdictions: legislation, case law, and citations, via the Legal Data Hunter MCP.": "通过 Legal Data Hunter MCP 查找 230 多个司法管辖区的一手法律资料，定位立法、判例及引文对应的原始来源。",
-    "Search what LegalQuants members know about legal AI: community discussions, curated notes and your member profile. Sign in with your LegalQuants account.": "登录 LegalQuants 账户，检索成员分享的法律 AI 知识，包括社区讨论、精选笔记和您的会员资料。",
+    "Search what LegalQuants members know about legal AI: community discussions, curated notes and your member profile. Sign in with your LegalQuants account.": "登录 LegalQuants 账号，检索成员分享的法律 AI 知识，包括社区讨论、精选笔记和你的会员资料。",
     "Generate 3D models from text or images with Meshy, then texture them and download game-ready GLB, FBX, OBJ and USDZ files, using your Meshy credits.": "使用 Meshy 点数从文本或图像生成 3D 模型、添加纹理，并下载可用于游戏的 GLB、FBX、OBJ 和 USDZ 文件。",
-    "Research US case law, statutes, and regulations, plus live dockets from federal and state courts. A Midpage account is required.": "检索美国判例、成文法、法规，以及联邦和州法院实时案件记录。需要 Midpage 账户。",
+    "Research US case law, statutes, and regulations, plus live dockets from federal and state courts. A Midpage account is required.": "检索美国判例、成文法、法规，以及联邦和州法院实时案件记录。需要 Midpage 账号。",
     "Bring Claude, GPT, Muse, Kimi & more into Antigravity. Run a multi-model panel with cross-model reactions, or ask one model for a second opinion.": "将 Claude、GPT、Muse、Kimi 等模型接入 Antigravity，组织多模型讨论并让模型相互回应，也可向单个模型征求第二意见。",
     "Investigate cloud risk from your IDE: query Orca alerts, assets, attack paths, CVEs and compliance posture, and triage findings with Orca's MCP server.": "在 IDE 中通过 Orca 的 MCP 服务器调查云风险，查询告警、资产、攻击路径、CVE 和合规状态，并对发现的问题分类处理。",
     "U.S. immigration law research: published and unpublished BIA/AAO and federal cases, INA/CFR, USCIS policy, citator validity checks, and visa bulletins.": "研究美国移民法，包括移民上诉委员会（BIA）、行政上诉办公室（AAO）和联邦法院已公开或未公开的案件，以及 INA、CFR、USCIS 政策、引证有效性核查和签证公告。",
-    "Search legislation, regulation, hearings and transcripts, and read your PolicyMate feed, daily briefings and upcoming events.": "检索立法、法规、听证会和逐字记录，查看您的 PolicyMate 动态、每日简报和即将举行的活动。",
+    "Search legislation, regulation, hearings and transcripts, and read your PolicyMate feed, daily briefings and upcoming events.": "检索立法、法规、听证会和逐字记录，查看你的 PolicyMate 动态、每日简报和即将举行的活动。",
     "Skills for integrating the Scandit Data Capture SDK: product selection, docs and implementation guides for barcode scanning, ID capture and smart label capture.": "为集成 Scandit Data Capture SDK 提供技能，涵盖产品选型，以及条码扫描、证件采集和智能标签采集的文档与实施指南。",
     "Transcribe meetings, interviews, podcasts and videos in 119 languages, then write minutes, show notes and subtitles from the transcripts.": "以 119 种语言转录会议、采访、播客和视频，根据转录稿生成会议纪要、节目笔记和字幕。",
     "Run, debug and triage tests on the TestMu AI cloud, plus Kane CLI for browser and mobile test automation and Rook CLI for testing AI agents.": "在 TestMu AI 云端运行、调试测试并分流故障，使用 Kane CLI 自动化浏览器和移动端测试，使用 Rook CLI 测试 AI 智能体。",
@@ -293,11 +418,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Add Stripe": "添加 Stripe",
     "Access and clone GitHub repositories in remote projects": "在远程项目中访问和克隆 GitHub 仓库",
     "Featured": "精选",
-    "Search plugins...": "搜索插件...",
+    "Search plugins...": "搜索插件……",
     "Search plugins": "搜索插件",
     "No plugins found": "未找到相关插件",
     "No plugins installed": "尚未安装任何插件",
-    "Loading plugins...": "正在加载插件列表...",
+    "Loading plugins...": "正在加载插件列表……",
     "Failed to load plugins": "加载插件列表失败",
     "Reload plugins": "重新加载插件",
     "Check for plugin updates": "检查插件更新",
@@ -311,7 +436,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Add authentication and user management with Clerk. Skills for setup, frameworks, organizations, billing, webhooks, and testing, plus the Clerk MCP server.": "使用 Clerk 添加身份验证和用户管理。包含用于配置、框架集成、组织、计费、Webhook 与测试的技能，以及 Clerk MCP 服务器。",
     "Build, test, and manage n8n workflows and Agents through your instance MCP server. Use official skills for node setup, credentials, and debugging.": "通过 n8n 实例的 MCP 服务器构建、测试和管理工作流及智能体。使用官方技能进行节点配置、凭据管理和调试。",
     "Salaries, jobs & career advice. Levels.fyi is your career companion to ensure you get paid fairly and find jobs you'll love.": "通过 Levels.fyi 查看薪酬和职位信息、获取职业建议，了解合理薪资并寻找心仪工作。",
-    "Read-only marketing analytics: report spend, conversions, CPA and ROAS across ad platforms, GA4 and Search Console. It never changes your accounts.": "只读营销分析：跨广告平台、GA4 和 Search Console 汇总支出、转化、单次转化费用（CPA）和广告支出回报率（ROAS），不会更改你的账户数据。",
+    "Read-only marketing analytics: report spend, conversions, CPA and ROAS across ad platforms, GA4 and Search Console. It never changes your accounts.": "只读营销分析：跨广告平台、GA4 和 Search Console 汇总支出、转化、单次转化费用（CPA）和广告支出回报率（ROAS），不会更改你的账号数据。",
     "Manage Any.do personal tasks, workspace boards and sections, subtasks, reminders, and connected calendar events from your agent.": "通过智能体管理 Any.do 的个人任务、工作区看板和分区、子任务、提醒及已连接的日历活动。",
     "Search European procurement data and manage your tender pipeline.": "检索欧洲采购数据并管理投标流程。",
     "Research U.S. case law, statutes, regulations, and court rules. Find authorities, check quotations against opinions, and see how later courts cite a case.": "检索美国判例、成文法、法规和法院规则。查找权威依据，对照判决意见核验引文，查看后续判决如何引用案件。",
@@ -348,8 +473,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Core tools and knowledge required to develop for Android": "面向 Android 应用开发所需的核心工具集与专业领域知识",
     "develop for Android": "Android 应用开发",
     "Modern Web Guidance": "现代 Web 开发指南",
-    "Keep your coding agent up to date with the latest web best practices.": "让您的编码智能体紧跟最新的 Web 最佳实践与现代技术规范。",
-    "Keep your coding agent up to date with the latest web best practices": "让您的编码智能体紧跟最新的 Web 最佳实践与现代技术规范",
+    "Keep your coding agent up to date with the latest web best practices.": "让你的编码智能体紧跟最新的 Web 最佳实践与现代技术规范。",
+    "Keep your coding agent up to date with the latest web best practices": "让你的编码智能体紧跟最新的 Web 最佳实践与现代技术规范",
     "latest web best practices": "最新的 Web 最佳实践",
     "Google Antigravity SDK": "Google Antigravity SDK",
     "Using the Antigravity Python SDK to build AI agents.": "使用官方 Antigravity Python SDK 构建自定义 AI 智能体。",
@@ -393,25 +518,25 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Build applications with the Gemini Interactions API and Live API, including text generation, multi-turn chat, streaming, function calling, managed agents, and real-time audio/video.": "使用 Gemini Interactions API 和 Live API 构建应用，包括文本生成、多轮对话、流式响应、函数调用、托管智能体以及实时音视频处理。",
     "Use this skill when building applications with Gemini API hosted models, including Gemini and Gemma 4, working with multimodal content (text, images, audio, video), implementing function calling, using structured outputs, or needing current model specifications. Covers SDK usage (google-genai for Python, @google/genai for JavaScript/TypeScript, com.google.genai:google-genai for Java, google.golang.org/genai for Go), model selection, and API capabilities.": "在使用 Gemini API 托管模型（包括 Gemini 与 Gemma 4）构建应用、处理多模态内容（文本/图像/音频/视频）、实现函数调用、使用结构化输出或需要当前模型规格时使用此技能。覆盖各主流语言 SDK 使用、模型选择及 API 核心能力。",
     "Use this skill when writing code that calls the Gemini API for text generation, multi-turn chat, multimodal understanding, image generation, video generation, streaming responses, background research tasks, function calling, structured output, or migrating from the old generateContent API. This skill covers the Interactions API, the recommended way to use Gemini models and agents in Python and TypeScript.": "在编写调用 Gemini API 进行文本生成、多轮对话、多模态理解、图像/视频生成、流式响应、后台调研、函数调用、结构化输出或从旧版迁移时使用此技能。本技能覆盖 Interactions API，这是在 Python 和 TypeScript 中使用 Gemini 模型与智能体的官方推荐方式。",
-    "Use this skill when building real-time, bidirectional streaming applications with the Gemini Live API. Covers WebSocket-based audio/video/text streaming, voice activity detection (VAD), native audio features, function calling, session management, ephemeral tokens for client-side auth, live translation, and all Live API configuration options. SDKs covered - google-genai (Python), @google/genai (JavaScript/TypeScript).": "在通过 Gemini Live API 构建低延迟双向实时流式应用时使用此技能。覆盖基于 WebSocket 的音视频/文本流、语音活动检测 (VAD)、原生音频特性、函数调用、会话管理、客户端临时令牌认证、实时翻译及所有 Live API 配置项。",
-    "Use this skill for generative video editing, text-to-video, image-referenced video generation, first-frame-to-video, first-and-last-frame transitions, and video extensions using Gemini Omni 1.1 Flash (gemini-omni-1.1-flash) via the official google-genai SDK. Includes workflows for pre-processing/optimizing high-resolution or long source videos with ffmpeg, stripping audio for full sound regeneration, and handling turn-by-turn video editing and parallel execution.": "在使用 Gemini Omni 1.1 Flash (gemini-omni-1.1-flash) 通过官方 google-genai SDK 进行生成式视频编辑、文生视频、图像参考视频生成、首尾帧过渡及视频拓展时使用此技能。包含使用 ffmpeg 预处理优化高分辨率源视频、音频分离以及多轮分步编辑工作流。",
+    "Use this skill when building real-time, bidirectional streaming applications with the Gemini Live API. Covers WebSocket-based audio/video/text streaming, voice activity detection (VAD), native audio features, function calling, session management, ephemeral tokens for client-side auth, live translation, and all Live API configuration options. SDKs covered - google-genai (Python), @google/genai (JavaScript/TypeScript).": "在通过 Gemini Live API 构建低延迟双向实时流式应用时使用此技能。覆盖基于 WebSocket 的音视频/文本流、语音活动检测（VAD）、原生音频特性、函数调用、会话管理、客户端临时令牌认证、实时翻译及所有 Live API 配置项。",
+    "Use this skill for generative video editing, text-to-video, image-referenced video generation, first-frame-to-video, first-and-last-frame transitions, and video extensions using Gemini Omni 1.1 Flash (gemini-omni-1.1-flash) via the official google-genai SDK. Includes workflows for pre-processing/optimizing high-resolution or long source videos with ffmpeg, stripping audio for full sound regeneration, and handling turn-by-turn video editing and parallel execution.": "在使用 Gemini Omni 1.1 Flash（gemini-omni-1.1-flash）通过官方 google-genai SDK 进行生成式视频编辑、文生视频、图像参考视频生成、首尾帧过渡及视频拓展时使用此技能。包含使用 ffmpeg 预处理优化高分辨率源视频、音频分离以及多轮分步编辑工作流。",
     "How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.": "如何在对话中以内联方式或作为独立产物渲染丰富的交互式 HTML 小部件。当需要向用户展示架构图表、数据可视化、交互式控件、教程回顾或超出纯文本与 Markdown 的丰富视觉内容时使用此技能。",
     "Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their loading priority, discovery mechanisms, and to guide the creation of skills, rules, plugins, hooks, and MCP servers.": "Antigravity 自定义扩展系统的完整指南与技术参考。用于阐述自定义项的工作机制、加载优先级、自动发现机制，并指导技能、规则、插件、钩子及 MCP 服务器的创建。",
-    "Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customizations (skills, rules, MCP, sidecars). Activate this skill when the user asks questions about how to use, configure, or customize Antigravity, AGY, the agy CLI, the Antigravity IDE, or Antigravity 2.0.": "提供 Google Antigravity (AGY) 的完整指南、速查参考与系统导航，涵盖 Antigravity CLI (agy)、Antigravity 2.0、Antigravity IDE、Python SDK、斜杠命令、快捷键及自定义扩展（技能、规则、MCP、Sidecar）。",
-    "Account": "账户",
-    "Manage your plan, credentials, and general preferences.": "管理您的计划、凭据和常规偏好。",
+    "Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customizations (skills, rules, MCP, sidecars). Activate this skill when the user asks questions about how to use, configure, or customize Antigravity, AGY, the agy CLI, the Antigravity IDE, or Antigravity 2.0.": "提供 Google Antigravity（AGY）的完整指南、速查参考与系统导航，涵盖 Antigravity CLI（agy）、Antigravity 2.0、Antigravity IDE、Python SDK、斜杠命令、快捷键及自定义扩展（技能、规则、MCP、Sidecar）。",
+    "Account": "账号",
+    "Manage your plan, credentials, and general preferences.": "管理你的方案、凭据和常规偏好。",
     "Enable Telemetry": "启用遥测",
     "When toggled on, Antigravity collects usage data to help Google enhance performance and features.": "开启后，Antigravity 会收集匿名使用数据，以帮助 Google 持续改进性能和功能。",
     "Marketing Emails": "营销电子邮件",
     "Receive product updates, tips, and promotions from Google Antigravity via email.": "通过电子邮件接收来自 Google Antigravity 的产品更新、技巧与促销信息。",
-    "Your Plan:": "您的计划：",
-    "Your Plan: Google AI Pro": "您的计划：Google AI Pro",
-    "You can upgrade to a Google AI Ultra plan to receive the highest rate limits.": "您可以升级到 Google AI Ultra 计划以获得更高额的使用速率限制。",
+    "Your Plan:": "当前方案：",
+    "Your Plan: Google AI Pro": "当前方案：Google AI Pro",
+    "You can upgrade to a Google AI Ultra plan to receive the highest rate limits.": "你可以升级到 Google AI Ultra 方案以获得更高额的使用速率限制。",
     "Email": "电子邮件",
     "Labs": "实验室",
     "For help, visit": "如需帮助，请访问",
     "Follow the guide at": "请参考此指南：",
-    "to back up your data and run the migration.": "以备份您的数据并执行迁移。",
+    "to back up your data and run the migration.": "以备份你的数据并执行迁移。",
     "Browser Settings": "浏览器设置",
     "Configure the browser subagent. It requires Google Chrome to be installed. The browser subagent can be invoked by typing /browser in the conversation input box.": "配置浏览器子智能体。这需要安装 Google Chrome。可以在对话输入框中输入 /browser 来调用浏览器子智能体。",
     "Configure the browser subagent. It requires Google Chrome to be installed. The browser subagent can be invoked by typing": "配置浏览器子智能体。这需要安装 Google Chrome。可以通过输入",
@@ -434,7 +559,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "The app will be accessible from the menu bar and will keep running in the background when all windows are closed.": "关闭所有窗口后，应用将常驻菜单栏并在后台保持运行。",
     "Notifications": "通知",
     "Notification Settings": "通知设置",
-    "To modify notification settings, open your operating system's system preferences.": "如需修改通知设置，请打开您操作系统的系统偏好设置。",
+    "To modify notification settings, open your operating system's system preferences.": "如需修改通知设置，请打开你操作系统的系统偏好设置。",
     "Agent Settings": "智能体设置",
     "Security Preset": "安全预设",
     "Choose a predefined security preset for the agent. This controls terminal auto-execution policy, and file access policy.": "为智能体选择预定义的安全预设。这将控制终端自动执行策略和文件访问策略。",
@@ -451,8 +576,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Policy": "策略",
     "Type / and select plan to have the agent generate a plan.": "输入 / 并选择 plan 来让智能体生成计划。",
     "Type / and select plan to have the agent generate a plan": "输入 / 并选择 plan 来让智能体生成计划",
-    "Type / and select 'plan' to have the agent generate a plan.": "输入 / 并选择 'plan' 来让智能体生成计划。",
-    "Type / and select 'plan' to have the agent generate a plan": "输入 / 并选择 'plan' 来让智能体生成计划",
+    "Type / and select 'plan' to have the agent generate a plan.": "输入 / 并选择“plan”来让智能体生成计划。",
+    "Type / and select 'plan' to have the agent generate a plan": "输入 / 并选择“plan”来让智能体生成计划",
     "Type / and": "输入 / 并",
     "Type / and select": "输入 / 并选择",
     "Type /": "输入 /",
@@ -498,7 +623,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Outside of folders file access policy": "工作文件夹外文件访问策略",
     "Configures how the agent tries to access files outside of its working folders.": "配置智能体尝试访问其工作文件夹之外的文件时的访问策略。",
     "Terminal Command Auto Execution": "终端命令自动执行",
-    "Controls whether terminal commands require your approval before running.": "控制终端命令在运行前是否需要您的批准。",
+    "Controls whether terminal commands require your approval before running.": "控制终端命令在运行前是否需要你的批准。",
     "Require Review": "需要审查",
     "Add Context": "添加上下文",
     "Media": "媒体",
@@ -534,13 +659,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Monokai": "Monokai（暗黑高彩）",
     "Tokyo Night": "霓虹夜幕（深靛蓝）",
     "Vesper": "Vesper（暮星）",
-    "Configure AI models and view your quota.": "配置 AI 模型并查看您的配额与可用点数。",
+    "Configure AI models and view your quota.": "配置 AI 模型并查看你的配额与可用点数。",
     "Refresh": "刷新",
     "Model Credits": "模型 AI 点数",
-    "Enable AI Credit Overages": "允许 AI 点数超限使用",
-    "When toggled on, Antigravity will use your AI credits to fulfill model requests once you're out of model quota. Antigravity will always use your model quota first before using AI credits.": "开启后，当您的免费配额耗尽时，Antigravity 将使用您的 AI 点数来满足请求。系统会优先扣除免费模型配额，配额不足时再使用点数。",
+    "Enable AI Credit Overages": "允许 AI 点数超额使用",
+    "When toggled on, Antigravity will use your AI credits to fulfill model requests once you're out of model quota. Antigravity will always use your model quota first before using AI credits.": "开启后，当你的免费配额耗尽时，Antigravity 将使用你的 AI 点数来满足请求。系统会优先扣除免费模型配额，配额不足时再使用点数。",
     "Model Quota": "模型配额",
-    "View your available model quota and AI credits. Model quota refreshes periodically based on your plan. Enable AI Credit Overages to continue using models when your quota is exhausted.": "查看您的可用模型配额与 AI 点数。模型配额会根据您的订阅计划定期刷新。配额耗尽后，可开启 AI 点数超限使用以继续体验。",
+    "View your available model quota and AI credits. Model quota refreshes periodically based on your plan. Enable AI Credit Overages to continue using models when your quota is exhausted.": "查看你的可用模型配额与 AI 点数。模型配额会根据你的订阅方案定期刷新。配额耗尽后，可开启 AI 点数超额使用以继续体验。",
     "Shortcuts": "快捷键",
     "Keyboard shortcuts for quick navigation and control.": "用于快速导航与控制的键盘快捷键。",
     "Recommended": "推荐",
@@ -573,23 +698,23 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Feedback Type": "反馈类型",
     "Bug Report": "Bug 报告",
     "Feature Request": "功能请求",
-    "Auth and Billing": "账户与计费",
+    "Auth and Billing": "账号与计费",
     "General Feedback": "常规反馈",
-    "Please describe the feature you'd like to see. The more detailed the requirements, the easier it will be for our team to incorporate your ideas. Some helpful information includes:": "请描述您希望获得的新功能。需求描述越详尽，我们的团队就越容易采纳您的想法。以下是一些建议提供的信息：",
-    "What is missing in your workflow": "您的工作流中缺少了什么",
-    "What you would like to see to address this gap in your workflow": "您希望通过什么功能来解决这一需求",
-    "How this feature would help you and other users": "此功能如何帮助您和其他用户",
-    "Describe the feature you would like to see...": "请描述您希望获得的新功能...",
+    "Please describe the feature you'd like to see. The more detailed the requirements, the easier it will be for our team to incorporate your ideas. Some helpful information includes:": "请描述你希望获得的新功能。需求描述越详尽，我们的团队就越容易采纳你的想法。以下是一些建议提供的信息：",
+    "What is missing in your workflow": "你的工作流中缺少了什么",
+    "What you would like to see to address this gap in your workflow": "你希望通过什么功能来解决这一需求",
+    "How this feature would help you and other users": "此功能如何帮助你和其他用户",
+    "Describe the feature you would like to see...": "请描述你希望获得的新功能……",
     "Attach a screenshot (optional)": "添加屏幕截图（可选）",
     "Attach Antigravity server logs": "附带 Antigravity 服务器日志",
     "Send feedback as": "发送反馈身份",
-    "We recommend attaching logs. Attaching logs will help the Antigravity team act on and prioritize your feedback.": "我们建议附带日志。这将有助于 Antigravity 团队更快速、更有针对性地处理您的问题。",
-    "Checking for Updates...": "正在检查更新...",
-    "Downloading Update...": "正在下载更新...",
+    "We recommend attaching logs. Attaching logs will help the Antigravity team act on and prioritize your feedback.": "我们建议附带日志。这将有助于 Antigravity 团队更快速、更有针对性地处理你的问题。",
+    "Checking for Updates...": "正在检查更新……",
+    "Downloading Update...": "正在下载更新……",
     "Restart to Update": "重启以应用更新",
     "Check for Updates": "检查更新",
     "Update available": "发现新版本",
-    "Downloading...": "正在下载...",
+    "Downloading...": "正在下载……",
     "Update downloaded": "更新已下载完成",
     "Error checking for updates": "检查更新失败",
     "Window": "窗口",
@@ -605,7 +730,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Google AI Pro": "Google AI Pro",
     "Upgrade": "升级",
     "Sign Out": "退出登录",
-    "By using this app, you agree to its": "使用本应用即表示您同意其",
+    "By using this app, you agree to its": "使用本应用即表示你同意其",
     "Terms of Service": "服务条款",
     "Google Drive integration not available": "Google 云端硬盘集成不可用",
     "Select light, dark, or inherit system settings.": "选择浅色、深色，或继承系统设置。",
@@ -640,7 +765,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "all": "全部",
     "breakdown": "明细",
     "breakdowns": "明细",
-    "Configure a chat bot so you can use Jetski directly from Google Chat.": "配置一个聊天机器人，以便您可以直接在 Google Chat 中使用 Jetski。",
+    "Configure a chat bot so you can use Jetski directly from Google Chat.": "配置一个聊天机器人，以便你可以直接在 Google Chat 中使用 Jetski。",
     "Jetski Chat": "Jetski 聊天",
     "Setup Jetski Chat": "设置 Jetski 聊天",
     "Bot Name": "机器人名称",
@@ -649,7 +774,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Enter avatar URL (optional)": "输入头像 URL（可选）",
     "Chat Space": "聊天空间",
     "Continue to help, visit": "如需继续获取帮助，请访问",
-    "Please describe the issue in detail. The more actionable your feedback, the quicker our team can address your request. Some helpful information includes:": "请详细描述您遇到的问题。反馈越具可操作性，我们的团队就能越快处理您的请求。以下是一些有用的信息：",
+    "Please describe the issue in detail. The more actionable your feedback, the quicker our team can address your request. Some helpful information includes:": "请详细描述你遇到的问题。反馈越具可操作性，我们的团队就能越快处理你的请求。以下是一些有用的信息：",
     "Steps to reproduce the issue": "问题复现步骤",
     "Expected behavior": "预期行为",
     "Actual behavior": "实际行为",
@@ -657,9 +782,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Any error messages": "任何错误消息",
     "Steps to Reproduce": "复现步骤",
     "Submit": "提交",
-    "Describe the bug you encountered...": "请描述您遇到的 Bug...",
+    "Describe the bug you encountered...": "请描述你遇到的 Bug……",
     "Please list the steps to reproduce the issue": "请列出复现该问题的步骤",
-    "Manage your notification preferences.": "管理您的通知偏好。",
+    "Manage your notification preferences.": "管理你的通知偏好。",
     "Manage application settings.": "管理应用设置。",
     "Refresh quota and credits data": "刷新配额与点数数据",
     "No conversations yet": "暂无对话",
@@ -745,7 +870,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Select Workspace": "选择工作区",
     "Select Worktree": "选择工作树",
     "Select Folder(s)": "选择文件夹",
-    "Select category to search...": "选择要搜索的分类...",
+    "Select category to search...": "选择要搜索的分类……",
     "Select a model in the model selector": "在模型选择器中选择模型",
     "Select a model to send message": "选择要发送消息的模型",
     "Select workspace to send message": "选择要发送消息的工作区",
@@ -921,14 +1046,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Paste key": "粘贴密钥",
     "Paste auth code": "粘贴认证码",
     "Replace with": "替换为",
-    "Search conversations...": "搜索对话...",
-    "Search files...": "搜索文件...",
-    "Search across files...": "跨文件搜索...",
-    "Search projects...": "搜索项目...",
-    "Search workspaces...": "搜索工作区...",
-    "Search for commands...": "搜索命令...",
-    "Search for conversations...": "搜索对话...",
-    "Search for files in the project...": "在项目中搜索文件...",
+    "Search conversations...": "搜索对话……",
+    "Search files...": "搜索文件……",
+    "Search across files...": "跨文件搜索……",
+    "Search projects...": "搜索项目……",
+    "Search workspaces...": "搜索工作区……",
+    "Search for commands...": "搜索命令……",
+    "Search for conversations...": "搜索对话……",
+    "Search for files in the project...": "在项目中搜索文件……",
     "Search for content to open": "搜索要打开的内容",
     "Search complete": "搜索完成",
     "Search failed": "搜索失败",
@@ -937,26 +1062,26 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Clear Search": "清除搜索",
     "Clear filter": "清除筛选",
     "Clear all": "全部清除",
-    "Filter resources...": "筛选资源...",
-    "Loading apps...": "正在加载应用...",
-    "Loading available plugins...": "正在加载可用插件...",
-    "Loading custom agents...": "正在加载自定义智能体...",
-    "Loading customizations...": "正在加载自定义项...",
-    "Loading events...": "正在加载事件...",
-    "Loading hooks...": "正在加载钩子...",
-    "Loading installed plugins...": "正在加载已安装插件...",
-    "Loading instances...": "正在加载实例...",
-    "Loading licenses...": "正在加载许可证...",
-    "Loading models...": "正在加载模型...",
+    "Filter resources...": "筛选资源……",
+    "Loading apps...": "正在加载应用……",
+    "Loading available plugins...": "正在加载可用插件……",
+    "Loading custom agents...": "正在加载自定义智能体……",
+    "Loading customizations...": "正在加载自定义项……",
+    "Loading events...": "正在加载事件……",
+    "Loading hooks...": "正在加载钩子……",
+    "Loading installed plugins...": "正在加载已安装插件……",
+    "Loading instances...": "正在加载实例……",
+    "Loading licenses...": "正在加载许可证……",
+    "Loading models...": "正在加载模型……",
     "Loading page": "正在加载页面",
-    "Loading resources...": "正在加载资源...",
-    "Loading skills...": "正在加载技能...",
-    "Loading subagent...": "正在加载子智能体...",
-    "Loading token usage...": "正在加载令牌用量...",
-    "Loading trajectory...": "正在加载轨迹...",
-    "Loading workspace customizations...": "正在加载工作区自定义项...",
-    "Loading worktrees...": "正在加载工作树...",
-    "Loading Notebook View...": "正在加载笔记本视图...",
+    "Loading resources...": "正在加载资源……",
+    "Loading skills...": "正在加载技能……",
+    "Loading subagent...": "正在加载子智能体……",
+    "Loading token usage...": "正在加载令牌用量……",
+    "Loading trajectory...": "正在加载轨迹……",
+    "Loading workspace customizations...": "正在加载工作区自定义项……",
+    "Loading worktrees...": "正在加载工作树……",
+    "Loading Notebook View...": "正在加载笔记本视图……",
     "Agent Auto-Fix Lints": "智能体自动修复 Lint",
     "Agent Edits": "智能体编辑",
     "Agent Team": "智能体团队",
@@ -968,7 +1093,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Agent stopped": "智能体已停止",
     "Agent encountered an internal error.": "智能体遇到内部错误。",
     "Agent terminated due to error": "智能体因错误而终止",
-    "You can prompt the model to try again or start a new conversation if the error persists. See our troubleshooting guide for more help.": "您可以提示模型重试，若错误持续出现，请发起新对话。更多帮助请参阅我们的故障排除指南。",
+    "You can prompt the model to try again or start a new conversation if the error persists. See our troubleshooting guide for more help.": "你可以提示模型重试，若错误持续出现，请发起新对话。更多帮助请参阅我们的故障排除指南。",
     "See our troubleshooting guide for more help.": "更多帮助请参阅我们的故障排除指南。",
     "Agent data is not available": "智能体数据不可用",
     "Accept Step": "接受步骤",
@@ -1037,7 +1162,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Review Policy": "审查策略",
     "Enable Notifications": "启用通知",
     "Enable Chat": "启用对话",
-    "Enable Overages": "启用超额用量",
+    "Enable Overages": "启用超额使用",
     "Enable Shell Integration": "启用 Shell 集成",
     "Enable Text Selection": "启用文本选择",
     "Disable Text Selection": "禁用文本选择",
@@ -1080,7 +1205,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Commit staged changes": "提交已暂存的更改",
     "Commit succeeded": "提交成功",
     "Push succeeded": "推送成功",
-    "Pull Requests": "拉取请求 (PR)",
+    "Pull Requests": "拉取请求（PR）",
     "Pull request creation": "创建拉取请求",
     "Open a pull request": "打开拉取请求",
     "Open a merge request": "打开合并请求",
@@ -1120,12 +1245,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Command Center": "命令中心",
     "Command Setup Script": "命令设置脚本",
     "Agent Market Search Results": "智能体市场搜索结果",
-    "Connect your account to browse": "连接账户以浏览",
+    "Connect your account to browse": "连接账号以浏览",
     "Continue with Google": "使用 Google 继续",
     "Continue with Google Cloud": "使用 Google Cloud 继续",
-    "Continue with different account": "使用其他账户继续",
+    "Continue with different account": "使用其他账号继续",
     "Sign in again": "重新登录",
-    "Sign in with a different account": "使用其他账户登录",
+    "Sign in with a different account": "使用其他账号登录",
     "Log back in": "重新登录",
     "Log in to use the agent": "登录以使用智能体",
     "Refresh Skills": "刷新技能",
@@ -1133,7 +1258,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Refresh custom agents": "刷新自定义智能体",
     "Refresh customizations": "刷新自定义项",
     "Refresh skills paths": "刷新技能路径",
-    "Write a comment...": "写评论...",
+    "Write a comment...": "写评论……",
     "Write and edit docs": "编写和编辑文档",
     "Save Comment": "保存评论",
     "Edit Comment": "编辑评论",
@@ -1154,9 +1279,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Models within this group": "本组内的模型",
     "Windows Subsystem for Linux": "适用于 Linux 的 Windows 子系统",
     "Run the app against a Linux environment. Connecting relaunches the app into the selected WSL distro.": "在 Linux 环境中运行应用。连接后会将应用重新启动到所选的 WSL 发行版。",
-    "Choose a Passkey": "选择通行密钥 (Passkey)",
-    "Select a passkey account to continue:": "选择通行密钥账户以继续：",
-    "Select a passkey account to continue": "选择通行密钥账户以继续",
+    "Choose a Passkey": "选择通行密钥（Passkey）",
+    "Select a passkey account to continue:": "选择通行密钥账号以继续：",
+    "Select a passkey account to continue": "选择通行密钥账号以继续",
     "Passkey": "通行密钥",
     "Passkeys": "通行密钥",
     "Passkey QR Code": "通行密钥二维码",
@@ -1169,7 +1294,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Connection is not secure": "连接不安全",
     "Certificate valid": "证书有效",
     "Certificate invalid": "证书无效",
-    "Script Jail": "脚本安全沙箱",
+    "Script Jail": "脚本安全沙盒",
     "Script execution failed": "脚本执行失败",
     "Script aborted by host": "脚本已被宿主中止",
     "Webview Browser": "内置浏览器",
@@ -1209,7 +1334,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "current model": "当前模型",
     "Group By": "分组方式",
     "Last Updated": "最近更新",
-    "Alphabetical (A-Z)": "字母顺序 (A-Z)",
+    "Alphabetical (A-Z)": "字母顺序（A-Z）",
     "Date Added": "添加日期",
     "Subtitles": "副标题",
     "No Subtitle": "无副标题",
@@ -1235,16 +1360,16 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Minimize": "最小化",
     "Maximize": "最大化",
     "No scheduled tasks configured.": "暂无已配置的计划任务。",
-    "You have used some of your weekly limit": "您已使用部分每周限额",
-    "You have used some of your weekly limit.": "您已使用部分每周限额。",
-    "You have used some of your 5-hour limit": "您已使用部分 5 小时限额",
-    "You have used some of your 5-hour limit.": "您已使用部分 5 小时限额。",
-    "You have used some of your Five Hour Limit": "您已使用部分 5 小时限额",
-    "You have used some of your five-hour limit": "您已使用部分 5 小时限额",
+    "You have used some of your weekly limit": "你已使用部分每周限额",
+    "You have used some of your weekly limit.": "你已使用部分每周限额。",
+    "You have used some of your 5-hour limit": "你已使用部分 5 小时限额",
+    "You have used some of your 5-hour limit.": "你已使用部分 5 小时限额。",
+    "You have used some of your Five Hour Limit": "你已使用部分 5 小时限额",
+    "You have used some of your five-hour limit": "你已使用部分 5 小时限额",
     "it will fully refresh in": "它将在以下时间后完全刷新：",
-    "If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier.": "若您使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高套餐。",
+    "If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier.": "若你使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高方案。",
     "the 5-hour limit does not currently apply.": "当前不适用 5 小时限额。",
-    "upgrade to a higher tier": "升级至更高套餐",
+    "upgrade to a higher tier": "升级至更高方案",
     "hours": "小时",
     "minutes": "分钟",
     "days": "天",
@@ -1282,9 +1407,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Reject Plan": "拒绝计划",
     "Plan approved": "计划已批准",
     "Plan rejected": "计划已拒绝",
-    "Creating plan...": "正在生成计划...",
-    "Updating plan...": "正在更新计划...",
-    "Reviewing plan...": "正在审核计划...",
+    "Creating plan...": "正在生成计划……",
+    "Updating plan...": "正在更新计划……",
+    "Reviewing plan...": "正在审核计划……",
     "Implementation plan created": "实施计划已创建",
     "Implementation plan updated": "实施计划已更新",
     "Exit Planning Mode": "退出规划模式",
@@ -1314,8 +1439,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Gemini 3.8 Flash using ADC in AGY Enterprise": "AGY 企业版通过 ADC 使用 Gemini 3.8 Flash",
     "Gemini 3.8 Flash using ADC": "通过 ADC 使用 Gemini 3.8 Flash",
     "Enterprise users can now select and use Gemini 3.8 Flash via ADC for agentic tasks.": "企业用户现可通过 ADC 为智能体任务选用 Gemini 3.8 Flash 推理模型。",
-    "Application Default Credentials": "应用默认凭据 (ADC)",
-    "Application Default Credentials (ADC)": "应用默认凭据 (ADC)",
+    "Application Default Credentials": "应用默认凭据（ADC）",
+    "Application Default Credentials (ADC)": "应用默认凭据（ADC）",
     "Quoting, /boost, and improved Settings": "划词引用、/boost 与设置优化",
     "Rename": "重命名",
     "Mark Unread": "标记为未读",
@@ -1379,7 +1504,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Cancel questionnaire": "取消问答",
     "Cancel questionnaire and stop the agent": "取消问答并停止智能体",
     "Amend": "追加提交",
-    "Amending...": "正在追加提交...",
+    "Amending...": "正在追加提交……",
     "Amend staged changes into the current commit": "将已暂存改动追加合并至当前提交",
     "Stage and amend all changes into the current commit": "暂存并将所有改动追加合并至当前提交",
     "Amend succeeded": "追加提交成功",
@@ -1401,10 +1526,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Configure the default width of tables.": "配置表格的默认显示宽度。",
     "Fit to content": "适应内容",
     "Fit to width": "适应宽度",
-    "Administrator access (UAC)": "管理员权限 (UAC)",
+    "Administrator access (UAC)": "管理员权限（UAC）",
     "Grant administrator access for": "授予管理员权限至",
     "Grant one-time administrator access": "授予一次性管理员权限",
-    "Requesting a one-time administrator (UAC) elevation": "正在请求一次性管理员 (UAC) 权限提升",
+    "Requesting a one-time administrator (UAC) elevation": "正在请求一次性管理员（UAC）权限提升",
     "Yes, allow": "允许授权",
     "Create plugin": "创建插件",
     "Describe a plugin and the agent builds it": "描述插件功能，智能体将自动构建",
@@ -1412,12 +1537,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Enable recommended skills": "启用推荐技能",
     "Disable recommended skills": "禁用推荐技能",
     "Customizations views": "自定义项视图",
-    "Installed by you": "由您安装",
+    "Installed by you": "由你安装",
     "Bundled with the app": "随应用内置",
-    "Listed in your config": "已在您的配置中列出",
+    "Listed in your config": "已在你的配置中列出",
     "Found in this workspace": "在此工作区中找到",
     "No custom agents yet.": "暂无自定义智能体。",
-    "No customizations match your search.": "没有匹配您搜索的自定义项。",
+    "No customizations match your search.": "没有匹配你搜索的自定义项。",
     "No skills or rules match this filter.": "没有匹配此筛选条件的技能或规则。",
     "No skills or rules yet.": "暂无技能或规则。",
     "Pre-installed": "预置",
@@ -1486,7 +1611,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Failed to load media": "加载媒体资源失败",
     "Failed to parse settings. Fix and restart.": "设置解析失败，请修正后重启软件。",
     "Failed to save image:": "保存图片失败：",
-    "Loading media...": "正在加载媒体...",
+    "Loading media...": "正在加载媒体……",
     "More info": "更多信息",
     "No documents": "暂无文档",
     "No matching items": "无匹配项",
@@ -1495,7 +1620,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "This cannot be undone.": "此操作无法撤销。",
     "Vetted (Preview)": "官方审核（预览版）",
     "What counts as a document": "哪些内容属于文档",
-    "Your changes were not saved. Please try again.": "您的更改未保存，请重试。",
+    "Your changes were not saved. Please try again.": "你的更改未保存，请重试。",
     "License Required": "需要许可证",
     "Project Required": "需要关联项目",
     "Manage License": "管理许可证",
@@ -1574,29 +1699,29 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Expired": "已过期",
     "Skill": "技能",
     "Rule": "规则",
-    "Sidecars": "伴生进程 (Sidecars)",
+    "Sidecars": "伴生进程（Sidecars）",
     "Hooks": "钩子",
     "App Data Directory": "应用数据目录",
     "Artifact": "产物",
     "Artifact metadata": "产物元数据",
     "Loading Antigravity": "正在加载 Antigravity",
-    "Setting up...": "正在启动/设置中...",
+    "Setting up...": "正在启动/设置中……",
     "Recent Workspaces": "最近工作区",
     "Clear Cache": "清除缓存",
     "Reset Settings": "重置设置",
     "Log Out": "退出登录",
     "Sign In": "登录",
-    "Sign in with Google": "使用 Google 账户登录",
-    "Signed in as": "当前登录账户",
+    "Sign in with Google": "使用 Google 账号登录",
+    "Signed in as": "当前登录账号",
     "New version available": "有新版本可用",
     "Automatic Check for Updates": "自动检查更新",
     "Automatic Updates": "自动更新",
-    "Automatically prompt you to restart the app when a new update is available. When disabled, you can check for updates manually from the app menu.": "当有新版本可用时，自动提示您重启应用以完成更新。禁用后，您可以在应用菜单中手动检查更新。",
-    "Automatically prompt you to restart the app when a new update is available. When disabled, you can check for updates manually from the app menu": "当有新版本可用时，自动提示您重启应用以完成更新。禁用后，您仍可通过应用菜单手动检查更新",
-    "Automatically prompt you to restart the app when a new update is available.": "当有新版本可用时，自动提示您重启应用以完成更新。",
-    "Automatically prompt you to restart the app when a new update is available": "当有新版本可用时，自动提示您重启应用以完成更新",
-    "When disabled, you can check for updates manually from the app menu.": "禁用后，您可以在应用菜单中手动检查更新。",
-    "When disabled, you can check for updates manually from the app menu": "禁用后，您仍可通过应用菜单手动检查更新",
+    "Automatically prompt you to restart the app when a new update is available. When disabled, you can check for updates manually from the app menu.": "当有新版本可用时，自动提示你重启应用以完成更新。禁用后，你可以在应用菜单中手动检查更新。",
+    "Automatically prompt you to restart the app when a new update is available. When disabled, you can check for updates manually from the app menu": "当有新版本可用时，自动提示你重启应用以完成更新。禁用后，你仍可通过应用菜单手动检查更新",
+    "Automatically prompt you to restart the app when a new update is available.": "当有新版本可用时，自动提示你重启应用以完成更新。",
+    "Automatically prompt you to restart the app when a new update is available": "当有新版本可用时，自动提示你重启应用以完成更新",
+    "When disabled, you can check for updates manually from the app menu.": "禁用后，你可以在应用菜单中手动检查更新。",
+    "When disabled, you can check for updates manually from the app menu": "禁用后，你仍可通过应用菜单手动检查更新",
     "Copy code": "复制代码",
     "Collapse": "折叠",
     "Expand": "展开",
@@ -1605,7 +1730,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Details": "详情",
     "Ran": "已运行",
     "Thought": "思考过程",
-    "Thinking...": "思考中...",
+    "Thinking...": "思考中……",
     "Thinking": "深度思考",
     "Explored": "已探索",
     "Exploring": "正在探索",
@@ -1615,7 +1740,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Viewing": "正在查看",
     "Searched": "已搜索",
     "Searching": "正在搜索",
-    "Working...": "正在工作...",
+    "Working...": "正在工作……",
     "Working": "正在工作",
     "Load older messages": "加载更早消息",
     "Artifact not found": "未找到产物文件",
@@ -1623,11 +1748,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Tool definitions": "工具定义",
     "Subagent definitions": "子智能体定义",
     "Command Palette": "命令面板",
-    "Command Palette...": "命令面板...",
+    "Command Palette...": "命令面板……",
     "Palette": "面板",
-    "Open Folder...": "打开文件夹...",
-    "Open Workspace...": "打开工作区...",
-    "Save As...": "另存为...",
+    "Open Folder...": "打开文件夹……",
+    "Open Workspace...": "打开工作区……",
+    "Save As...": "另存为……",
     "Save As": "另存为",
     "Save All": "全部保存",
     "Close Window": "关闭窗口",
@@ -1659,10 +1784,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Automatically check for updates": "自动检查软件更新",
     "Automatically check for and notify about application updates.": "自动检查并提示新版本应用程序更新。",
     "Notification Preferences": "通知偏好设置",
-    "Manage your notification preferences": "管理您的通知偏好",
+    "Manage your notification preferences": "管理你的通知偏好",
     "Enable Notifications for Agent": "启用智能体通知",
-    "Show system notifications when your action is needed or the agent finishes.": "当需要您的操作或智能体完成任务时显示系统通知。",
-    "Show system notifications when your action is needed or the agent finishes": "当需要您的操作或智能体完成任务时显示系统通知",
+    "Show system notifications when your action is needed or the agent finishes.": "当需要你的操作或智能体完成任务时显示系统通知。",
+    "Show system notifications when your action is needed or the agent finishes": "当需要你的操作或智能体完成任务时显示系统通知",
     "Enable system notifications": "启用系统通知",
     "Enable system notifications on task completion": "任务完成时发送系统通知",
     "Task completion notifications": "任务完成通知",
@@ -1672,8 +1797,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Sound": "声音",
     "Sounds": "声音",
     "Enable Sounds for Agent": "启用智能体提示音",
-    "Play a sound when your action is needed or the agent finishes.": "当需要您的操作或智能体完成任务时播放提示音。",
-    "Play a sound when your action is needed or the agent finishes": "当需要您的操作或智能体完成任务时播放提示音",
+    "Play a sound when your action is needed or the agent finishes.": "当需要你的操作或智能体完成任务时播放提示音。",
+    "Play a sound when your action is needed or the agent finishes": "当需要你的操作或智能体完成任务时播放提示音",
     "Volume": "音量",
     "Set the volume of agent sounds.": "设置智能体提示音的音量。",
     "Set the volume of agent sounds": "设置智能体提示音的音量",
@@ -1763,7 +1888,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Scan code": "扫描二维码",
     "QR Code": "二维码",
     "Connect device": "连接设备",
-    "Connect your device": "连接您的设备",
+    "Connect your device": "连接你的设备",
     "Open on your mobile device": "在移动设备上打开",
     "Open on this device": "在此设备上打开",
     "This device": "此设备",
@@ -1812,12 +1937,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Interrupt": "中断当前执行",
     "Controls the actions the agent can take.": "控制智能体可以执行的具体操作范围。",
     "Controls the actions the agent can take": "控制智能体可以执行的具体操作范围",
-    "Whether the agent asks you to review its documents.": "控制智能体是否提请您审查其生成的文档产物。",
-    "Whether the agent asks you to review its documents": "控制智能体是否提请您审查其生成的文档产物",
+    "Whether the agent asks you to review its documents.": "控制智能体是否提请你审查其生成的文档产物。",
+    "Whether the agent asks you to review its documents": "控制智能体是否提请你审查其生成的文档产物",
     "Modify permissions for files, terminal, and MCP tools.": "修改针对文件系统、终端命令以及 MCP 工具的安全权限。",
     "Modify permissions for files, terminal, and MCP tools": "修改针对文件系统、终端命令以及 MCP 工具的安全权限",
-    "You can upgrade to a Google AI Ultra plan to receive higher rate limits.": "您可以升级至 Google AI Ultra 计划以获得更高额度的调用速率上限。",
-    "You can upgrade to a Google AI Ultra plan to receive higher rate limits": "您可以升级至 Google AI Ultra 计划以获得更高额度的调用速率上限",
+    "You can upgrade to a Google AI Ultra plan to receive higher rate limits.": "你可以升级至 Google AI Ultra 方案以获得更高额度的调用速率上限。",
+    "You can upgrade to a Google AI Ultra plan to receive higher rate limits": "你可以升级至 Google AI Ultra 方案以获得更高额度的调用速率上限",
     "Keyboard Shortcuts": "键盘快捷键",
     "Narrow": "紧凑",
     "Terminal Sandbox": "终端沙盒",
@@ -1842,9 +1967,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Inherits Global": "继承全局",
     "Inherit Global Permissions": "继承全局权限",
     "Inherit Global Permissions.": "继承全局权限。",
-    "Inherits your Global Permissions when working in this project.": "在此项目中工作时继承您的全局权限。",
-    "Inherits your Global Permissions when working in this project": "在此项目中工作时继承您的全局权限",
-    "Inherits your Global Permissions": "继承您的全局权限",
+    "Inherits your Global Permissions when working in this project.": "在此项目中工作时继承你的全局权限。",
+    "Inherits your Global Permissions when working in this project": "在此项目中工作时继承你的全局权限",
+    "Inherits your Global Permissions": "继承你的全局权限",
     "Manually customize individual settings": "手动自定义各项独立设置",
     "also includes": "在当前项目中工作时亦继承",
     "When working in this project.": "在当前项目中工作时。",
@@ -1854,7 +1979,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Automations do not inherit Global Permissions.": "自动化任务不会继承全局权限。",
     "Automations do not inherit Global Permissions": "自动化任务不会继承全局权限",
     "Configures how the agent tries to access files outside of its working folders": "配置智能体尝试访问其工作文件夹之外的文件时的访问策略",
-    "Controls whether terminal commands require your approval before running": "控制终端命令在运行前是否需要您的批准",
+    "Controls whether terminal commands require your approval before running": "控制终端命令在运行前是否需要你的批准",
     "Permission Preset": "权限预设",
     "Permission Presets": "权限预设",
     "Permission Settings": "权限设置",
@@ -1865,7 +1990,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Useful for typical development with an emphasis on security. It prioritizes safety over speed by requiring manual approval for all terminal commands and files outside the project directory.": "适用于注重安全性的常规开发场景。通过要求对所有终端命令及项目目录之外的文件操作进行手动批准，将安全性置于速度之上。",
     "Useful for tasks that require file access across your full machine. The agent has full read and write access to all local files, but all proposed terminal commands require manual review and approval before running.": "适用于需要跨整台计算机访问文件的任务。智能体对所有本地文件拥有完全读写权限，但所有拟执行的终端命令在运行前均需手动审查与批准。",
     "A high-risk mode that disables all safety barriers. The agent operates with full system access, auto-executes all terminal commands, and reads or writes to all local files without review prompts.": "高风险模式，禁用所有安全防护。智能体拥有完整的系统访问权限，会自动执行所有终端命令，并在读写任意本地文件时均不弹出审查提示。",
-    "managed by your organization": "由您的组织统一管理",
+    "managed by your organization": "由你的组织统一管理",
     "Disabled by organization policy": "已由组织策略禁用",
     "Non-Workspace File Access": "工作区外文件访问",
     "Non-Workspace File Access Policy": "工作区外文件访问策略",
@@ -1924,9 +2049,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Use AI credits": "使用个人 AI 点数",
     "Use Hydrogen for better quality with lower quota usage.": "使用 Hydrogen 可获得更好的质量，同时消耗更少配额。",
     "Consume personal tier credits for faster inference and higher rate limits.": "使用个人等级点数以获得更快的推理速度和更高的调用限额。",
-    "Account & Profile": "账户与个人中心",
-    "Manage subscription": "管理订阅计划",
-    "Manage Google account": "管理 Google 账户",
+    "Account & Profile": "账号与个人中心",
+    "Manage subscription": "管理订阅方案",
+    "Manage Google account": "管理 Google 账号",
     "Manage Antigravity app settings.": "管理 Antigravity 应用程序偏好设置。",
     "Keep the app accessible from the menu bar and running in the background when all windows are closed.": "关闭所有窗口后，保持应用常驻系统托盘并继续在后台运行。",
     "Work with local agents from another device.": "支持从其他设备远程协同与控制本地智能体。",
@@ -1934,7 +2059,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Browser settings have moved to the Browser section of General settings.": "浏览器设置已移动到“常规设置”的“浏览器”板块中。",
     "Go to General settings": "前往常规设置",
     "Models & Usage": "模型配额与用量",
-    "Manage your model quota and credits.": "管理您的模型配额与个人 AI 点数。",
+    "Manage your model quota and credits.": "管理你的模型配额与个人 AI 点数。",
     "Show Selection Actions": "显示划词快捷操作",
     "Show Selection Actions when selecting text": "选中文本时显示划词操作",
     "Show \"Edit\" and \"Chat\" buttons when selecting text in the editor.": "在编辑器中选中代码或文本时，浮动显示“编辑”与“聊天”快捷按钮。",
@@ -1948,7 +2073,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Conversation Sharing": "对话分享",
     "Generate a link that lets any Googler load a read-only copy of a conversation. Sharing exports the conversation history to your public x20 folder, so it needs that folder to be readable by others.": "生成一个只读对话分享链接。分享操作会将对话记录导出至公开目录，需要该目录对外具备读取权限。",
     "Inline Actions": "内联操作卡片",
-    "Show a floating notification card when background conversations need your input. Answer questions, approve commands, and grant permissions without leaving your current conversation. Share feedback at go/inline-actions-feedback.": "当后台对话需要您的输入时显示浮动通知卡片。无需切换离开当前对话即可直接回答问题、审批命令及授予权限。",
+    "Show a floating notification card when background conversations need your input. Answer questions, approve commands, and grant permissions without leaving your current conversation. Share feedback at go/inline-actions-feedback.": "当后台对话需要你的输入时显示浮动通知卡片。无需切换离开当前对话即可直接回答问题、审批命令及授予权限。",
     "CitC Settings": "CitC 工作区设置",
     "Manage settings specific to Google CitC workspaces development.": "管理专用于 Google CitC 工作区开发的配置项。",
     "Best of N": "Best of N 策略配置",
@@ -1956,19 +2081,19 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Developer-only tools. These settings are stored locally in this browser and do not affect other users.": "仅限开发者使用的内部工具。这些设置仅保存在本地，不会影响其他用户。",
     "Regroup Google3 Chats": "重新归类 Google3 对话",
     "Google3 chats will be regrouped into their workspaces in the sidebar.": "侧边栏中的 Google3 对话将按所属工作区重新归类分组。",
-    "This migration may mess up your settings, chats, and sidebar.": "此项迁移可能会影响您的偏好设置、对话记录及侧边栏布局。",
-    "Follow the guide at go/jetski-project-migration to back up your data and run the migration.": "请按照 go/jetski-project-migration 指南备份您的数据后再执行迁移。",
+    "This migration may mess up your settings, chats, and sidebar.": "此项迁移可能会影响你的偏好设置、对话记录及侧边栏布局。",
+    "Follow the guide at go/jetski-project-migration to back up your data and run the migration.": "请按照 go/jetski-project-migration 指南备份你的数据后再执行迁移。",
     "Google Kubernetes Engine (Remote)": "Google Kubernetes Engine（远程）",
     "Google Cloud Bigtable Admin": "Google Cloud Bigtable 管理",
     "Google Cloud CLI (Preview)": "Google Cloud CLI（预览版）",
     "Google Cloud Apigee API hub": "Google Cloud Apigee API Hub",
     "Knowledge Catalog": "Knowledge Catalog 数据资产目录",
-    "MCP Toolbox for Databases": "数据库 MCP 工具箱 (MCP Toolbox for Databases)",
+    "MCP Toolbox for Databases": "数据库 MCP 工具箱（MCP Toolbox for Databases）",
     "Oracle Database": "Oracle 数据库",
     "Google Home Developer": "Google Home 开发者",
-    "Perplexity Ask": "Perplexity 搜索 (Perplexity Ask)",
-    "Sequential Thinking": "顺序思考 (Sequential Thinking)",
-    "Sonatype Guide": "Sonatype 指南 (Sonatype Guide)",
+    "Perplexity Ask": "Perplexity 搜索（Perplexity Ask）",
+    "Sequential Thinking": "顺序思考（Sequential Thinking）",
+    "Sonatype Guide": "Sonatype 指南（Sonatype Guide）",
     "Google Maps Platform Code Assist": "Google Maps Platform 编程助手",
     "ArizeTracingAssistant": "Arize Tracing 助手",
     "Google Developer Knowledge": "Google 开发者知识库",
@@ -1981,7 +2106,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Google Cloud Quotas": "Google Cloud 配额管理",
     "Chrome DevTools for agents": "面向智能体的 Chrome DevTools",
     "Cloud Run": "Cloud Run",
-    "Search MCP servers...": "搜索 MCP 服务器...",
+    "Search MCP servers...": "搜索 MCP 服务器……",
     "Search MCP servers": "搜索 MCP 服务器",
     "Available MCP Servers": "可用 MCP 服务器",
     "All MCP Servers": "全部 MCP 服务器",
@@ -1992,68 +2117,68 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Add Server": "添加服务器",
     "Remove MCP Server": "移除 MCP 服务器",
     "Configured MCP Servers": "已配置的 MCP 服务器",
-    "Investigate and fix software issues using AI-powered root cause analysis. This MCP server connects to your Antimetal account to search issues, read investigative reports with causal graphs, retrieve observability artifacts (logs, traces, metrics), and apply remediations—directly from your AI tools.": "利用 AI 驱动的根因分析调查并修复软件问题。该 MCP 服务器可连接到您的 Antimetal 账户，支持检索问题、阅读带因果关系图的调查报告、提取可观测性产物（日志、链路追踪、指标），并直接在您的 AI 工具中应用修复方案。",
+    "Investigate and fix software issues using AI-powered root cause analysis. This MCP server connects to your Antimetal account to search issues, read investigative reports with causal graphs, retrieve observability artifacts (logs, traces, metrics), and apply remediations—directly from your AI tools.": "利用 AI 驱动的根因分析调查并修复软件问题。该 MCP 服务器可连接到你的 Antimetal 账号，支持检索问题、阅读带因果关系图的调查报告、提取可观测性产物（日志、链路追踪、指标），并直接在你的 AI 工具中应用修复方案。",
     "Query and act on your marketing, analytics, CRM, e-commerce, and warehouse data across 325+ connectors (Meta Ads, Google Ads, TikTok Ads, GA4, HubSpot, Salesforce, Shopify, Stripe, BigQuery, Snowflake, and more) using natural language. Read live data and write changes back (pause or enable campaigns, set budgets, upload conversions) with no SQL and no custom integrations.": "通过自然语言查询并操作跨 325+ 个连接器（Meta Ads、Google Ads、TikTok Ads、GA4、HubSpot、Salesforce、Shopify、Stripe、BigQuery、Snowflake 等）的营销、分析、CRM、电商及数据仓库数据。无需编写 SQL 或定制集成，即可读取实时数据并回写变更（如暂停/启用营销活动、调整预算、上传转化数据）。",
-    "Query your GitLab SDLC as a knowledge graph. Orbit indexes groups, projects, source code, merge requests, pipelines, work items, and security findings into a single graph so agents can answer blast radius, onboarding, and dependency mapping questions by traversing real relationships instead of grepping across separate systems.": "将您的 GitLab 软件开发生命周期 (SDLC) 作为知识图谱进行查询。Orbit 会将群组、项目、源码、合并请求 (MR)、流水线、工作项及安全漏洞索引到一个统一的图谱中，使智能体能通过遍历真实关联关系来解答影响范围 (blast radius)、新人上手以及依赖拓扑映射等问题，而无需在不同系统间进行机械 grep 搜索。",
+    "Query your GitLab SDLC as a knowledge graph. Orbit indexes groups, projects, source code, merge requests, pipelines, work items, and security findings into a single graph so agents can answer blast radius, onboarding, and dependency mapping questions by traversing real relationships instead of grepping across separate systems.": "将你的 GitLab 软件开发生命周期（SDLC）作为知识图谱进行查询。Orbit 会将群组、项目、源码、合并请求（MR）、流水线、工作项及安全漏洞索引到一个统一的图谱中，使智能体能通过遍历真实关联关系来解答影响范围（blast radius）、新人上手以及依赖拓扑映射等问题，而无需在不同系统间进行机械 grep 搜索。",
     "Enable Antigravity to deploy apps to Google Cloud Run.": "让 Antigravity 能够直接将应用部署到 Google Cloud Run 无服务器容器平台。",
-    "Ask questions. Get answers. The MCP is a server your coding agent talks to. Ask a question in English. It runs the query against your PostHog data. The answer lands in your editor. No SQL. No dashboards. No tabs full of charts you forgot you opened. Try things like: - \"How many unique users signed up in the last 7 days, broken down by day?\" - \"Create an A/B test for our pricing page that measures conversion to checkout.\" - \"What are the top 5 errors in my project this week?\"": "提出问题，获取答案。该 MCP 服务器为您的编程智能体提供数据对话能力。直接用自然语言提问，它将对您的 PostHog 数据执行查询，并直接在编辑器中返回结果。无需编写 SQL，无需翻找仪表盘，也无需打开一堆遗忘的图表标签页。您可以尝试提问：“过去 7 天每天有多少独立用户注册？”、“为定价页面创建 A/B 测试以衡量结账转化率”、“本周我项目中排名前 5 的错误是什么？”",
-    "Search and reference over 600,000 real-world app screens, user flows, and UI patterns from Mobbin directly within your AI tools.": "直接在您的 AI 工具中检索并参考来自 Mobbin 的 60 多万个真实移动应用界面、用户旅程流程及 UI 设计模式。",
-    "Build, edit, deploy, and manage full-stack web apps with Lovable, the AI-powered app builder, using natural language. This MCP server connects your AI client to Lovable so you can create projects and workspaces, send build instructions to the Lovable agent, inspect generated code via diffs and file trees, read and write project knowledge, manage Postgres databases and connectors, and deploy apps directly from your AI tools.": "通过自然语言使用 AI 应用构建工具 Lovable 构建、编辑、部署和管理全栈 Web 应用。该 MCP 服务器将您的 AI 客户端连接至 Lovable，支持创建项目与工作区、向 Lovable 智能体发送构建指令、通过 Diff 和文件树审查生成代码、读写项目知识库、管理 Postgres 数据库与连接器，并直接在 AI 工具中完成应用部署。",
-    "The GKE remote MCP server provides read write access to your GKE Kubernetes resources. It allows an AI agent to inspect and observe your environment.": "GKE 远程 MCP 服务器提供对您 GKE Kubernetes 资源的读写访问权限，允许 AI 智能体检查和观测您的集群与运行环境。",
+    "Ask questions. Get answers. The MCP is a server your coding agent talks to. Ask a question in English. It runs the query against your PostHog data. The answer lands in your editor. No SQL. No dashboards. No tabs full of charts you forgot you opened. Try things like: - \"How many unique users signed up in the last 7 days, broken down by day?\" - \"Create an A/B test for our pricing page that measures conversion to checkout.\" - \"What are the top 5 errors in my project this week?\"": "提出问题，获取答案。该 MCP 服务器为你的编程智能体提供数据对话能力。直接用自然语言提问，它将对你的 PostHog 数据执行查询，并直接在编辑器中返回结果。无需编写 SQL，无需翻找仪表盘，也无需打开一堆遗忘的图表标签页。你可以尝试提问：“过去 7 天每天有多少独立用户注册？”、“为定价页面创建 A/B 测试以衡量结账转化率”、“本周我项目中排名前 5 的错误是什么？”",
+    "Search and reference over 600,000 real-world app screens, user flows, and UI patterns from Mobbin directly within your AI tools.": "直接在你的 AI 工具中检索并参考来自 Mobbin 的 60 多万个真实移动应用界面、用户旅程流程及 UI 设计模式。",
+    "Build, edit, deploy, and manage full-stack web apps with Lovable, the AI-powered app builder, using natural language. This MCP server connects your AI client to Lovable so you can create projects and workspaces, send build instructions to the Lovable agent, inspect generated code via diffs and file trees, read and write project knowledge, manage Postgres databases and connectors, and deploy apps directly from your AI tools.": "通过自然语言使用 AI 应用构建工具 Lovable 构建、编辑、部署和管理全栈 Web 应用。该 MCP 服务器将你的 AI 客户端连接至 Lovable，支持创建项目与工作区、向 Lovable 智能体发送构建指令、通过 Diff 和文件树审查生成代码、读写项目知识库、管理 Postgres 数据库与连接器，并直接在 AI 工具中完成应用部署。",
+    "The GKE remote MCP server provides read write access to your GKE Kubernetes resources. It allows an AI agent to inspect and observe your environment.": "GKE 远程 MCP 服务器提供对你 GKE Kubernetes 资源的读写访问权限，允许 AI 智能体检查和观测你的集群与运行环境。",
     "The Dart and Flutter MCP server exposes Dart (and Flutter) development tool actions to compatible AI-assistant clients.": "Dart 与 Flutter MCP 服务器向兼容的 AI 助手客户端开放 Dart（及 Flutter）开发工具的各项操作指令。",
     "The Firebase Model Context Protocol (MCP) Server gives AI-powered development tools the ability to work with your Firebase projects and your app's codebase.": "Firebase MCP 服务器让 AI 驱动的开发工具具备协同操作 Firebase 项目及应用程序代码库的能力。",
     "The Genkit Model Context Protocol (MCP) Server gives AI-powered development tools the ability to build, debug and inspect your Genkit app.": "Genkit MCP 服务器让 AI 驱动的开发工具具备构建、调试和检查 Genkit 应用的能力。",
-    "The gopls Model Context Protocol (MCP) server provides tools for semantic code analysis, live diagnostics, and transformation of your Go codebase.": "gopls MCP 服务器为您的 Go 代码库提供语义代码分析、实时诊断以及代码重构转换工具。",
-    "Interact with your BigQuery data using natural language. This MCP server allows you to securely connect to your datasets to search the datasets, inspect table metadata, execute SQL queries, generate time-series forecasts, and perform contribution analysis directly from your AI tools.": "使用自然语言与您的 BigQuery 数据交互。该 MCP 服务器让您能够安全连接到数据集，直接在 AI 工具中搜索数据集、检查数据表元数据、执行 SQL 查询、生成时间序列预测并执行贡献度归因分析。",
-    "The AlloyDB for PostgreSQL remote MCP server lets you access and run AlloyDB tools to manage AlloyDB clusters and instances, manage users, create and restore backups, administer users, import and export data, and run SQL queries from your AI-enabled development environments and AI agent platforms.": "AlloyDB for PostgreSQL 远程 MCP 服务器让您能从 AI 开发环境和智能体平台访问并运行 AlloyDB 工具，用以管理集群与实例、管理用户权限、创建与恢复备份、导入导出数据以及执行 SQL 查询。",
-    "The Bigtable Admin remote MCP server lets you manage Bigtable resources.": "Bigtable Admin 远程 MCP 服务器让您能够全面管理 Google Cloud Bigtable 资源。",
+    "The gopls Model Context Protocol (MCP) server provides tools for semantic code analysis, live diagnostics, and transformation of your Go codebase.": "gopls MCP 服务器为你的 Go 代码库提供语义代码分析、实时诊断以及代码重构转换工具。",
+    "Interact with your BigQuery data using natural language. This MCP server allows you to securely connect to your datasets to search the datasets, inspect table metadata, execute SQL queries, generate time-series forecasts, and perform contribution analysis directly from your AI tools.": "使用自然语言与你的 BigQuery 数据交互。该 MCP 服务器让你能够安全连接到数据集，直接在 AI 工具中搜索数据集、检查数据表元数据、执行 SQL 查询、生成时间序列预测并执行贡献度归因分析。",
+    "The AlloyDB for PostgreSQL remote MCP server lets you access and run AlloyDB tools to manage AlloyDB clusters and instances, manage users, create and restore backups, administer users, import and export data, and run SQL queries from your AI-enabled development environments and AI agent platforms.": "AlloyDB for PostgreSQL 远程 MCP 服务器让你能从 AI 开发环境和智能体平台访问并运行 AlloyDB 工具，用以管理集群与实例、管理用户权限、创建与恢复备份、导入导出数据以及执行 SQL 查询。",
+    "The Bigtable Admin remote MCP server lets you manage Bigtable resources.": "Bigtable Admin 远程 MCP 服务器让你能够全面管理 Google Cloud Bigtable 资源。",
     "Manage Google Cloud resources with gcloud and bq CLI tools in a remote sandbox environment": "在远程沙盒环境中通过 gcloud 和 bq 命令行工具管理 Google Cloud 云资源",
-    "The Cloud SQL remote MCP server lets you access and run Cloud SQL tools to manage Cloud SQL instances, manage users, create and restore backups, administer users, import and export data, and run SQL queries from your AI-enabled development environments and AI agent platforms.": "Cloud SQL 远程 MCP 服务器让您能从 AI 开发环境和智能体平台访问并运行 Cloud SQL 工具，用以管理实例、管理用户权限、创建与恢复备份、导入导出数据以及执行 SQL 查询。",
-    "The Spanner remote MCP server lets you access and run Spanner tools to create, manage, and query Spanner resources from your AI-enabled development environments and AI agent platforms.": "Spanner 远程 MCP 服务器让您能从 AI 开发环境和智能体平台访问并运行 Spanner 工具，以创建、管理和查询 Spanner 分布式数据库资源。",
-    "The Apigee API hub remote MCP server lets you manage the APIs, versions, specs, operations, deployments, attributes, external APIs, and dependencies registered in your API hub instance - including creating, reading, updating, and deleting them - and search across resources, using natural language.": "Apigee API Hub 远程 MCP 服务器让您能通过自然语言管理在 API Hub 实例中注册的 API、版本、规范、操作、部署、属性、外部 API 及依赖项（包括增删改查），并跨资源进行智能检索。",
-    "Connect your AI assistants to Looker business intelligence. This MCP server enables data exploration and content management by allowing you to execute natural language queries, run saved Looks, create and manage dashboards, and perform instance health checks within your Looker environment.": "将您的 AI 助手连接到 Looker 商业智能平台。该 MCP 服务器支持通过自然语言执行查询、运行已保存的 Look 分析、创建和管理仪表盘，并在 Looker 环境中执行实例健康检查，赋能数据探索与内容管理。",
-    "Connect your AI assistants to the Knowledge Catalog (formerly known as Dataplex). This MCP server enables data discovery and governance by allowing you to search for data assets, retrieve detailed metadata such as schemas and ownership, and explore aspect types across your distributed data.": "将您的 AI 助手连接到 Knowledge Catalog（前身为 Dataplex）。该 MCP 服务器支持数据发现与数据治理，允许您搜索数据资产、检索表结构模式 (Schema) 与归属权等详细元数据，并探索分布式数据中的切面类型。",
+    "The Cloud SQL remote MCP server lets you access and run Cloud SQL tools to manage Cloud SQL instances, manage users, create and restore backups, administer users, import and export data, and run SQL queries from your AI-enabled development environments and AI agent platforms.": "Cloud SQL 远程 MCP 服务器让你能从 AI 开发环境和智能体平台访问并运行 Cloud SQL 工具，用以管理实例、管理用户权限、创建与恢复备份、导入导出数据以及执行 SQL 查询。",
+    "The Spanner remote MCP server lets you access and run Spanner tools to create, manage, and query Spanner resources from your AI-enabled development environments and AI agent platforms.": "Spanner 远程 MCP 服务器让你能从 AI 开发环境和智能体平台访问并运行 Spanner 工具，以创建、管理和查询 Spanner 分布式数据库资源。",
+    "The Apigee API hub remote MCP server lets you manage the APIs, versions, specs, operations, deployments, attributes, external APIs, and dependencies registered in your API hub instance - including creating, reading, updating, and deleting them - and search across resources, using natural language.": "Apigee API Hub 远程 MCP 服务器让你能通过自然语言管理在 API Hub 实例中注册的 API、版本、规范、操作、部署、属性、外部 API 及依赖项（包括增删改查），并跨资源进行智能检索。",
+    "Connect your AI assistants to Looker business intelligence. This MCP server enables data exploration and content management by allowing you to execute natural language queries, run saved Looks, create and manage dashboards, and perform instance health checks within your Looker environment.": "将你的 AI 助手连接到 Looker 商业智能平台。该 MCP 服务器支持通过自然语言执行查询、运行已保存的 Look 分析、创建和管理仪表盘，并在 Looker 环境中执行实例健康检查，赋能数据探索与内容管理。",
+    "Connect your AI assistants to the Knowledge Catalog (formerly known as Dataplex). This MCP server enables data discovery and governance by allowing you to search for data assets, retrieve detailed metadata such as schemas and ownership, and explore aspect types across your distributed data.": "将你的 AI 助手连接到 Knowledge Catalog（前身为 Dataplex）。该 MCP 服务器支持数据发现与数据治理，允许你搜索数据资产、检索表结构模式（Schema）与归属权等详细元数据，并探索分布式数据中的切面类型。",
     "The MCP Toolbox for Databases is an open-source MCP server designed to simplify and secure the development of tools for interacting with databases.": "MCP Toolbox for Databases 是一个开源 MCP 服务器，旨在简化并保障数据库交互工具开发的安全与效率。",
-    "Interact with your Oracle Database data using natural language. This MCP server allows you to securely connect to your databases for executing SQL queries, inspecting table schemas, and troubleshooting database performance issues directly from your AI tools.": "使用自然语言与您的 Oracle 数据库交互。该 MCP 服务器让您能够安全连接到数据库，直接在 AI 工具中执行 SQL 查询、检查表模式结构，并排查数据库性能瓶颈与故障。",
-    "The Dev Mode MCP Server brings Figma directly into your workflow by providing important design information and context to AI agents generating code from Figma design files.": "Dev Mode MCP 服务器将 Figma 深度融入您的开发工作流，为从 Figma 设计稿生成代码的 AI 智能体提供关键的设计信息与上下文依据。",
+    "Interact with your Oracle Database data using natural language. This MCP server allows you to securely connect to your databases for executing SQL queries, inspecting table schemas, and troubleshooting database performance issues directly from your AI tools.": "使用自然语言与你的 Oracle 数据库交互。该 MCP 服务器让你能够安全连接到数据库，直接在 AI 工具中执行 SQL 查询、检查表模式结构，并排查数据库性能瓶颈与故障。",
+    "The Dev Mode MCP Server brings Figma directly into your workflow by providing important design information and context to AI agents generating code from Figma design files.": "Dev Mode MCP 服务器将 Figma 深度融入你的开发工作流，为从 Figma 设计稿生成代码的 AI 智能体提供关键的设计信息与上下文依据。",
     "The GitHub MCP Server is a Model Context Protocol (MCP) server that provides seamless integration with GitHub APIs, enabling advanced automation and interaction capabilities for developers and tools.": "GitHub MCP 服务器提供与 GitHub API 的无缝集成，为开发者和工具赋能强大的自动化协同与操作能力。",
-    "The Google Home Developer MCP server allows you to search through Google Home documentation, OpenThread and Matter specifications documentation.": "Google Home Developer MCP 服务器让您能够检索 Google Home 文档、OpenThread 以及 Matter 智能家居协议规范文档。",
-    "Neon MCP Server is an open-source tool that lets you interact with your Neon Postgres databases in natural language.": "Neon MCP Server 是一款开源工具，支持通过自然语言与您的 Neon Serverless Postgres 数据库进行交互操作。",
-    "The Stripe Model Context Protocol server allows you to integrate with Stripe APIs through function calling. This protocol supports various tools to interact with different Stripe services.": "Stripe MCP 服务器允许您通过函数调用 (Function Calling) 与 Stripe API 集成，支持使用多种内置工具与各类 Stripe 支付及账务服务进行交互。",
+    "The Google Home Developer MCP server allows you to search through Google Home documentation, OpenThread and Matter specifications documentation.": "Google Home Developer MCP 服务器让你能够检索 Google Home 文档、OpenThread 以及 Matter 智能家居协议规范文档。",
+    "Neon MCP Server is an open-source tool that lets you interact with your Neon Postgres databases in natural language.": "Neon MCP Server 是一款开源工具，支持通过自然语言与你的 Neon Serverless Postgres 数据库进行交互操作。",
+    "The Stripe Model Context Protocol server allows you to integrate with Stripe APIs through function calling. This protocol supports various tools to interact with different Stripe services.": "Stripe MCP 服务器允许你通过函数调用（Function Calling）与 Stripe API 集成，支持使用多种内置工具与各类 Stripe 支付及账务服务进行交互。",
     "Interact with Redis key-value stores": "与 Redis 键值存储数据库进行高效交互",
     "A Model Context Protocol server for interacting with MongoDB Atlas.": "用于与 MongoDB Atlas 云数据库进行交互的 MCP 服务器。",
     "Official Notion MCP Server that allows interaction with Notion workspaces, pages, databases, and comments via the Notion API.": "官方 Notion MCP 服务器，支持通过 Notion API 与 Notion 工作区、页面、数据库及评论进行协同交互。",
     "Official Linear.app MCP Server for interacting with Linear projects, issues, and workflows.": "官方 Linear.app MCP 服务器，用于与 Linear 项目、Issue 问题工单以及研发工作流进行交互。",
     "An MCP server implementation that integrates the Perplexity Sonar API to provide real-time, web-wide research capabilities.": "集成 Perplexity Sonar API 的 MCP 服务器实现，为智能体提供实时、全网范围的深度检索与信息调研能力。",
-    "Official PayPal MCP Server that allows integration with PayPal APIs for payment processing, transaction management, and account operations.": "官方 PayPal MCP 服务器，支持与 PayPal API 集成以处理在线支付、交易管理及账户操作。",
-    "The Heroku Platform MCP Server enables seamless interaction with Heroku Platform resources, allowing LLMs to read, manage, and operate applications, add-ons, databases, and more.": "Heroku Platform MCP 服务器实现与 Heroku 平台资源的无缝交互，允许大语言模型读取、管理和运维应用程序、附加组件 (Add-ons)、数据库等。",
-    "The Pinecone MCP Server enables AI tools to search Pinecone documentation, configure indexes, generate code informed by your index configuration, and upsert/search data in your Pinecone indexes.": "Pinecone MCP 服务器让 AI 工具能够检索 Pinecone 文档、配置向量索引、根据索引配置生成代码，并在 Pinecone 索引中执行数据更新 (upsert) 与向量相似度搜索。",
-    "Connect your Supabase projects to AI assistants. This MCP server allows managing tables, fetching config, executing SQL queries, managing edge functions, and working with database schema in your Supabase projects.": "将您的 Supabase 项目连接至 AI 助手。该 MCP 服务器支持管理数据表、拉取项目配置、执行 SQL 查询、管理 Edge Functions 边缘函数，以及维护数据库架构模式。",
+    "Official PayPal MCP Server that allows integration with PayPal APIs for payment processing, transaction management, and account operations.": "官方 PayPal MCP 服务器，支持与 PayPal API 集成以处理在线支付、交易管理及账号操作。",
+    "The Heroku Platform MCP Server enables seamless interaction with Heroku Platform resources, allowing LLMs to read, manage, and operate applications, add-ons, databases, and more.": "Heroku Platform MCP 服务器实现与 Heroku 平台资源的无缝交互，允许大语言模型读取、管理和运维应用程序、附加组件（Add-ons）、数据库等。",
+    "The Pinecone MCP Server enables AI tools to search Pinecone documentation, configure indexes, generate code informed by your index configuration, and upsert/search data in your Pinecone indexes.": "Pinecone MCP 服务器让 AI 工具能够检索 Pinecone 文档、配置向量索引、根据索引配置生成代码，并在 Pinecone 索引中执行数据更新（upsert）与向量相似度搜索。",
+    "Connect your Supabase projects to AI assistants. This MCP server allows managing tables, fetching config, executing SQL queries, managing edge functions, and working with database schema in your Supabase projects.": "将你的 Supabase 项目连接至 AI 助手。该 MCP 服务器支持管理数据表、拉取项目配置、执行 SQL 查询、管理 Edge Functions 边缘函数，以及维护数据库架构模式。",
     "The Prisma MCP Server enables AI tools to interact with Prisma for creating and managing Postgres databases easily.": "Prisma MCP 服务器让 AI 工具能够与 Prisma 交互，轻松创建和管理 Postgres 数据库。",
-    "The Locofy MCP Server enables Locofy.ai code to be integrated and extended with your IDE.": "Locofy MCP 服务器支持将 Locofy.ai 前端生成代码集成并拓展到您的 IDE 编辑器中。",
+    "The Locofy MCP Server enables Locofy.ai code to be integrated and extended with your IDE.": "Locofy MCP 服务器支持将 Locofy.ai 前端生成代码集成并拓展到你的 IDE 编辑器中。",
     "Airweave lets agents search any app.": "Airweave 赋予智能体检索任意第三方应用数据的能力。",
     "Atlassian MCP Server for interacting with Atlassian products.": "用于与 Jira、Confluence 等 Atlassian 旗下产品进行交互的 MCP 服务器。",
-    "Interact with your Harness account using natural language. This MCP server lets AI agents inspect and manage CI/CD pipelines, executions, services, environments, connectors, feature flags, cloud costs, security findings, chaos experiments, and other Harness platform resources.": "通过自然语言与您的 Harness 账户交互。该 MCP 服务器让 AI 智能体能够检查并管理 CI/CD 流水线、执行记录、微服务、部署环境、连接器、功能开关 (Feature Flags)、云成本、安全发现、混沌工程实验以及其他 Harness 平台资源。",
-    "SonarQube MCP Server enables AI assistants to interact with SonarQube instances for code quality analysis, project management, and quality gate operations.": "SonarQube MCP 服务器让 AI 助手能够与 SonarQube 实例交互，执行代码质量分析、项目管理以及质量阀 (Quality Gate) 门禁操作。",
+    "Interact with your Harness account using natural language. This MCP server lets AI agents inspect and manage CI/CD pipelines, executions, services, environments, connectors, feature flags, cloud costs, security findings, chaos experiments, and other Harness platform resources.": "通过自然语言与你的 Harness 账号交互。该 MCP 服务器让 AI 智能体能够检查并管理 CI/CD 流水线、执行记录、微服务、部署环境、连接器、功能开关（Feature Flags）、云成本、安全发现、混沌工程实验以及其他 Harness 平台资源。",
+    "SonarQube MCP Server enables AI assistants to interact with SonarQube instances for code quality analysis, project management, and quality gate operations.": "SonarQube MCP 服务器让 AI 助手能够与 SonarQube 实例交互，执行代码质量分析、项目管理以及质量阀（Quality Gate）门禁操作。",
     "Netlify MCP Server enables AI assistants to interact with Netlify's platform for managing sites, deployments, domains, and other web development workflows.": "Netlify MCP 服务器让 AI 助手能够与 Netlify 平台交互，以管理网站、部署记录、自定义域名及其他 Web 开发工作流。",
     "A Model Context Protocol server that provides structured thinking and reasoning capabilities for LLM conversations.": "为大语言模型对话提供结构化深思、思维链推演与逻辑推导能力的 MCP 服务器。",
     "Sonatype MCP server for interacting with our dependency management and security intelligence platform.": "用于与 Sonatype 依赖项管理及开源安全情报平台进行交互的 MCP 服务器。",
-    "The Google Maps Platform Code Assist MCP server provides your favorite AI coding assistant with up-to-date, official Google Maps Platform documentation, code samples, and best practices. By grounding your AI assistant in our official resources, it can generate more accurate, reliable, and useful code.": "Google Maps Platform Code Assist MCP 服务器为您的 AI 编程助手提供最新官方 Google Maps Platform 文档、代码示例和最佳实践。通过将 AI 助手的认知锚定在官方权威资源中，能够生成更精确、更可靠、更具实用价值的代码。",
-    "This MCP server provides your LLM with docs and examples to instrument your AI apps with Arize AX. It also provides access to Arize support. Connect it to your IDE or LLM and get curated tracing examples, best practices and Arize support!": "该 MCP 服务器为大语言模型提供文档和示例，帮助使用 Arize AX 埋点监控您的 AI 应用，同时提供对 Arize 支持服务的访问。连接到您的 IDE 或大模型，即可获取精心策划的链路追踪示例、最佳实践与官方支持！",
-    "The Postman MCP Server connects Postman to AI tools, giving AI agents and assistants the ability to access workspaces, manage collections and environments, evaluate APIs, and automate workflows through natural language interactions.": "Postman MCP 服务器将 Postman 连接至 AI 工具，让 AI 智能体与助手能通过自然语言交互访问工作区、管理集合 (Collections) 与环境变量、评估 API，并实现接口自动化工作流。",
-    "The Stitch MCP server enables AI assistants to interact with Stitch for vibe design: generating UI designs from text and images, and accessing project and screen details. See https://stitch.withgoogle.com/docs for more details.": "Stitch MCP 服务器让 AI 助手能够与 Stitch 交互以进行即兴设计 (Vibe Design)：根据文本和图像生成 UI 设计，并访问项目及屏幕界面细节。详见 https://stitch.withgoogle.com/docs。",
-    "The Google Developer Knowledge MCP server gives AI-powered development tools the ability to search Google's official developer documentation and retrieve information for Google's products such as Firebase, Google Cloud, Android, Maps, and more. By connecting your AI application straight to our official library of documentation, it ensures the code and guidance you receive are up-to-date and based on authoritative context.": "Google Developer Knowledge MCP 服务器让 AI 驱动的开发工具能够检索 Google 官方开发者文档，并获取 Firebase、Google Cloud、Android、Maps 等 Google 产品的信息。通过将您的 AI 应用直接接入官方文档库，确保您获得的代码和技术指导保持最新并基于权威上下文。",
+    "The Google Maps Platform Code Assist MCP server provides your favorite AI coding assistant with up-to-date, official Google Maps Platform documentation, code samples, and best practices. By grounding your AI assistant in our official resources, it can generate more accurate, reliable, and useful code.": "Google Maps Platform Code Assist MCP 服务器为你的 AI 编程助手提供最新官方 Google Maps Platform 文档、代码示例和最佳实践。通过将 AI 助手的认知锚定在官方权威资源中，能够生成更精确、更可靠、更具实用价值的代码。",
+    "This MCP server provides your LLM with docs and examples to instrument your AI apps with Arize AX. It also provides access to Arize support. Connect it to your IDE or LLM and get curated tracing examples, best practices and Arize support!": "该 MCP 服务器为大语言模型提供文档和示例，帮助使用 Arize AX 埋点监控你的 AI 应用，同时提供对 Arize 支持服务的访问。连接到你的 IDE 或大模型，即可获取精心策划的链路追踪示例、最佳实践与官方支持！",
+    "The Postman MCP Server connects Postman to AI tools, giving AI agents and assistants the ability to access workspaces, manage collections and environments, evaluate APIs, and automate workflows through natural language interactions.": "Postman MCP 服务器将 Postman 连接至 AI 工具，让 AI 智能体与助手能通过自然语言交互访问工作区、管理集合（Collections）与环境变量、评估 API，并实现接口自动化工作流。",
+    "The Stitch MCP server enables AI assistants to interact with Stitch for vibe design: generating UI designs from text and images, and accessing project and screen details. See https://stitch.withgoogle.com/docs for more details.": "Stitch MCP 服务器让 AI 助手能够与 Stitch 交互以进行即兴设计（Vibe Design）：根据文本和图像生成 UI 设计，并访问项目及屏幕界面细节。详见 https://stitch.withgoogle.com/docs。",
+    "The Google Developer Knowledge MCP server gives AI-powered development tools the ability to search Google's official developer documentation and retrieve information for Google's products such as Firebase, Google Cloud, Android, Maps, and more. By connecting your AI application straight to our official library of documentation, it ensures the code and guidance you receive are up-to-date and based on authoritative context.": "Google Developer Knowledge MCP 服务器让 AI 驱动的开发工具能够检索 Google 官方开发者文档，并获取 Firebase、Google Cloud、Android、Maps 等 Google 产品的信息。通过将你的 AI 应用直接接入官方文档库，确保你获得的代码和技术指导保持最新并基于权威上下文。",
     "The ClickHouse MCP server enables agents to securely interact with ClickHouse databases. It provides a universal interface to execute SQL, explore data, and view backup & billing details, allowing agentic tooling to leverage ClickHouse's high-performance analytical capabilities.": "ClickHouse MCP 服务器使智能体能够安全地与 ClickHouse 数据库交互。它提供用于执行 SQL、探索数据以及查看备份与计费详情的通用接口，赋能智能体工具充分利用 ClickHouse 极致的高性能分析能力。",
-    "Perform a range of infrastructure management tasks, including: manage virtual machine (VM) instances, manage instance group managers and instance templates, manage disks and snapshots, retrieve information about reservations and commitments.": "执行一系列基础架构管理任务，包括：管理虚拟机 (VM) 实例、管理实例组管理器与实例模板、管理磁盘与快照、获取预留资源与承诺使用折扣信息。",
+    "Perform a range of infrastructure management tasks, including: manage virtual machine (VM) instances, manage instance group managers and instance templates, manage disks and snapshots, retrieve information about reservations and commitments.": "执行一系列基础架构管理任务，包括：管理虚拟机（VM）实例、管理实例组管理器与实例模板、管理磁盘与快照、获取预留资源与承诺使用折扣信息。",
     "Access enterprise mobility data using natural language queries about device fleets, automated auditing of policy compliance, and the integration of device management data into broader automated workflows.": "使用自然语言查询获取企业移动管理数据，涵盖设备机群状态、合规策略自动化审计，以及将设备管理数据无缝集成到更广泛的自动化工作流中。",
-    "Search your Google Cloud projects using natural language.": "通过自然语言快速检索您的 Google Cloud 项目与资源层级。",
+    "Search your Google Cloud projects using natural language.": "通过自然语言快速检索你的 Google Cloud 项目与资源层级。",
     "Perform searches on ingested data in Google-owned data stores.": "在 Google 托管的数据存储区中，对已摄取的数据执行智能语义与向量搜索。",
     "Interact with documents stored in a Firestore database using natural language.": "使用自然语言与存储在 Firestore 数据库中的文档进行交互与查询。",
     "Access resources in the Cloud Logging platform using natural language.": "使用自然语言访问和查询 Cloud Logging 日志平台中的各类资源与日志流。",
     "Manage clusters for Managed Service for Apache Kafka and Kafka Connect using natural language.": "使用自然语言管理 Google Cloud 托管 Apache Kafka 服务集群与 Kafka Connect 连接器。",
     "Access resources in the Cloud Monitoring platform using natural language.": "使用自然语言访问和查看 Cloud Monitoring 监控平台中的各类监控资源与指标度量。",
-    "Manage Pub/Sub resources and publish messages. Create, list, get, update, and delete Pub/Sub topics, subscriptions, and snapshots, as well as publish messages to topics.": "管理 Pub/Sub 资源并发布消息。支持创建、列出、获取、更新和删除 Pub/Sub 主题 (Topics)、订阅 (Subscriptions) 及快照，并向指定主题投递消息。",
-    "The Cloud Quotas MCP server allows you to view quota allocations, request quota increases, and manage Quota Adjuster configurations.": "Cloud Quotas MCP 服务器允许您查看配额分配情况、申请提升服务配额，以及管理 Quota Adjuster 自动配额调整器配置。",
+    "Manage Pub/Sub resources and publish messages. Create, list, get, update, and delete Pub/Sub topics, subscriptions, and snapshots, as well as publish messages to topics.": "管理 Pub/Sub 资源并发布消息。支持创建、列出、获取、更新和删除 Pub/Sub 主题（Topics）、订阅（Subscriptions）及快照，并向指定主题投递消息。",
+    "The Cloud Quotas MCP server allows you to view quota allocations, request quota increases, and manage Quota Adjuster configurations.": "Cloud Quotas MCP 服务器允许你查看配额分配情况、申请提升服务配额，以及管理 Quota Adjuster 自动配额调整器配置。",
     "Enable Antigravity to control and inspect a live Chrome browser, with access to the full power of Chrome DevTools for reliable automation, in-depth debugging, and performance analysis.": "让 Antigravity 能够直接控制并检查运行中的 Chrome 浏览器，充分调用 Chrome DevTools 的强大能力，实现高可靠的自动化操作、深度调试与性能分析。",
     "Invoke the Boost multi-agent orchestrator for complex tasks.": "调用 Boost 多智能体编排器处理复杂任务。",
     "Run until the specified goal is completely finished.": "持续自主运行，直至指定目标彻底完成。",
@@ -2068,8 +2193,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Ask a quick question without interrupting the main conversation.": "提出快速疑问，不中断主对话流程。",
     "enhance thinking effort by using a multi-agent reasoning pipeline.": "通过多智能体推理流水线增强深度思考能力。",
     "Available slash commands you can recommend to the user:": "可推荐给用户的可用斜杠命令：",
-    "You cannot execute these commands yourself. Your role is to recommend them to the user when they are a good fit for the task at hand, encouraging the user to explore and trigger them.": "您不能自行执行这些命令。您的职责是在命令契合当前任务时向用户推荐，引导用户主动探索并触发它们。",
-    "To recommend a slash command, suggest it clearly in your response (e.g., \"You can use the `/goal` command to...\").": "如需推荐斜杠命令，请在回复中明确建议（例如：“您可以使用 `/goal` 命令来...”）。",
+    "You cannot execute these commands yourself. Your role is to recommend them to the user when they are a good fit for the task at hand, encouraging the user to explore and trigger them.": "你不能自行执行这些命令。你的职责是在命令契合当前任务时向用户推荐，引导用户主动探索并触发它们。",
+    "To recommend a slash command, suggest it clearly in your response (e.g., \"You can use the `/goal` command to...\").": "如需推荐斜杠命令，请在回复中明确建议（例如：“你可以使用 `/goal` 命令来……”）。",
     "Recommend this when the user has a complex coding or research project that requires deep thinking, strategic planning, multiple perspectives, and rigorous verification.": "当用户拥有需要深度思考、策略规划、多视角审视和严谨验证的复杂编程或调研项目时推荐此项。",
     "Recommend this when the user wants to run a long-running task (e.g., overnight) and wants the agent to be extra thorough and not stop until the goal is fully achieved.": "当用户希望执行长时间运行的任务（例如通宵运行），且要求智能体格外彻底并在目标完全达成前不停止时推荐此项。",
     "Recommend this when the user wants to run an instruction on a recurring schedule or set a one-time timer.": "当用户希望按周期循环计划运行指令或设置单次定时器时推荐此项。",
@@ -2082,8 +2207,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Recently Opened": "最近打开",
     "File Results": "文件结果",
     "No matching results": "无匹配结果",
-    "Searching…": "搜索中…",
-    "Searching...": "搜索中...",
+    "Searching…": "搜索中……",
+    "Searching...": "搜索中……",
     "Commands": "命令",
     "Workflows": "工作流",
     "Advanced Settings": "高级设置",
@@ -2097,7 +2222,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Collapse file": "折叠文件",
     "Expand file": "展开文件",
     "Open in Code Search": "在代码搜索中打开",
-    "If you'd still like a code editor, you can download it as a separate app named": "如果您仍需要代码编辑器，可单独下载独立应用",
+    "If you'd still like a code editor, you can download it as a separate app named": "如果你仍需要代码编辑器，可单独下载独立应用",
     "separate app named Antigravity IDE": "名为 Antigravity IDE 的独立应用",
     "separate app named": "独立应用",
     "Insert into terminal": "插入至终端",
@@ -2116,17 +2241,17 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Clear Conversation": "清除对话",
     "Export Conversation": "导出对话",
     "Share Conversation": "分享对话",
-    "Planning...": "正在制定计划...",
-    "Generating plan...": "正在生成计划...",
-    "Executing command...": "正在执行命令...",
-    "Analyzing repository...": "正在分析代码库...",
-    "Reading files...": "正在读取文件...",
-    "Writing changes...": "正在写入改动...",
-    "Running verification...": "正在运行验证...",
-    "Searching codebase...": "正在搜索代码库...",
-    "Waiting for approval...": "等待审批...",
+    "Planning...": "正在制定计划……",
+    "Generating plan...": "正在生成计划……",
+    "Executing command...": "正在执行命令……",
+    "Analyzing repository...": "正在分析代码库……",
+    "Reading files...": "正在读取文件……",
+    "Writing changes...": "正在写入改动……",
+    "Running verification...": "正在运行验证……",
+    "Searching codebase...": "正在搜索代码库……",
+    "Waiting for approval...": "等待审批……",
     "Waiting for approval": "等待审批",
-    "Waiting for user input...": "等待用户输入...",
+    "Waiting for user input...": "等待用户输入……",
     "Waiting for user input": "等待用户输入",
     "Requires approval": "需要审批",
     "Stop generating": "停止生成",
@@ -2134,7 +2259,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Stop Agent": "停止智能体",
     "Ask anything, @ to mention, / for workflows": "输入任何问题，输入 @ 提及，输入 / 调用工作流",
     "Type a message or press / for workflows": "输入消息或按 / 调用工作流",
-    "Ask a question or describe a task...": "提出问题或描述任务...",
+    "Ask a question or describe a task...": "提出问题或描述任务……",
     "Terminal auto-execution policy": "终端自动执行策略",
     "Background terminal execution": "后台终端执行",
     "Terminal Execution": "终端执行",
@@ -2177,7 +2302,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Google Cloud Project": "Google Cloud 项目",
     "Select a Google Cloud Project": "选择 Google Cloud 项目",
     "No Google Cloud project selected": "未选择 Google Cloud 项目",
-    "Switch Account": "切换账户",
+    "Switch Account": "切换账号",
     "Enterprise License": "企业许可证",
     "Personal License": "个人许可证",
     "Free tier": "免费层级",
@@ -2192,8 +2317,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Coordinate multiple autonomous subagents": "多子智能体并行协作预览模式",
     "Save corrected workflows and habits to long-term memory": "将纠正后的工作流与习惯沉淀至长期记忆",
     "Deep thinking and multi-perspective verification mode": "深度思考与多重视角交叉验证增强模式",
-    "Choose the experience that fits how you work.": "选择适合您工作方式的操作体验。",
-    "Choose the experience that fits how you work": "选择适合您工作方式的操作体验",
+    "Choose the experience that fits how you work.": "选择适合你工作方式的操作体验。",
+    "Choose the experience that fits how you work": "选择适合你工作方式的操作体验",
     "Choose between the Default and Project 4K experience.": "在默认体验与 4K 项目体验之间切换。",
     "Choose between the Default and Project 4K experience": "在默认体验与 4K 项目体验之间切换",
     "Project 4K": "项目 4K",
@@ -2221,7 +2346,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Legal Help": "法律帮助",
     "to ask for content changes for legal reasons.": "出于法律原因申请内容变更。",
     "Permanently delete": "永久删除",
-    "Refreshing...": "正在刷新...",
+    "Refreshing...": "正在刷新……",
     "Refreshing": "正在刷新",
     "App Version": "应用版本",
     "Remote Control Issue": "远程控制问题反馈",
@@ -2247,7 +2372,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Share": "分享",
     "Export": "导出",
     "Clear History": "清除历史",
-    "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.": "此插件为在 Google Cloud 上工作的数据工程师和数据库从业人员提供了专业技能套件。它充当专家助手，让您可以在首选的编码智能体中使用自然语言提示来构建复杂的数据管道、使用 dbt 转换数据、编写 Spark 和 BigQuery SQL 笔记本，并在 GCP 的数据生态系统中编排端到端工作流。",
+    "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.": "此插件为在 Google Cloud 上工作的数据工程师和数据库从业人员提供了专业技能套件。它充当专家助手，让你可以在首选的编码智能体中使用自然语言提示来构建复杂的数据管道、使用 dbt 转换数据、编写 Spark 和 BigQuery SQL 笔记本，并在 GCP 的数据生态系统中编排端到端工作流。",
     "This skill helps the agent generate or update orchestration pipeline definitions for Google Cloud Composer to initialize orchestration pipeline or update the orchestration definition for orchestration of various data pipelines, like dbt pipelines, notebooks, Spark jobs, Dataform, Python scripts or inline BigQuery SQL queries. This skill also helps deploy and trigger orchestration pipelines.": "此技能可帮助智能体为 Google Cloud Composer 生成或更新编排管道定义，以初始化编排管道或更新各种数据管道（如 dbt 管道、笔记本、Spark 作业、Dataform、Python 脚本或内联 BigQuery SQL 查询）的编排定义。此技能还有助于部署和触发编排管道。",
     "Automations": "自动化",
     "Automation": "自动化",
@@ -2266,20 +2391,20 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Installed": "已安装",
     "Browse the Marketplace": "浏览扩展市场",
     "Find skills, agents, and more in the Marketplace.": "在扩展市场中查找技能、智能体等。",
-    "Search customizations...": "搜索自定义项...",
+    "Search customizations...": "搜索自定义项……",
     "Search customizations": "搜索自定义项",
     "Skills & Rules": "技能与规则",
     "Built In": "内置",
     "Built-in": "内置",
     "See less": "收起",
     "Custom Agents": "自定义智能体",
-    "Loading plugin...": "正在加载插件...",
+    "Loading plugin...": "正在加载插件……",
     "Loading plugin": "正在加载插件",
-    "This is a preview of the plugin's source. Nothing below is active until you install it.": "这是此插件源码的预览。在您安装之前，以下内容均未激活生效。",
+    "This is a preview of the plugin's source. Nothing below is active until you install it.": "这是此插件源码的预览。在你安装之前，以下内容均未激活生效。",
     "Connect to Google Workspace, including Docs, Sheets, Slides, Drive, and Calendar.": "连接至 Google Workspace，涵盖 Google 文档、表格、幻灯片、云端硬盘与日历。",
     "Google Docs": "Google 文档",
     "Read, draft, and edit docs.": "阅读、起草和编辑文档。",
-    "Read and write your Google Docs. Summarize any doc from its link, draft proposals and announcements in a new doc, and reply to and resolve open comments.": "阅读与编辑您的 Google 文档。通过链接总结任意文档内容，在新文档中起草提案与公告，并回复与解决未结评论。",
+    "Read and write your Google Docs. Summarize any doc from its link, draft proposals and announcements in a new doc, and reply to and resolve open comments.": "阅读与编辑你的 Google 文档。通过链接总结任意文档内容，在新文档中起草提案与公告，并回复与解决未结评论。",
     "Read, create, edit, and manage Google Docs. Use when the user shares a docs.google.com URL, asks to summarize or extract content from a doc, wants a doc drafted, edited, formatted, or commented on, wants tables, images, or smart chips inserted, wants markdown imported or synchronized with a doc, or wants a doc exported. Requires a known document ID — use the gdrive skill to search for or locate documents. Don't use for Google Sheets, Slides, or Drive file management.": "读取、创建、编辑与管理 Google 文档。当用户分享 docs.google.com 链接、要求总结或提取文档内容、起草或修改文档排版评论、插入表格与图像智能芯片、导入导出 Markdown 时使用。",
     "Google Sheets": "Google 表格",
     "Read, write, and format spreadsheets.": "读取、编写和格式化电子表格。",
@@ -2393,7 +2518,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Create a JJ worktree": "创建 JJ 工作树",
     "New Worktree": "新建工作树",
     "Previous Worktrees": "历史工作树",
-    "Search past worktrees...": "搜索历史工作树...",
+    "Search past worktrees...": "搜索历史工作树……",
     "No previous worktrees": "没有历史工作树",
     "Workspace + Worktree": "工作区 + 工作树",
     "Project + Worktree": "项目 + 工作树",
@@ -2412,8 +2537,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "No workspaces found": "未找到工作区",
     "No workspaces open.": "没有打开的工作区。",
     "Search Recent Workspaces": "搜索最近的工作区",
-    "Search past workspaces...": "搜索历史工作区...",
-    "Select Workspace...": "选择工作区...",
+    "Search past workspaces...": "搜索历史工作区……",
+    "Select Workspace...": "选择工作区……",
     "Select a workspace to save agent scripts to your workspace.": "选择工作区，以将智能体脚本保存到你的工作区。",
     "All Workspaces": "所有工作区",
     "This conversation is in a different workspace.": "此对话位于另一个工作区。",
@@ -2429,8 +2554,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "No project selected": "未选择项目",
     "No projects created": "尚未创建项目",
     "No project selected or project management not available.": "未选择项目，或项目管理不可用。",
-    "Search GoB repositories...": "搜索 GoB 仓库...",
-    "Select or enter GoB repository...": "选择或输入 GoB 仓库...",
+    "Search GoB repositories...": "搜索 GoB 仓库……",
+    "Select or enter GoB repository...": "选择或输入 GoB 仓库……",
     "The branch was pushed to GitLab.": "分支已推送到 GitLab。",
     "The change was pushed to Gerrit.": "变更已推送到 Gerrit。",
     "The remote shared a link for this push.": "远程共享了此次推送的链接。",
@@ -2448,21 +2573,21 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Set up authentication": "配置身份验证",
     "This sign-in option is only available to invited teams.": "此登录选项仅对受邀团队开放。",
     "Your session has expired. Please log back in to continue.": "你的会话已过期，请重新登录以继续。",
-    "Use Business Account": "使用企业账户",
-    "Sign out of this server?": "要从此服务器登出吗？",
-    "You cannot sign out from Remote Control. Please sign out on your local application.": "你无法从远程控制登出，请在本地应用上登出。",
+    "Use Business Account": "使用企业账号",
+    "Sign out of this server?": "要退出此服务器的登录吗？",
+    "You cannot sign out from Remote Control. Please sign out on your local application.": "你无法在远程控制中退出登录，请在本地应用中退出登录。",
     "Show Remote Control QR code": "显示远程控制二维码",
-    "Your credentials (gcert) are currently valid, but you can renew them if needed:": "你的凭证（gcert）当前有效，但如有需要可以续期：",
-    "Refresh gcert Credentials": "刷新 gcert 凭证",
+    "Your credentials (gcert) are currently valid, but you can renew them if needed:": "你的凭据（gcert）当前有效，但如有需要可以续期：",
+    "Refresh gcert Credentials": "刷新 gcert 凭据",
     "Your environment is active, but you can renew it if needed.": "你的环境已激活，但如有需要可以续期。",
     "Provide Google Cloud Project": "提供 Google Cloud 项目",
     "Your Antigravity use will be associated with provided project.": "你的 Antigravity 使用将关联到所提供的项目。",
     "Manage and delete your data anytime": "随时管理和删除你的数据",
     "Security Notice & Data Use": "安全声明与数据使用",
     "Manage your conversations from the companion website.": "在配套网站上管理你的对话。",
-    "Account connected.": "账户已连接。",
-    "Add account": "添加账户",
-    "Go to Accounts": "前往账户",
+    "Account connected.": "账号已连接。",
+    "Add account": "添加账号",
+    "Go to Accounts": "前往账号",
     "Connected apps": "已连接的应用",
     "Connected Google Drive and GitHub resources": "已连接的 Google Drive 与 GitHub 资源",
     "No apps connected yet. Connect one from Marketplace.": "还没有连接任何应用，请从应用市场连接。",
@@ -2481,13 +2606,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "No access": "无访问权限",
     "Add MCP Servers": "添加 MCP 服务器",
     "Delete MCP Server": "删除 MCP 服务器",
-    "Loading MCP servers...": "正在加载 MCP 服务器...",
+    "Loading MCP servers...": "正在加载 MCP 服务器……",
     "MCP Servers Disabled": "MCP 服务器已禁用",
     "Refresh MCP servers": "刷新 MCP 服务器",
     "Search MCP servers by name": "按名称搜索 MCP 服务器",
     "Search for MCP servers to add to your configuration": "搜索要添加到配置中的 MCP 服务器",
     "No MCP servers yet. Use Add to browse the store.": "还没有 MCP 服务器。点击添加以浏览商店。",
-    "Use Add MCP to browse the store.": "使用「添加 MCP」浏览商店。",
+    "Use Add MCP to browse the store.": "使用“添加 MCP”浏览商店。",
     "Ask the agent to diagnose and fix this server": "让智能体诊断并修复此服务器",
     "Delete server": "删除服务器",
     "This MCP server can no longer be configured.": "此 MCP 服务器已无法配置。",
@@ -2525,13 +2650,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "No pinned conversations": "没有置顶的对话",
     "No conversations found": "未找到对话",
     "No matching conversations": "没有匹配的对话",
-    "Loading conversations...": "正在加载对话...",
+    "Loading conversations...": "正在加载对话……",
     "Search conversations with": "搜索对话：",
-    "Search conversations, commands, and code...": "搜索对话、命令和代码...",
-    "Search tasks...": "搜索任务...",
-    "Search automations...": "搜索自动化...",
-    "Search file contents...": "搜索文件内容...",
-    "Search in document...": "在文档中搜索...",
+    "Search conversations, commands, and code...": "搜索对话、命令和代码……",
+    "Search tasks...": "搜索任务……",
+    "Search automations...": "搜索自动化……",
+    "Search file contents...": "搜索文件内容……",
+    "Search in document...": "在文档中搜索……",
     "No more older messages": "没有更早的消息了",
     "The conversation was compacted to fit within the context window.": "为适配上下文窗口，该对话已被压缩。",
     "The conversation was compacted while generating this response.": "生成此回复时，该对话已被压缩。",
@@ -2553,8 +2678,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Start Automation": "启动自动化",
     "This automation is currently stopped. Events and stdout streams will appear here once started.": "此自动化当前已停止。启动后，事件和标准输出流将显示在此处。",
     "This extension is currently stopped. Events and stdout streams will appear here once started.": "此扩展当前已停止。启动后，事件和标准输出流将显示在此处。",
-    "Prompt to execute on schedule...": "要按计划执行的提示词...",
-    "Prompt to run when triggered...": "触发时要运行的提示词...",
+    "Prompt to execute on schedule...": "要按计划执行的提示词……",
+    "Prompt to run when triggered...": "触发时要运行的提示词……",
     "Not suitable for Best-of-N": "不适合 Best-of-N",
     "This prompt is straightforward and does not need alternative comparisons.": "此提示词较为直接，无需进行备选方案比较。",
     "Submit & Reroll": "提交并重新生成",
@@ -2624,7 +2749,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Go Forward in Pane": "在窗格中前进",
     "Reset NUX": "重置新手引导",
     "Reset State": "重置状态",
-    "Reset zoom (0)": "重置缩放 (0)",
+    "Reset zoom (0)": "重置缩放（0）",
     "Reload Window": "重新加载窗口",
     "Reload": "重新加载",
     "Open Trajectory Debug View": "打开轨迹调试视图",
@@ -2667,7 +2792,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Add label": "添加标签",
     "Add label for": "添加标签：",
     "Add files": "添加文件",
-    "Add a message...": "添加消息...",
+    "Add a message...": "添加消息……",
     "Add screenshot to conversation": "添加截图到对话",
     "Audio file size exceeds 20MB limit": "音频文件大小超过 20MB 上限",
     "Text file size exceeds 1MB limit": "文本文件大小超过 1MB 上限",
@@ -2824,7 +2949,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Preview is not available for this file type.": "此文件类型不支持预览。",
     "Reopen Closed Tab": "重新打开已关闭的标签页",
     "Table options": "表格选项",
-    "Target text in PDF...": "在 PDF 中查找文本...",
+    "Target text in PDF...": "在 PDF 中查找文本……",
     "View site information": "查看站点信息",
     "Your connection to this site is not secure": "你与该网站的连接不安全",
     "A shell setup script run before every command the agent executes in this project. Overrides the global script.": "在智能体于本项目中执行每条命令之前运行的 Shell 初始化脚本。会覆盖全局脚本。",
@@ -2845,7 +2970,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Cog Workspace (Do not use for PII/NTK data)": "Cog 工作区（不要用于存放 PII/NTK 数据）",
     "Comment on the plan before your agent starts, and get a walkthrough when it finishes.": "在智能体开始前为计划添加评论，完成后可获得完整讲解。",
     "Commit": "提交",
-    "Connect an account so the agent can use this app.": "连接账户，以便智能体可以使用此应用。",
+    "Connect an account so the agent can use this app.": "连接账号，以便智能体可以使用此应用。",
     "Could not create Cog workspace": "无法创建 Cog 工作区",
     "Created a new branch on GitHub.": "已在 GitHub 上创建新分支。",
     "Created a new branch on Origin.": "已在 Origin 上创建新分支。",
@@ -2855,7 +2980,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Describe what you want. Your agent plans and builds it, and brings in other agents when needed.": "描述你的需求。你的智能体会规划并构建它，并在需要时引入其他智能体。",
     "Dev mode: Localhost server automatically detected": "开发模式：已自动检测到本地服务器",
     "Enable fine-grained GitHub permissions and define the org, repository, and resource-level access the agent is allowed to use.": "启用 GitHub 细粒度权限，并定义智能体允许使用的组织、仓库和资源级访问权限。",
-    "Enter a prompt for the agent to run...": "输入要运行智能体的提示词...",
+    "Enter a prompt for the agent to run...": "输入要运行智能体的提示词……",
     "Enter workspace name (e.g., my-cog-feature)": "输入工作区名称（例如 my-cog-feature）",
     "Enter workspace name (e.g., my-feature)": "输入工作区名称（例如 my-feature）",
     "Enterprise": "企业版",
@@ -2878,14 +3003,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Insufficient AI Credits": "AI 点数不足",
     "Managed by Enterprise Gateway": "由企业网关管理",
     "No matching flags": "没有匹配的标志",
-    "No models are available for your current project or account. Please check your project settings and IAM permissions.": "当前项目或账户没有可用的模型。请检查项目设置和 IAM 权限。",
+    "No models are available for your current project or account. Please check your project settings and IAM permissions.": "当前项目或账号没有可用的模型。请检查项目设置和 IAM 权限。",
     "Optional branch or ref used when creating a new Cog workspace (defaults to main if unset).": "创建新的 Cog 工作区时使用的可选分支或 ref（未设置时默认为 main）。",
     "Permission Details": "权限详情",
     "Proceed with Plan": "继续执行计划",
     "Purchase Credits": "购买 AI 点数",
     "Remount workspace": "重新挂载工作区",
     "Search flags": "搜索标志",
-    "See Plans": "查看计划",
+    "See Plans": "查看方案",
     "Select the workspace type that will be used for new conversations started with the New Workspace option.": "选择工作区类型，该类型将用于通过“新建工作区”选项开始的新对话。",
     "Simulate a different host (Electron, desktop or mobile Web, Extension, remote control, or installed PWA).": "模拟不同的宿主环境（Electron、桌面端或移动网页端、扩展、远程控制或已安装的 PWA）。",
     "Simulate a different user cohort (Google, External, Enterprise).": "模拟不同的用户群体（Google、外部、企业）。",
@@ -2901,22 +3026,22 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Use full Git clones for Best of N": "为 Best-of-N 使用完整 Git 克隆",
     "Use full VCS clones for Best of N": "为 Best-of-N 使用完整 VCS 克隆",
     "VCS used when creating a new workspace, including workspaces generated based off your initial prompt.": "创建新工作区时使用的 VCS，包括基于初始提示词生成的工作区。",
-    "When enabled, the agent will include default customizations, including default skills.": "启用后，智能体将包含默认定制内容，包括默认技能。",
+    "When enabled, the agent will include default customizations, including default skills.": "启用后，智能体将包含默认自定义项，包括默认技能。",
     "When enabled, the values below replace the auto-detected OS, host, and user type used for feature gating.": "启用后，以下取值将替换自动检测到的操作系统、主机和用户类型（用于功能门控）。",
     "Why are you opting out of auto-triggered Best-of-N?": "你为什么选择退出自动触发的 Best-of-N？",
     "Work in a CitC workspace.": "在 CitC 工作区中工作。",
     "Work in a Cog workspace.": "在 Cog 工作区中工作。",
     "Work in an ABFS workspace.": "在 ABFS 工作区中工作。",
     "Your information (for example, passwords or credit card numbers) is private when it is sent to this site.": "你的信息（例如密码或信用卡号）在发送到该网站时属于私密信息。",
-    "(Optional) Tell us more or type your reason...": "（可选）告诉我们更多，或输入你的原因...",
+    "(Optional) Tell us more or type your reason...": "（可选）告诉我们更多，或输入你的原因……",
     "(empty)": "（空）",
     "// Greet a user by name": "// 按名称向用户问好",
     "A label for this computer when you connect from another device. Changing it reconnects.": "从其他设备连接时用于标识本机的名称。更改后会重新连接。",
     "A nickname for identifying this application in the companion website. Changing this will restart the connection.": "在配套网站中用于标识本应用的昵称。更改后连接会重启。",
     "ALIAS": "别名",
     "Aborted due to condition callback returning false.": "已中止，原因是条件回调返回 false。",
-    "Accounts": "账户",
-    "Add Shortcut": "添加快捷方式",
+    "Accounts": "账号",
+    "Add Shortcut": "添加快捷键",
     "Added (Staged)": "已添加（已暂存）",
     "Address CLs needing attention": "处理需要关注的 CL",
     "Admin escalation": "管理员提权",
@@ -2930,7 +3055,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Archive / Restore": "归档 / 恢复",
     "Ask about your code or any topic, get clear answers.": "就你的代码或任何话题提问，获得清晰的答案。",
     "Authenticate": "身份验证",
-    "Authenticating...": "正在验证身份...",
+    "Authenticating...": "正在验证身份……",
     "Authentication expired": "身份验证已过期",
     "Auto (detected)": "自动（已检测）",
     "Automatically decide if commands run.": "自动判断命令是否运行。",
@@ -2956,7 +3081,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Check pending conversations in the last 3 days that require action from me.": "检查最近 3 天内待处理且需要我采取行动的对话。",
     "Clear & concise": "清晰简洁",
     "Click to view or edit comment": "点击查看或编辑评论",
-    "Close (Esc)": "关闭 (Esc)",
+    "Close (Esc)": "关闭（Esc）",
     "Cloud": "云端",
     "Commands and files these agents can use.": "这些智能体可使用的命令和文件。",
     "Comments": "评论",
@@ -2976,7 +3101,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Cut": "剪切",
     "Daily": "每日",
     "Declaration": "声明",
-    "Default (Mendel)": "默认 (Mendel)",
+    "Default (Mendel)": "默认（Mendel）",
     "Delete All Remote Agents Data": "删除所有远程智能体数据",
     "Delete All Remote Agents Data?": "删除所有远程智能体数据？",
     "Determines the markup language of the output.": "确定输出内容的标记语言。",
@@ -2995,18 +3120,18 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Drag to resize, double-click to reset": "拖动调整大小，双击重置",
     "Drawer": "抽屉",
     "Drive": "云端硬盘",
-    "E.g. locations/global/workforcePools...": "例如 locations/global/workforcePools...",
+    "E.g. locations/global/workforcePools...": "例如 locations/global/workforcePools……",
     "Edit Shortcut": "编辑快捷键",
     "Electron (Android Desktop)": "Electron（Android 桌面端）",
     "Electron (Desktop)": "Electron（桌面端）",
     "Electron (Gemini App)": "Electron（Gemini 应用）",
-    "Enable Demo Mode (Beta)": "启用演示模式 (Beta)",
+    "Enable Demo Mode (Beta)": "启用演示模式（Beta）",
     "Enable New Themes": "启用新主题",
-    "Enter authorization code...": "输入授权码...",
-    "Enter device name...": "输入设备名称...",
-    "Enter project name...": "输入项目名称...",
+    "Enter authorization code...": "输入授权码……",
+    "Enter device name...": "输入设备名称……",
+    "Enter project name...": "输入项目名称……",
     "Enter the configuration values this MCP server needs. Saving restarts the server with them.": "输入此 MCP 服务器所需的配置值。保存后将使用这些配置重启服务器。",
-    "Enter tool name or server...": "输入工具名称或服务器...",
+    "Enter tool name or server...": "输入工具名称或服务器……",
     "Error:": "错误：",
     "Errors": "错误",
     "Europe": "欧洲",
@@ -3045,7 +3170,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Gemini 3 Pro Image": "Gemini 3 Pro Image",
     "Gemini 3.1 Flash Image": "Gemini 3.1 Flash Image",
     "Generations": "生成记录",
-    "Getting scripts...": "正在获取脚本...",
+    "Getting scripts...": "正在获取脚本……",
     "Getting started with Google Antigravity": "开始使用 Google Antigravity",
     "Goals": "目标",
     "Google (internal)": "Google（内部）",
@@ -3123,7 +3248,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Refreshed credentials for all automations.": "已刷新所有自动化的凭据。",
     "Remote Agents Data": "远程智能体数据",
     "Cloud Agents Data": "云端智能体数据",
-    "Remove Shortcut": "移除快捷方式",
+    "Remove Shortcut": "移除快捷键",
     "Renamed": "已重命名",
     "Render display math flush left.": "将行间公式顶格左对齐显示。",
     "Render display math in leqno style (left-justified tags).": "以 leqno 风格渲染行间公式（标签左对齐）。",
@@ -3178,7 +3303,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Trajectory Debug View": "轨迹调试视图",
     "Tuesday": "星期二",
     "Type": "类型",
-    "Type absolute path or navigate folders...": "输入绝对路径或浏览文件夹...",
+    "Type absolute path or navigate folders...": "输入绝对路径或浏览文件夹……",
     "UI Extensions": "UI 扩展",
     "Unauthenticated": "未认证",
     "Undercommunicated": "沟通不足",
@@ -3215,8 +3340,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Windows": "Windows",
     "Zephyr": "Zephyr",
     "Zoom": "缩放",
-    "Zoom in (+)": "放大 (+)",
-    "Zoom out (-)": "缩小 (-)",
+    "Zoom in (+)": "放大（+）",
+    "Zoom out (-)": "缩小（-）",
     "main (or e.g., sc-dev, sc-release)": "main（例如 sc-dev、sc-release）",
     "Accessibility": "无障碍",
     "Delete all recordings?": "删除所有录音？",
@@ -3240,7 +3365,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Browse rules": "浏览规则",
     "Browser Use": "浏览器使用",
     "Connect GitHub": "连接 GitHub",
-    "Connect an account so the agent can run automations.": "连接账户，以便智能体运行自动化。",
+    "Connect an account so the agent can run automations.": "连接账号，以便智能体运行自动化。",
     "Context and Quota Indicator": "上下文与配额指示器",
     "Controls permissions for remote conversations.": "控制远程对话的权限。",
     "Conversation limit reached": "已达到对话数量上限",
@@ -3266,7 +3391,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Folder where files downloaded in the built-in browser are saved.": "在内置浏览器中下载的文件所保存的文件夹。",
     "Folder where files downloaded in the built-in browser are saved": "在内置浏览器中下载的文件所保存的文件夹",
     "Google Search": "Google 搜索",
-    "Remove from history (Shift+Delete)": "从历史记录中移除 (Shift+Delete)",
+    "Remove from history (Shift+Delete)": "从历史记录中移除（Shift+Delete）",
     "Website": "网站",
     "You're viewing a blank page": "你正在查看一个空白页面",
     "You're viewing a local or shared file": "你正在查看本地或共享文件",
@@ -3309,7 +3434,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Change model": "更改模型",
     "Close Tabs to the Left": "关闭左侧标签页",
     "Enter to Send": "回车发送",
-    "Extension (Antigravity IDE)": "扩展 (Antigravity IDE)",
+    "Extension (Antigravity IDE)": "扩展（Antigravity IDE）",
     "Failed to send side question": "发送侧边提问失败",
     "Failed to start side question": "启动侧边提问失败",
     "For example: Morning bug summary": "例如：早间缺陷汇总",
@@ -3354,7 +3479,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Full interface for coding, developer tools, and managing agents.": "涵盖编程、开发者工具与智能体管理的完整界面。",
     "Chat Layout": "对话布局",
     "Fill": "铺满",
-    "Search shortcuts...": "搜索快捷键...",
+    "Search shortcuts...": "搜索快捷键……",
     "Search shortcuts": "搜索快捷键",
     "Configure allowed and denied URLs for the browser subagent (invoked with /browser). Requires Google Chrome.": "配置浏览器子智能体（通过 /browser 调用）允许和拒绝访问的 URL。需要 Google Chrome。",
     "Configure allowed and denied URLs for the browser subagent (invoked with /browser). Requires Google Chrome": "配置浏览器子智能体（通过 /browser 调用）允许和拒绝访问的 URL。需要 Google Chrome",
@@ -3412,40 +3537,40 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Create a real-time voice agent using the Gemini Live API and non-blocking function calling": "使用 Gemini Live API 和非阻塞函数调用创建实时语音智能体",
     "Migrate my project from client.models.generate_content to the Interactions API": "将我的项目从 client.models.generate_content 迁移至 Interactions API",
     "Help me set up a new Google Cloud project, link billing, and configure local authentication.": "帮我设置一个新的 Google Cloud 项目，关联结算并配置本地身份验证。",
-    "Configure Application Default Credentials (ADC) and IAM permissions for my local development environment.": "为我的本地开发环境配置应用默认凭据 (ADC) 和 IAM 权限。",
+    "Configure Application Default Credentials (ADC) and IAM permissions for my local development environment.": "为我的本地开发环境配置应用默认凭据（ADC）和 IAM 权限。",
     "Search official Google Cloud documentation using Developer Knowledge and validate my gcloud CLI commands.": "使用 Developer Knowledge 检索官方 Google Cloud 文档并验证我的 gcloud CLI 命令。",
-    "Search and retrieve official documentation across Google Cloud, Gemini, Android, Firebase, Flutter, and Web. Requires Google Cloud credentials (ADC) or an API key.": "检索 Google Cloud、Gemini、Android、Firebase、Flutter 与 Web 的官方文档。需要 Google Cloud 凭据 (ADC) 或 API 密钥。",
+    "Search and retrieve official documentation across Google Cloud, Gemini, Android, Firebase, Flutter, and Web. Requires Google Cloud credentials (ADC) or an API key.": "检索 Google Cloud、Gemini、Android、Firebase、Flutter 与 Web 的官方文档。需要 Google Cloud 凭据（ADC）或 API 密钥。",
     "Google Cloud guidance for coding agents: first-project onboarding, authentication and credential selection, and safety-critical validation for gcloud CLI commands. Includes the Google Developer Knowledge MCP server for grounded, up-to-date Google Cloud documentation.": "面向编码智能体的 Google Cloud 指南：新手项目上手、身份验证与凭据选择，以及针对 gcloud CLI 命令的高安全性校验。内置 Google Developer Knowledge MCP 服务器，提供权威、最新的一手 Google Cloud 文档。",
     "Connect to your managed Looker MCP server to explore data, run saved Looks, build dashboards, and validate LookML.": "连接到你的托管 Looker MCP 服务器以探索数据、运行保存的 Look、构建仪表板并验证 LookML。",
     "Accept payments and grow your business. Stripe's official MCP server enables AI agents to manage customers, products, prices, payment links, invoices, subscriptions, and refunds, as well as search Stripe documentation.": "接受在线付款并拓展业务。Stripe 官方 MCP 服务器让 AI 智能体能够管理客户、产品、价格、支付链接、发票、订阅与退款，并能检索 Stripe 官方开发文档。",
-    "Add Auth0 authentication to any app: login, MFA, SSO, Organizations, RBAC, custom domains, and branding. Debug auth errors and migrate from other providers.": "为任意应用接入 Auth0 身份验证：登录、多因素认证 (MFA)、单点登录 (SSO)、组织机构管理、基于角色的访问控制 (RBAC)、自定义域名与品牌定制。调试认证错误并支持从其他提供商平滑迁移。",
+    "Add Auth0 authentication to any app: login, MFA, SSO, Organizations, RBAC, custom domains, and branding. Debug auth errors and migrate from other providers.": "为任意应用接入 Auth0 身份验证：登录、多因素认证（MFA）、单点登录（SSO）、组织机构管理、基于角色的访问控制（RBAC）、自定义域名与品牌定制。调试认证错误并支持从其他提供商平滑迁移。",
     "Build and deploy Base44 full-stack apps: CLI project management, JavaScript/TypeScript SDK development, and production troubleshooting skills.": "构建与部署 Base44 全栈应用：提供 CLI 项目管理、JavaScript/TypeScript SDK 开发以及生产环境故障排查技能。",
     "Give your agent a real browser: navigate, click, type, screenshot, and extract data from any site, locally or on Browserbase cloud browsers.": "为你的智能体配备真实浏览器：在本地或 Browserbase 云端浏览器中，对任意网站执行页面导航、点击、输入、截屏并提取数据。",
     "Create, edit, review, resize, and brand-check Canva designs with the Canva MCP server.": "通过 Canva MCP 服务器创建、编辑、审查、调整尺寸并进行品牌一致性校验。",
     "AI-powered code review and review-comment autofix, powered by CodeRabbit.": "由 CodeRabbit 驱动的 AI 智能代码审查与审查意见自动修复工具。",
     "Up-to-date documentation lookup. Pull version-specific documentation and code examples directly from source repositories into your LLM context.": "最新文档实时查询。直接从源码仓库提取特定版本的文档与代码示例并注入大模型上下文。",
     "Use the official CrowdStrike-hosted MCP server to work across Falcon: detections, cases, threat intel, SIEM, hosts, vulnerabilities, cloud, and more.": "使用官方 CrowdStrike 托管的 MCP 服务器跨 Falcon 平台协同工作：涵盖威胁检测、安全事件、威胁情报、SIEM、主机、漏洞管理与云安全等。",
-    "Databricks skills for the CLI, Apps, Lakebase, Model Serving, Lakeflow Jobs, Spark Declarative Pipelines, Declarative Automation Bundles (DABs), and classic-to-serverless migration.": "Databricks 专属技能集，支持 CLI、Apps、Lakebase、模型服务、Lakeflow 作业、Spark 声明式管道、声明式自动化捆绑包 (DAB) 以及从经典架构向无服务器架构迁移。",
+    "Databricks skills for the CLI, Apps, Lakebase, Model Serving, Lakeflow Jobs, Spark Declarative Pipelines, Declarative Automation Bundles (DABs), and classic-to-serverless migration.": "Databricks 专属技能集，支持 CLI、Apps、Lakebase、模型服务、Lakeflow 作业、Spark 声明式管道、声明式自动化捆绑包（DAB）以及从经典架构向无服务器架构迁移。",
     "Use Datadog directly in Antigravity through a preconfigured Datadog MCP server. Query logs, metrics, traces, dashboards, and more through natural conversation. This plugin is in preview.": "通过预配置的 Datadog MCP 服务器在 Antigravity 中直接使用 Datadog。通过自然语言对话查询日志、指标、链路追踪、仪表板等。该插件目前处于预览阶段。",
     "Connect Antigravity to Dropbox to search, inspect, summarize, share, collect uploads, organize folders, and clean up files with confirmation for write actions.": "将 Antigravity 连接到 Dropbox 以搜索、检查、总结、共享文件、收集上传、整理文件夹并清理文件，写入操作需要确认以保安全。",
     "Investigate production issues with real Dynatrace data: problems and root causes, logs, metrics, traces, and vulnerabilities, via skills and the MCP server.": "利用真实的 Dynatrace 生产数据排查线上故障：通过技能与 MCP 服务器分析问题与根因、查询日志、指标、链路追踪与安全漏洞。",
-    "Packaged workflows for SCA remediation, AI SAST triage, CI/CD posture, malware response, findings review, Endor Labs setup, and more.": "开箱即用的安全工作流，支持软件成分分析 (SCA) 修复、AI 静态分析 (SAST) 分流、CI/CD 安全基线态势、恶意软件响应、安全审计结果审查及 Endor Labs 配置等。",
+    "Packaged workflows for SCA remediation, AI SAST triage, CI/CD posture, malware response, findings review, Endor Labs setup, and more.": "开箱即用的安全工作流，支持软件成分分析（SCA）修复、AI 静态分析（SAST）分流、CI/CD 安全基线态势、恶意软件响应、安全审计结果审查及 Endor Labs 配置等。",
     "Turn Figma designs into production code, map components with Code Connect, and create or edit Figma files in Antigravity.": "将 Figma 设计稿转化为生产级代码，利用 Code Connect 映射组件，并在 Antigravity 中直接创建或编辑 Figma 设计文件。",
     "Build and debug pipelines, manage deployments, investigate security findings, and operate Harness with connected tools and reusable workflow skills.": "构建与调试发布管道、管理应用部署、审查安全检测结果，并通过连接的工具与可复用工作流技能操作 Harness 平台。",
     "Search Intercom conversations, contacts, and companies, spot support trends, and install the Intercom Messenger with secure identity verification.": "搜索 Intercom 对话、联系人与公司信息，发现客户支持趋势，并安装带有安全身份验证的 Intercom Messenger。",
     "Connect your agent to invideo's AI-native video editor. It trims, grades and mixes on a real timeline while you watch every change land.": "将你的智能体连接到 invideo AI 原生视频编辑器。它在真实的时间线上进行裁剪、调色与混音，实时呈现每一次变动的视觉效果。",
     "Search the web and read any page as clean markdown with Keenable, a search engine built for AI agents. Keyless: no signup or API key needed.": "通过专为 AI 智能体打造的 Keenable 搜索引擎搜索网络并将任意网页转换为整洁的 Markdown。免密开箱即用：无需注册或填写 API 密钥。",
-    "Ask a question of the live web and get a table back. Keenable SELECT runs many searches, reads the pages and extracts the fields you need in one call. Sign in with a Keenable account.": "对实时网络提问并获得结构化表格返回结果。Keenable SELECT 执行多重检索、解析页面并在单次调用中提取所需字段。需要登录 Keenable 账户。",
+    "Ask a question of the live web and get a table back. Keenable SELECT runs many searches, reads the pages and extracts the fields you need in one call. Sign in with a Keenable account.": "对实时网络提问并获得结构化表格返回结果。Keenable SELECT 执行多重检索、解析页面并在单次调用中提取所需字段。需要登录 Keenable 账号。",
     "Create, run and debug Leapwork Play tests and runlists, build agents, and hand work to Play's AI workflows, right from Antigravity.": "在 Antigravity 中直接创建、运行和调试 Leapwork Play 测试与运行列表，构建自动化测试智能体并无缝交接给 Play AI 工作流。",
     "The product development system for teams and agents. Manage issues, projects, and documents across your Linear workspace from Antigravity.": "面向团队与智能体的现代产品研发系统。在 Antigravity 中跨 Linear 工作区统一管理议题、项目与文档。",
     "Give your AI agent 600,000+ real app screens, and the skills to use them. Includes the Mobbin MCP and a skill that redesigns your screen from patterns real apps ship, in your own design system, with the references behind every change.": "为你的 AI 智能体配备 600,000+ 真实应用界面资产及其使用技能。内置 Mobbin MCP，能基于成熟上线应用的设计模式，在你的设计规范下重构界面，并附带每一次改动的参考来源。",
     "Plan and track work in monday.com from Antigravity: create, update and assign items, write docs, and build forms that turn requests into items.": "在 Antigravity 中规划与追踪 monday.com 工作任务：创建、更新与分派工作项，编写文档，并构建能将需求快速转换为任务的表单。",
     "Official Antigravity plugin for MongoDB Atlas (hosted MCP Server + Skills). Connect to the MongoDB-hosted Atlas MCP server, explore data, manage collections, optimize queries, generate reliable code, implement best practices, develop advanced features, and more.": "MongoDB Atlas 官方 Antigravity 插件（托管 MCP 服务器 + 技能）。连接到 MongoDB 官方托管的 Atlas MCP 服务器，探索数据、管理集合、优化查询、生成高可靠代码、践行最佳实践并开发高级特性。",
-    "Agent skills for Neo4j graph database — write Cypher queries, design graph models, use drivers, run imports, build GraphRAG pipelines, run GDS algorithms, and manage Aura instances.": "Neo4j 图数据库智能体技能——编写 Cypher 查询、设计图谱模型、调用驱动、执行数据导入、构建 GraphRAG 管道、运行图数据科学 (GDS) 算法并管理 Aura 云实例。",
+    "Agent skills for Neo4j graph database — write Cypher queries, design graph models, use drivers, run imports, build GraphRAG pipelines, run GDS algorithms, and manage Aura instances.": "Neo4j 图数据库智能体技能——编写 Cypher 查询、设计图谱模型、调用驱动、执行数据导入、构建 GraphRAG 管道、运行图数据科学（GDS）算法并管理 Aura 云实例。",
     "Build and deploy on Netlify: functions, edge functions, blobs, database, identity, forms, image CDN, caching, and AI Gateway, plus the Netlify MCP server.": "在 Netlify 上构建与部署应用：涵盖函数计算、边缘函数、Blob 存储、数据库、身份认证、表单处理、图像 CDN、缓存优化及 AI Gateway，并内置 Netlify MCP 服务器。",
     "Connect Antigravity to your Notion workspace with the Notion MCP server, plus skills for research, documentation, meeting prep, specs, trackers, and project updates.": "通过 Notion MCP 服务器将 Antigravity 连接到你的 Notion 工作区，并提供用于调研、文档编写、会议准备、产品规范、跟踪器与项目更新的技能。",
     "Create and send proposals, quotes, and contracts for e-signature. Track signing progress and identify documents that need follow-up.": "创建并发送用于电子签名的方案建议书、报价单与合同。实时跟踪签署进度并识别需要跟进的文档。",
-    "Search the live web and fetch page content with Parallel's hosted MCP server. Free access with no Parallel account, API key, or Parallel CLI required.": "通过 Parallel 托管的 MCP 服务器搜索实时网络并抓取页面正文内容。免费使用，无需 Parallel 账户、API 密钥或命令行工具。",
+    "Search the live web and fetch page content with Parallel's hosted MCP server. Free access with no Parallel account, API key, or Parallel CLI required.": "通过 Parallel 托管的 MCP 服务器搜索实时网络并抓取页面正文内容。免费使用，无需 Parallel 账号、API 密钥或命令行工具。",
     "Agent plugin for PingOne multi-tenant. Includes skills and a remote MCP server that lets AI agents configure and monitor your PingOne environments.": "PingOne 多租户智能体插件。包含技能与远程 MCP 服务器，允许 AI 智能体配置并监控你的 PingOne 身份安全环境。",
     "Equip Antigravity with specialized Postman skills for the complete API lifecycle. Discover, design, test, document, mock, monitor, and improve APIs through agent-friendly, filesystem-first workflows.": "为 Antigravity 配备覆盖 API 全生命周期的专业 Postman 技能。通过对智能体友好且以文件系统优先的工作流发现、设计、测试、编写文档、Mock、监控与持续改进 API。",
     "Set up Qodo, explore code and repository history, review local changes, and resolve pull-request findings directly from Antigravity.": "配置 Qodo，在 Antigravity 中直接探索代码与仓库提交历史、审查本地更改并高效处理 Pull Request 审查意见。",
@@ -3460,7 +3585,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Unity's official plugin for Antigravity, with curated skills for game development, monetization, and performance optimization.": "Unity 官方 Antigravity 插件，精选面向游戏开发、商业化变现与性能调优的专属技能。",
     "Build and deploy web apps and AI agents on Vercel with skills for Next.js, AI SDK, and cloud services, plus the official Vercel MCP server.": "在 Vercel 上构建并部署 Web 应用与 AI 智能体，提供 Next.js、AI SDK 与云服务技能，内置官方 Vercel MCP 服务器。",
     "Investigate files, URLs, domains and IP addresses with VirusTotal threat intelligence, analysis and submission recovery.": "利用 VirusTotal 威胁情报、深度分析与样本检测追踪，全面调查可疑文件、URL、域名及 IP 地址安全威胁。",
-    "Search and read your Wispr Flow meeting notes, transcripts, scratchpad notes, and calendar events. Read-only access to your own account.": "搜索并阅读你的 Wispr Flow 会议笔记、语音转写文本、速记便签与日历日程。对你的个人账户提供安全的只读访问。",
+    "Search and read your Wispr Flow meeting notes, transcripts, scratchpad notes, and calendar events. Read-only access to your own account.": "搜索并阅读你的 Wispr Flow 会议笔记、语音转写文本、速记便签与日历日程。对你的个人账号提供安全的只读访问。",
     "Build Wix apps and headless sites, and manage Wix stores, bookings, CMS and more, with Wix CLI skills and the official Wix MCP server.": "通过 Wix CLI 技能与官方 Wix MCP 服务器构建 Wix 应用与 Headless 网站，轻松管理 Wix 电商商店、预约排期、CMS 内容系统等。",
     "Build, publish, and manage WordPress.com and Jetpack-connected sites. Draft posts, edit blocks, check traffic stats, moderate comments, and manage plugins.": "构建、发布与管理 WordPress.com 及已连接 Jetpack 的站点。起草文章、编辑 Gutenberg 区块、查看访问统计、审核评论并管理插件。",
     "Connect 9,000+ apps to your AI workflow. Discover, enable, and execute Zapier actions and workflows directly from your client.": "将 9,000+ 款应用程序连接到你的 AI 工作流。直接在客户端中发现、启用并执行 Zapier 自动化动作与工作流。",
@@ -3473,18 +3598,18 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Configure built-in browser, link opening, and browser subagent preferences": "配置内置浏览器、链接打开方式以及浏览器子智能体偏好设置",
     "Manage project folders and settings.": "管理项目文件夹与设置。",
     "Manage project folders and settings": "管理项目文件夹与设置",
-    "Connect to Host...": "连接到主机...",
+    "Connect to Host...": "连接到主机……",
     "Connect to Host": "连接到主机",
-    "Connect to SSH Host...": "连接到 SSH 主机...",
+    "Connect to SSH Host...": "连接到 SSH 主机……",
     "Connect to SSH Host": "连接到 SSH 主机",
     "Recent Hosts": "最近的主机",
-    "Configure SSH Hosts...": "配置 SSH 主机...",
+    "Configure SSH Hosts...": "配置 SSH 主机……",
     "Configure SSH Hosts": "配置 SSH 主机",
-    "Add New SSH Host...": "添加新的 SSH 主机...",
+    "Add New SSH Host...": "添加新的 SSH 主机……",
     "Remote - SSH": "远程 - SSH",
     "Stop SSH server": "停止 SSH 服务端",
     "Stop Server": "停止服务端",
-    "Reconnecting…": "正在重新连接…",
+    "Reconnecting…": "正在重新连接……",
     "Reconnect": "重新连接",
     "SSH Remote": "SSH 远程",
     "SSH Configuration": "SSH 配置",
@@ -3502,7 +3627,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Summarize my unread emails from today": "总结我今天的未读邮件",
     "Draft a reply to the latest thread about launch readiness": "起草一份关于发布就绪状态最新会话的回复",
     "Find emails with attachments from last week": "查找上周带有附件的电子邮件",
-    "Run your Gmail inbox. Search and summarize threads, draft replies, organize labels, and send messages with your approval.": "管理您的 Gmail 收件箱。搜索并总结邮件会话、起草回复、整理标签，并在经您批准后发送邮件。",
+    "Run your Gmail inbox. Search and summarize threads, draft replies, organize labels, and send messages with your approval.": "管理你的 Gmail 收件箱。搜索并总结邮件会话、起草回复、整理标签，并在经你批准后发送邮件。",
     "Read, search, send, and manage Gmail messages, drafts, labels, and emoji reactions using a Go CLI. Use when reading emails, searching inbox, sending messages, reacting to messages with emoji, managing drafts, forwarding, checking vacation responder, managing labels, downloading attachments, or decoding mail.google.com Web UI URLs. Don't use for Google Chat messages or Calendar invites.": "使用 Go CLI 阅读、搜索、发送和管理 Gmail 邮件、草稿、标签和表情反应。用于阅读邮件、搜索收件箱、发送邮件、使用表情回复、管理草稿、转发、检查自动回复设置、管理标签、下载附件或解析 mail.google.com Web UI 网址。请勿用于 Google Chat 消息或日历邀请。",
     "Build applications and shell workflows with the Gemini Interactions API, Decisions API, Live API, and Gemini API CLI, including text, image, video, and speech generation, managed agents, and real-time multimodal streaming.": "借助 Gemini Interactions API、Decisions API、Live API 以及 Gemini API CLI 构建应用程序与终端工作流，涵盖文本、图像、视频和语音生成、托管智能体以及实时多模态流式传输。",
     "Develop ideas with context and review documents with fresh eyes.": "结合上下文深入拓展构想，以全新视角审阅文档。",
@@ -3530,7 +3655,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Ask Grafana Assistant why checkout latency is spiking right now": "向 Grafana Assistant 询问为何结账延迟此时出现激增",
     "Investigate errors from the latest deployment": "排查最近一次部署出现的错误",
     "Summarize active incidents and related alerts": "汇总进行中的突发事件和相关告警",
-    "The AI notepad for meetings. Connect to your meeting history and use your conversation context to get things done.": "专为会议打造的 AI 记事本。连接您的会议历史，借助对话上下文高效完成各项任务。",
+    "The AI notepad for meetings. Connect to your meeting history and use your conversation context to get things done.": "专为会议打造的 AI 记事本。连接你的会议历史，借助对话上下文高效完成各项任务。",
     "What did we decide in my meetings this week?": "我们本周的会议上都做出了哪些决定？",
     "What action items came out of my last meeting?": "我上次会议产生了哪些待办行动项？",
     "Summarize what my team discussed about this project": "总结我的团队关于该项目讨论的内容",
@@ -3538,7 +3663,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Run the extensions skill": "运行扩展技能",
     "What incidents are open right now?": "当前有哪些未关闭的突发事件？",
     "Who's on call this week?": "本周谁值班？",
-    "Real salaries and company levels from Levels.fyi: check if an offer is fair, compare offers, find jobs with pay shown and add your own salary.": "来自 Levels.fyi 的真实薪资与职级体系：评估 Offer 是否公允、对比多份 Offer、寻找标明薪资的职位并提交您的薪酬数据。",
+    "Real salaries and company levels from Levels.fyi: check if an offer is fair, compare offers, find jobs with pay shown and add your own salary.": "来自 Levels.fyi 的真实薪资与职级体系：评估 Offer 是否公允、对比多份 Offer、寻找标明薪资的职位并提交你的薪酬数据。",
     "I'm a Google L5 in Seattle making $190k base and $120k stock a year. Am I underpaid?": "我是西雅图的 Google L5，底薪 19 万美元，股票每年 12 万美元。我的薪酬偏低吗？",
     "I have a Stripe offer: $210k base, $400k RSUs over 4 years. Is it good?": "我拿到了 Stripe 的 Offer：底薪 21 万美元，4 年 40 万美元 RSU。这个待遇好吗？",
     "Find remote product manager jobs that pay at least $200k base.": "寻找底薪至少 20 万美元的远程产品经理职位。",
@@ -3556,35 +3681,35 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "See Activity": "查看活动记录",
     "Get More AI Credits": "获取更多 AI 点数",
     "Toggle Word Wrap": "切换自动换行",
-    "Connect to SSH Host…": "连接到 SSH 主机…",
-    "Stop SSH Server…": "停止 SSH 服务器…",
+    "Connect to SSH Host…": "连接到 SSH 主机……",
+    "Stop SSH Server…": "停止 SSH 服务器……",
     "Switch to This Computer": "切换到本机",
     "Back 5s (←)": "后退 5 秒（←）",
     "Forward 5s (→)": "前进 5 秒（→）",
     "Comment": "评论",
     "Environments": "环境",
-    "Custom…": "自定义…",
+    "Custom…": "自定义……",
     "Developer: Reset Onboarding": "开发者：重置新手引导",
     "Developer: Reset NUX": "开发者：重置 NUX",
     "1. Accessibility": "1. 辅助功能",
     "2. Screen Recording": "2. 屏幕录制",
     "Browser downloads": "浏览器下载",
     "No coordinators": "无协调器",
-    "SSH Host…": "SSH 主机…",
+    "SSH Host…": "SSH 主机……",
     "Recent": "最近",
-    "Starting the conversation…": "正在开始对话…",
-    "Resolving link…": "正在解析链接…",
+    "Starting the conversation…": "正在开始对话……",
+    "Resolving link…": "正在解析链接……",
     "Google One Referral": "Google One 推荐",
     "Project 4K interface without developer tooling.": "不含开发者工具的 Project 4K 界面。",
     "The full developer experience.": "完整的开发者体验。",
     "Controls whether terminal commands require your approval before running.\n\nNote: A change to this setting will only apply to new messages sent to the agent. In-progress responses will use the previous setting value.": "控制终端命令在执行前是否需要你的批准。\n\n注意：该设置的改动仅对之后发送给智能体的新消息生效，正在进行的回复仍沿用原有的设置值。",
     "Show how full the context window is next to the send button. Click it for a breakdown and to see your model quota.": "在发送按钮旁显示上下文窗口的占用情况。点击可查看明细与模型配额。",
-    "Permanently delete your remote conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.": "永久删除你的云端对话、项目、定时任务、已连接的插件与设置。桌面应用内的数据与你的 Google 账户不受影响。",
+    "Permanently delete your remote conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.": "永久删除你的云端对话、项目、定时任务、已连接的插件与设置。桌面应用内的数据与你的 Google 账号不受影响。",
     "Share your referral link with friends": "与好友分享你的推荐链接",
     "Allow/deny agent browser file downloads from specific sites.": "允许或拒绝智能体浏览器从指定网站下载文件。",
     "Logs each telemetry event to the browser's DevTools console as it fires, with the click or key that caused it. Stays on across reloads until you turn it off.": "每当遥测事件触发时，将其连同触发它的点击或按键一并输出到浏览器 DevTools 控制台。开关会保持开启，直到你手动关闭。",
     "Uploaded project files and in-chat attachments are stored on Google servers and mounted into your cloud sandbox so your agent can read and work with them.": "上传的项目文件与对话内附件会存储在 Google 服务器上，并挂载到你的云端沙盒，供智能体读取和处理。",
-    "Remove individual uploaded files or connected resources in Project Settings, or delete a project or conversation to remove its stored files.": "可在「项目设置」中移除单个已上传文件或已连接资源，也可删除项目或对话以清除其存储的文件。",
+    "Remove individual uploaded files or connected resources in Project Settings, or delete a project or conversation to remove its stored files.": "可在“项目设置”中移除单个已上传文件或已连接资源，也可删除项目或对话以清除其存储的文件。",
     "No plugin loads from this folder.": "此文件夹中的插件不会被加载。",
     "Open Blame in Code Search": "在代码搜索中查看 Blame",
     "Open in full conversation": "在完整对话中打开",
@@ -3596,7 +3721,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Try out early-stage features before they ship. These may be changed or removed at any time. These features are experimental, and we make no guarantees about performance or functionality.": "抢先体验尚未正式发布的功能。这些功能可能随时变更或移除，属于实验性功能，我们不保证其性能或可用性。",
     "Optimized for you": "为你优化",
     "Failed to export artifact": "导出产物失败",
-    "Uploading to Google Drive…": "正在上传到 Google 云端硬盘…",
+    "Uploading to Google Drive…": "正在上传到 Google 云端硬盘……",
     "Added": "已添加",
     "Untracked": "未跟踪",
     "Coordinators": "协调器",
@@ -3611,7 +3736,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Antigravity’s agents are powerful and will help you get a lot done better and faster than before, but still make sure to verify the actions taken by the agent.": "Antigravity 的智能体能力强大，能帮你比以往更快更好地完成大量工作，但仍请务必核实智能体执行的操作。",
     "Antigravity's agents are powerful and will help you get a lot done better and faster than before, but still make sure to verify the actions taken by the agent.": "Antigravity 的智能体能力强大，能帮你比以往更快更好地完成大量工作，但仍请务必核实智能体执行的操作。",
     "Sign up for newsletters, tips and tricks, and other notifications about Antigravity.": "订阅新闻通讯、使用技巧以及其他关于 Antigravity 的通知。",
-    "This service has been disabled in this account for violation of Terms of Service. Please submit an appeal to continue using this product.": "此账户因违反服务条款已被停用该服务。请提交申诉以继续使用本产品。",
+    "This service has been disabled in this account for violation of Terms of Service. Please submit an appeal to continue using this product.": "此账号因违反服务条款已被停用该服务。请提交申诉以继续使用本产品。",
     "Interrupt the agent and send immediately.": "中断智能体并立即发送。",
     "Queue until after the current turn.": "在当前轮次结束后排队。",
     "The agent never asks for confirmation before executing terminal commands (except those in the Deny list). This provides the agent with the maximum ability to operate over long periods without intervention, but also has the highest risk of the agent executing an unsafe terminal command.": "智能体在执行终端命令前不会请求确认（拒绝列表中的命令除外）。这让智能体能在长时间内以最大自主能力运行，但同时也是最高风险：智能体可能执行不安全的终端命令。",
@@ -3707,7 +3832,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Reset overrides": "重置覆盖项",
     "Reset all shortcuts to defaults": "将所有快捷键重置为默认值",
     "No keyboard shortcuts found matching your filter.": "未找到匹配筛选条件的键盘快捷键。",
-    "Press keys...": "请按下按键...",
+    "Press keys...": "请按下按键……",
     "This shortcut is reserved by browser tabs and may not trigger in Web mode. It works in the Desktop Hub or installed PWA.": "此快捷键已被浏览器标签页保留，在网页模式下可能无法触发。它在桌面客户端或已安装的 PWA 中可正常工作。",
     "Running (Dev only)": "运行中（仅开发者）",
     "Nothing is running right now": "当前没有正在运行的任务",
@@ -3738,12 +3863,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Setup script ran successfully.": "初始化脚本运行成功。",
     "Setup script failed.": "初始化脚本运行失败。",
     "Validation timed out.": "验证超时。",
-    "Signing Out...": "正在退出登录...",
+    "Signing Out...": "正在退出登录……",
     "Something went wrong": "出错了",
     "Path copied!": "路径已复制！",
     "Download files": "下载文件",
-    "Enter target...": "输入目标...",
-    "Enter your feedback here...": "在此输入你的反馈...",
+    "Enter target...": "输入目标……",
+    "Enter your feedback here...": "在此输入你的反馈……",
     "Unnamed rule": "未命名规则",
     "Untitled project": "未命名项目",
     "Robotics": "Robotics（机器人开发）",
@@ -3766,8 +3891,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "A comma-separated list like repo-a, repo-b, or * for all.": "以逗号分隔的列表（如 repo-a, repo-b），或输入 * 代表全部。",
     "e.g. jetski or *": "例如：jetski 或 *",
     "Contents": "仓库内容",
-    "Read access to code, refs, commits, and other repository contents.": "读取代码、引用 (refs)、提交记录及其他仓库内容的权限。",
-    "Issues": "议题 (Issues)",
+    "Read access to code, refs, commits, and other repository contents.": "读取代码、引用（refs）、提交记录及其他仓库内容的权限。",
+    "Issues": "议题（Issues）",
     "Grant the selected actions on the listed issue numbers — a comma-separated list like 1, 2, 3, or * for all.": "对列出的议题编号授予所选操作权限——输入以逗号分隔的列表（如 1, 2, 3），或输入 * 代表全部。",
     "Issue numbers": "议题编号",
     "Issue actions": "议题操作",
@@ -3794,7 +3919,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Workflow refs": "工作流引用",
     "e.g. main,dev or *": "例如：main,dev 或 *",
     "GitHub: not signed in": "GitHub：未登录",
-    "Account connection was not completed.": "账户连接未完成。",
+    "Account connection was not completed.": "账号连接未完成。",
     "New Coordinator": "新建协调器",
     "Create Coordinator": "创建协调器",
     "Coordinator settings": "协调器设置",
@@ -3821,23 +3946,23 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Where should it run?": "它应该在哪里运行？",
     "When should it run?": "它应该在何时运行？",
     "What should the agent do on each run? For example: summarize new bugs assigned to me and anything that changed overnight.": "智能体在每次运行时需要做什么？例如：总结分配给我的新 Bug 以及夜间发生的所有变更。",
-    "Uses your local files and tools. Schedules only.": "使用您的本地文件与工具。仅支持定时计划。",
-    "Runs even when your computer is off. Schedules and events.": "即使您的电脑关机也能自动运行。支持定时计划与事件触发。",
-    "Runs even when your computer is off. Schedules only.": "即使您的电脑关机也能自动运行。仅支持定时计划。",
+    "Uses your local files and tools. Schedules only.": "使用你的本地文件与工具。仅支持定时计划。",
+    "Runs even when your computer is off. Schedules and events.": "即使你的电脑关机也能自动运行。支持定时计划与事件触发。",
+    "Runs even when your computer is off. Schedules only.": "即使你的电脑关机也能自动运行。仅支持定时计划。",
     "Create a project first.": "请先创建一个项目。",
     "Trigger": "触发器",
     "Remove trigger": "移除触发器",
     "Add schedule": "添加定时计划",
     "Add trigger": "添加触发器",
-    "Search triggers…": "搜索触发器…",
+    "Search triggers…": "搜索触发器……",
     "Machine": "机器实例",
     "Runs as": "运行身份",
     "Steps": "步骤",
-    "Creating…": "正在创建…",
+    "Creating…": "正在创建……",
     "No instructions.": "暂无指令。",
     "All runs": "全部运行记录",
     "No runs yet": "暂无运行记录",
-    "Loading runs…": "正在加载运行记录…",
+    "Loading runs…": "正在加载运行记录……",
     "No upcoming run.": "暂无后续运行计划。",
     "Paused. Resume it to schedule the next run.": "已暂停。恢复后将安排下一次运行。",
     "Pick a model to change it.": "请选择一个模型进行更换。",
@@ -3864,8 +3989,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Stop this agent": "停止此智能体",
     "You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers.": "请勿在此网站上输入任何敏感信息（例如密码或信用卡信息），因为这些信息可能会被攻击者窃取。",
     "Enter a URL (e.g. http://localhost:8080)": "输入 URL（例如 http://localhost:8080）",
-    "Filter rows...": "筛选行...",
-    "Filter files...": "筛选文件...",
+    "Filter rows...": "筛选行……",
+    "Filter files...": "筛选文件……",
     "Find References": "查找引用",
     "Invalid Media": "无效的媒体文件",
     "Remove from Recent": "从最近记录中移除",
@@ -3886,8 +4011,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "You said": "你说",
     "Agent working": "智能体正在工作",
     "Agent said": "智能体说",
-    "Waiting for your answer": "等待您的回答",
-    "Waiting for your approval": "等待您的批准",
+    "Waiting for your answer": "等待你的回答",
+    "Waiting for your approval": "等待你的批准",
     "Expand message": "展开消息",
     "Commented on:": "已评论：",
     "Copied to clipboard": "已复制到剪贴板",
@@ -3901,10 +4026,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Cannot revert messages with artifact comments": "无法撤回包含产物评论的消息",
     "Cannot revert messages with file diff comments": "无法撤回包含文件差异评论的消息",
     "Cannot revert messages with file comments": "无法撤回包含文件评论的消息",
-    "Only the conversation will be rewound; your files will be left as-is.": "仅会回退对话内容；您的文件将保持原样不变。",
-    "Undo restores your entire workspace to its state at this point.": "撤销会将您的整个工作区恢复到此时间点的状态。",
-    "The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "下方列出的文件曾被智能体修改，将会一并还原；但如果在此期间您的工作区因其他原因（如同步）发生过变化，其他文件也可能受到影响。",
-    "The agent made no code changes, but other files may still be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "智能体未进行任何代码更改；但如果在此期间您的工作区因其他原因（如同步）发生过变化，其他文件仍可能受到影响。",
+    "Only the conversation will be rewound; your files will be left as-is.": "仅会回退对话内容；你的文件将保持原样不变。",
+    "Undo restores your entire workspace to its state at this point.": "撤销会将你的整个工作区恢复到此时间点的状态。",
+    "The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "下方列出的文件曾被智能体修改，将会一并还原；但如果在此期间你的工作区因其他原因（如同步）发生过变化，其他文件也可能受到影响。",
+    "The agent made no code changes, but other files may still be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "智能体未进行任何代码更改；但如果在此期间你的工作区因其他原因（如同步）发生过变化，其他文件仍可能受到影响。",
     "Confirming this undo action will make the following changes:": "确认此撤销操作将执行以下更改：",
     "This undo action will not make any code changes.": "此撤销操作不会产生任何代码更改。",
     "Why did you choose this response?": "你为什么选择此回复？",
@@ -3918,11 +4043,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Also includes Global Permissions when working in this project.": "在当前项目中工作时，亦继承全局权限配置。",
     "Also includes Global Permissions when working in this project": "在当前项目中工作时，亦继承全局权限配置",
     "Makes \\color behave like LaTeX's 2-argument \\textcolor, instead of LaTeX's one-argument \\color mode change.": "使 \\color 的行为与 LaTeX 的双参数 \\textcolor 一致，而不是 LaTeX 单参数 \\color 的模式切换。",
-    "Search customizations…": "搜索自定义项…",
+    "Search customizations…": "搜索自定义项……",
     "Toggle Terminal Panel": "切换终端面板",
     "Insert in Terminal": "插入到终端",
-    "Starting terminal…": "正在启动终端…",
-    "Starting terminal...": "正在启动终端...",
+    "Starting terminal…": "正在启动终端……",
+    "Starting terminal...": "正在启动终端……",
     "Markdown view mode": "Markdown 视图模式",
     "Stop side question": "停止侧边提问",
     "Filter files": "筛选文件",
@@ -3953,8 +4078,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Schedule type": "调度类型",
     "Execution Identity": "执行身份",
     "Add filter": "添加筛选条件",
-    "Search filters…": "搜索筛选条件…",
-    "Search filters...": "搜索筛选条件...",
+    "Search filters…": "搜索筛选条件……",
+    "Search filters...": "搜索筛选条件……",
     "Automation credentials expired": "自动化凭据已过期",
     "Automation credentials expiring soon": "自动化凭据即将过期",
     "Remote only": "仅限远程",
@@ -4001,8 +4126,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Ask a side question without interrupting the main conversation": "在不打断主对话的情况下提出侧边问题",
     "Ask a side question without interrupting the main conversation.": "在不打断主对话的情况下提出侧边问题。",
     "Promote to conversation": "升级为主对话",
-    "Waiting for response... (Esc to minimize)": "正在等待回复...（按 Esc 最小化）",
-    "Waiting for response… (Esc to minimize)": "正在等待回复…（按 Esc 最小化）",
+    "Waiting for response... (Esc to minimize)": "正在等待回复……（按 Esc 最小化）",
+    "Waiting for response… (Esc to minimize)": "正在等待回复……（按 Esc 最小化）",
     "Thought Process": "思考过程",
     "Confirmation required to execute this step": "执行此步骤需要确认",
     "Confirmation required to execute this step.": "执行此步骤需要确认。",
@@ -4021,10 +4146,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "End Live chat": "结束实时对话",
     "End Voice mode": "结束语音模式",
     "Nothing said yet": "尚未检测到语音",
-    "Finalizing transcription...": "正在完成转写...",
-    "Finalizing transcription…": "正在完成转写…",
-    "Sending transcribed message...": "正在发送转写消息...",
-    "Sending transcribed message…": "正在发送转写消息…",
+    "Finalizing transcription...": "正在完成转写……",
+    "Finalizing transcription…": "正在完成转写……",
+    "Sending transcribed message...": "正在发送转写消息……",
+    "Sending transcribed message…": "正在发送转写消息……",
     "Switch mic": "切换麦克风",
     "Using browser": "正在使用浏览器",
     "Opening URL in Browser": "正在浏览器中打开 URL",
@@ -4063,27 +4188,27 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Worktree Branches": "工作树分支",
     "Work in a New Worktree": "在新建工作树中工作",
     "Keeps your checkout untouched": "保持当前检出分支不受影响",
-    "Couldn't load your SSH hosts": "无法加载您的 SSH 主机列表",
-    "Couldn't load your SSH hosts. You can still type one.": "无法加载您的 SSH 主机列表，您仍可手动输入主机地址。",
+    "Couldn't load your SSH hosts": "无法加载你的 SSH 主机列表",
+    "Couldn't load your SSH hosts. You can still type one.": "无法加载你的 SSH 主机列表，你仍可手动输入主机地址。",
     "Enter [user@]host[:port], or pick a host from your SSH config.": "输入 [user@]host[:port]，或从 SSH 配置中选择主机。",
     "Hide from this list": "从此列表中隐藏",
     "Show in the list again": "重新在列表中显示",
     "Hidden hosts": "已隐藏的主机",
     "Waiting for the SSH connection to finish": "正在等待 SSH 连接完成",
-    "Waiting for the SSH connection to finish…": "正在等待 SSH 连接完成…",
+    "Waiting for the SSH connection to finish…": "正在等待 SSH 连接完成……",
     "Relaunches the app": "将重启应用",
     "Switch To": "切换到",
     "Show or Hide Extensions": "显示或隐藏扩展",
     "Sign in needed": "需要登录",
     "Needs reconnect": "需要重新连接",
     "Needs re-auth": "需要重新授权",
-    "Accounts tab": "账户标签页",
+    "Accounts tab": "账号标签页",
     "Paste a code instead": "改为粘贴授权码",
     "Restart sign-in": "重新开始登录",
     "Make default": "设为默认",
     "Get API key": "获取 API 密钥",
     "Apps": "应用",
-    "Apps connected to your account": "已连接到您账户的应用",
+    "Apps connected to your account": "已连接到你账号的应用",
     "Connections": "连接",
     "What's in this bundle": "此套件包含的内容",
     "Each plugin can be managed on its own.": "每个插件均可独立管理。",
@@ -4093,15 +4218,15 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Managed by plugin": "由插件托管",
     "Configured servers": "已配置的服务器",
     "Encountered an error while running the plugin.": "运行插件时遇到错误。",
-    "Pre Invocation": "调用前 (Pre Invocation)",
-    "Post Invocation": "调用后 (Post Invocation)",
+    "Pre Invocation": "调用前（Pre Invocation）",
+    "Post Invocation": "调用后（Post Invocation）",
     "Must be positive": "必须为正数",
     "No handlers configured for": "尚未配置处理程序：",
     "Add New Handler to": "添加新处理程序至",
     "Creates a local automation that runs on this computer": "创建在此计算机上运行的本地自动化任务",
     "Creates a local automation that runs on this computer.": "创建在此计算机上运行的本地自动化任务。",
-    "Refreshing credentials...": "正在刷新凭据...",
-    "Refreshing credentials…": "正在刷新凭据…",
+    "Refreshing credentials...": "正在刷新凭据……",
+    "Refreshing credentials…": "正在刷新凭据……",
     "Set at least one scope filter": "请至少设置一个范围筛选条件",
     "Optional boolean filter": "可选布尔筛选表达式",
     "Valid CEL": "有效的 CEL 表达式",
@@ -4124,7 +4249,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "This site cannot provide a secure connection.": "此网站无法提供安全连接。",
     "This page isn’t working": "此页面无法正常运作",
     "This page isn't working": "此页面无法正常运作",
-    "Your connection is not private": "您的连接不是私密连接",
+    "Your connection is not private": "你的连接不是私密连接",
     "Back to safety": "返回安全页面",
     "Certificate details": "证书详情",
     "Certificate is valid": "证书有效",
@@ -4136,14 +4261,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Clear cookies and site data": "清除 Cookie 和网站数据",
     "No recent downloads": "暂无最近下载记录",
     "Inspect element to comment": "审查元素以添加批注",
-    "Exit inspect element mode (Esc)": "退出元素审查模式 (Esc)",
+    "Exit inspect element mode (Esc)": "退出元素审查模式（Esc）",
     "Browser is currently being operated by this conversation in another Hub window": "当前对话正在另一个主窗口中操作内置浏览器",
     "Browser is currently being operated by this conversation in another Hub window.": "当前对话正在另一个主窗口中操作内置浏览器。",
-    "Match Case (Aa)": "区分大小写 (Aa)",
-    "Match Whole Word (ab)": "全字匹配 (ab)",
-    "Use Regular Expression (.*)": "使用正则表达式 (.*)",
-    "Previous Match (Shift+Enter)": "上一个匹配项 (Shift+Enter)",
-    "Next Match (Enter)": "下一个匹配项 (Enter)",
+    "Match Case (Aa)": "区分大小写（Aa）",
+    "Match Whole Word (ab)": "全字匹配（ab）",
+    "Use Regular Expression (.*)": "使用正则表达式（.*）",
+    "Previous Match (Shift+Enter)": "上一个匹配项（Shift+Enter）",
+    "Next Match (Enter)": "下一个匹配项（Enter）",
     "Viewing Diff": "正在查看差异",
     "Failed to load some diffs": "部分差异加载失败",
     "Failed to fetch diffs": "获取差异失败",
@@ -4158,31 +4283,31 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "More toolbar actions": "更多工具栏操作",
     "Environment Setup Script": "环境初始化脚本",
     "Validate": "验证",
-    "Validating setup script…": "正在验证初始化脚本…",
-    "Validating setup script...": "正在验证初始化脚本...",
-    "Saving…": "正在保存…",
-    "Saving...": "正在保存...",
+    "Validating setup script…": "正在验证初始化脚本……",
+    "Validating setup script...": "正在验证初始化脚本……",
+    "Saving…": "正在保存……",
+    "Saving...": "正在保存……",
     "Saved": "已保存",
-    "Couldn't delete your data. Try again.": "无法删除您的数据，请重试。",
+    "Couldn't delete your data. Try again.": "无法删除你的数据，请重试。",
     "Validated with GitHub and stored in": "已通过 GitHub 验证并存储于",
     "Authenticated as": "已认证身份：",
     "Stage": "台前",
     "Desktop": "桌面",
-    "Waiting for the agents’ windows…": "正在等待智能体窗口…",
+    "Waiting for the agents’ windows…": "正在等待智能体窗口……",
     "Pause": "暂停",
     "Paused": "已暂停",
     "Resume": "恢复",
     "Pause this agent; it keeps its place and streams. Resume to continue.": "暂停此智能体；其当前位置与画面流将保持不变。点击“恢复”即可继续。",
     "Focus this tile": "聚焦此视图",
     "Back to all agents": "返回全部智能体",
-    "typing…": "正在输入…",
+    "typing…": "正在输入……",
     "Agent: unnamed": "智能体：未命名",
     "Minimized": "已最小化",
     "Hidden by policy": "已按策略隐藏",
-    "Starting preview…": "正在启动预览…",
-    "Loading preview…": "正在加载预览…",
+    "Starting preview…": "正在启动预览……",
+    "Loading preview…": "正在加载预览……",
     "Stream ended": "画面流已结束",
-    "Waiting for video…": "正在等待视频流…",
+    "Waiting for video…": "正在等待视频流……",
     "A password or secure field is on screen.": "屏幕上包含密码或安全输入字段。",
     "This app is not allowed in previews.": "此应用不允许在预览中显示。",
     "This page is not allowed in previews.": "此页面不允许在预览中显示。",
@@ -4208,7 +4333,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "You can change this in Settings later.": "你稍后可在设置中更改。",
     "Powered by Gemini Live · You can change this in Settings later.": "由 Gemini Live 提供支持 · 你稍后可在设置中更改。",
     "Voice dictation unavailable": "语音听写不可用",
-    "Transcribing audio…": "正在转写音频…",
+    "Transcribing audio…": "正在转写音频……",
     "Stop transcription": "停止转写",
     "Microphone silent": "麦克风无声音",
     "Microphone problem": "麦克风异常",
@@ -4237,7 +4362,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Couldn't clear browsing data. Try again.": "无法清除浏览数据，请重试。",
     "Cleared built-in browser data": "已清除内置浏览器数据",
     "Cleared built-in browser history": "已清除内置浏览器历史记录",
-    "Loading cookies…": "正在加载 Cookie…",
+    "Loading cookies…": "正在加载 Cookie……",
     "Couldn't load cookies.": "无法加载 Cookie。",
     "No sites have cookies in the built-in browser.": "内置浏览器中暂无保存了 Cookie 的站点。",
     "Couldn't delete cookies for": "无法删除以下站点的 Cookie：",
@@ -4245,10 +4370,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "No sites match “": "没有匹配的站点：“",
     "Sites with cookies": "存有 Cookie 的站点",
     "Cookies the built-in browser stores for each site. Deleting a site's cookies usually signs you out of it. Other site data (local storage, IndexedDB, cache) is cleared only by Browsing Data → Clear.": "内置浏览器为各站点存储的 Cookie。删除某站点的 Cookie 通常会使你退出该站点。其他站点数据（本地存储、IndexedDB、缓存）仅可通过“浏览数据 → 清除”清理。",
-    "Search sites...": "搜索站点...",
+    "Search sites...": "搜索站点……",
     "Search sites": "搜索站点",
-    "Loading browser steps…": "正在加载浏览器步骤…",
-    "Browser task still running…": "浏览器任务仍在运行…",
+    "Loading browser steps…": "正在加载浏览器步骤……",
+    "Browser task still running…": "浏览器任务仍在运行……",
     "No browser steps recorded": "暂无记录到的浏览器步骤",
     "Open browser screenshot": "打开浏览器截图",
     "Browser screenshot": "浏览器截图",
@@ -4256,13 +4381,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Keybinding Scheme": "快捷键方案",
     "Choose between non-colliding VS Code defaults or standalone Antigravity chords.": "在无冲突的 VS Code 默认快捷键与独立版 Antigravity 组合键之间选择。",
     "VS Code Default": "VS Code 默认方案",
-    "Antigravity (AGY) Style": "Antigravity (AGY) 风格",
+    "Antigravity (AGY) Style": "Antigravity（AGY）风格",
     "Honors standard VS Code shortcuts without collisions (e.g. ⌘L Focus Input, ⌘⇧L New Conversation, ⌘⇧A Picker, ⌘⇧, Settings).": "保留标准 VS Code 快捷键且不产生冲突（例如 ⌘L 聚焦输入框、⌘⇧L 新建对话、⌘⇧A 选择器、⌘⇧, 设置）。",
     "Honors standard VS Code shortcuts without collisions (e.g. Ctrl+L Focus Input, Ctrl+Shift+L New Conversation, Ctrl+Shift+A Picker, Ctrl+Shift+, Settings).": "保留标准 VS Code 快捷键且不产生冲突（例如 Ctrl+L 聚焦输入框、Ctrl+Shift+L 新建对话、Ctrl+Shift+A 选择器、Ctrl+Shift+, 设置）。",
-    "Uses standalone Antigravity chords (e.g. ⌘I Focus Input, ⌘⇧O New Conversation, ⌘K Picker in chat, ⌘, Settings, ⌘[/] History). Replaces Go to Symbol (⌘⇧O) and Trigger Suggest (⌘I), and rebinds VS Code Settings to ⌘⌥,.": "使用独立版 Antigravity 快捷键（例如 ⌘I 聚焦输入框、⌘⇧O 新建对话、聊天中 ⌘K 唤起选择器、⌘, 设置、⌘[/] 历史记录）。将替换“转到符号”(⌘⇧O) 与“触发建议”(⌘I)，并将 VS Code 设置重新绑定为 ⌘⌥,。",
-    "Uses standalone Antigravity chords (e.g. Ctrl+I Focus Input, Ctrl+Shift+O New Conversation, Ctrl+K Picker in chat, Ctrl+, Settings, Ctrl+[/] History). Replaces Go to Symbol (Ctrl+Shift+O) and Trigger Suggest (Ctrl+I), and rebinds VS Code Settings to Ctrl+Alt+,.": "使用独立版 Antigravity 快捷键（例如 Ctrl+I 聚焦输入框、Ctrl+Shift+O 新建对话、聊天中 Ctrl+K 唤起选择器、Ctrl+, 设置、Ctrl+[/] 历史记录）。将替换“转到符号”(Ctrl+Shift+O) 与“触发建议”(Ctrl+I)，并将 VS Code 设置重新绑定为 Ctrl+Alt+,。",
+    "Uses standalone Antigravity chords (e.g. ⌘I Focus Input, ⌘⇧O New Conversation, ⌘K Picker in chat, ⌘, Settings, ⌘[/] History). Replaces Go to Symbol (⌘⇧O) and Trigger Suggest (⌘I), and rebinds VS Code Settings to ⌘⌥,.": "使用独立版 Antigravity 快捷键（例如 ⌘I 聚焦输入框、⌘⇧O 新建对话、聊天中 ⌘K 唤起选择器、⌘, 设置、⌘[/] 历史记录）。将替换“转到符号”（⌘⇧O）与“触发建议”（⌘I），并将 VS Code 设置重新绑定为 ⌘⌥,。",
+    "Uses standalone Antigravity chords (e.g. Ctrl+I Focus Input, Ctrl+Shift+O New Conversation, Ctrl+K Picker in chat, Ctrl+, Settings, Ctrl+[/] History). Replaces Go to Symbol (Ctrl+Shift+O) and Trigger Suggest (Ctrl+I), and rebinds VS Code Settings to Ctrl+Alt+,.": "使用独立版 Antigravity 快捷键（例如 Ctrl+I 聚焦输入框、Ctrl+Shift+O 新建对话、聊天中 Ctrl+K 唤起选择器、Ctrl+, 设置、Ctrl+[/] 历史记录）。将替换“转到符号”（Ctrl+Shift+O）与“触发建议”（Ctrl+I），并将 VS Code 设置重新绑定为 Ctrl+Alt+,。",
     "All active Antigravity shortcuts and user keybinding overrides are managed directly by VS Code.": "所有生效中的 Antigravity 快捷键及用户键位覆盖均由 VS Code 直接管理。",
-    "VS Code Keyboard Shortcuts": "VS Code 键盘快捷方式",
+    "VS Code Keyboard Shortcuts": "VS Code 键盘快捷键",
     "Inspect live bindings or record custom key chords filtered to": "查看实时按键绑定或录制自定义快捷键，筛选范围：",
     "Managed by application menu": "由应用程序菜单管理",
     "Terminal: Select All": "终端：全选",
@@ -4274,8 +4399,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Review plugin before installing": "安装前审查插件",
     "Review skill before installing": "安装前审查技能",
     "No bundles available.": "暂无可用的插件组合包。",
-    "Loading bundles...": "正在加载插件组合包...",
-    "Loading bundle...": "正在加载插件组合包...",
+    "Loading bundles...": "正在加载插件组合包……",
+    "Loading bundle...": "正在加载插件组合包……",
     "No bundle found for": "未找到对应的插件组合包：",
     "Installed separately": "已单独安装",
     "Disabling or removing this bundle doesn't affect it.": "禁用或移除此组合包不会影响该插件。",
@@ -4292,11 +4417,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Then create the project in its window.": "随后在其窗口中创建项目。",
     "A host can't contain spaces.": "主机名不能包含空格。",
     "~/.ssh/config (default)": "~/.ssh/config（默认）",
-    "Choose File…": "选择文件…",
+    "Choose File…": "选择文件……",
     "Couldn't connect to": "无法连接到",
     "1 hidden host": "1 个已隐藏的主机",
-    "Loading hosts…": "正在加载主机…",
-    "Loading Hosts…": "正在加载主机…",
+    "Loading hosts…": "正在加载主机……",
+    "Loading Hosts…": "正在加载主机……",
     "No hosts in": "在",
     "yet. Type one above.": "中暂无主机。请在上方输入主机地址。",
     "The Hub sent an unexpected response.": "Hub 返回了意外响应。",
@@ -4319,7 +4444,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "This side question isn't available in this conversation.": "此侧边提问在当前对话中不可用。",
     "links without asking": "链接且不再询问",
     "Access restricted": "访问受限",
-    "Checking access...": "正在检查访问权限...",
+    "Checking access...": "正在检查访问权限……",
     "Response actions": "回复操作",
     "File exceeds the 200MB display limit, so it can't be opened or downloaded here.": "文件超出 200MB 显示上限，无法在此处打开或下载。",
     "Checks": "检查",
@@ -4343,48 +4468,48 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Web (desktop, remote agents, PWA)": "Web（桌面端，远程智能体，PWA）",
     "Web (mobile, remote agents)": "Web（移动端，远程智能体）",
     "Web (mobile, remote agents, PWA)": "Web（移动端，远程智能体，PWA）",
-    "Waiting for the agents' windows…": "正在等待智能体窗口…",
-    "Waiting for the agents' windows...": "正在等待智能体窗口...",
-    "Starting preview...": "正在启动预览...",
-    "Loading preview...": "正在加载预览...",
-    "Waiting for video...": "正在等待视频流...",
-    "Transcribing audio...": "正在转写音频...",
-    "Loading cookies...": "正在加载 Cookie...",
-    "Loading browser steps...": "正在加载浏览器步骤...",
-    "Browser task still running...": "浏览器任务仍在运行...",
-    "Choose File...": "选择文件...",
-    "Loading hosts...": "正在加载主机...",
-    "You are subscribed to the best Google AI plan.": "您已订阅最高等级的 Google AI 计划。",
-    "You are subscribed to the best Google AI plan": "您已订阅最高等级的 Google AI 计划",
-    "You're subscribed to the best Google AI plan.": "您已订阅最高等级的 Google AI 计划。",
-    "You're subscribed to the best Google AI plan": "您已订阅最高等级的 Google AI 计划",
-    "Your Plan: Google AI Ultra": "您的计划：Google AI Ultra",
-    "Your Plan: Google AI Plus": "您的计划：Google AI Plus",
+    "Waiting for the agents' windows…": "正在等待智能体窗口……",
+    "Waiting for the agents' windows...": "正在等待智能体窗口……",
+    "Starting preview...": "正在启动预览……",
+    "Loading preview...": "正在加载预览……",
+    "Waiting for video...": "正在等待视频流……",
+    "Transcribing audio...": "正在转写音频……",
+    "Loading cookies...": "正在加载 Cookie……",
+    "Loading browser steps...": "正在加载浏览器步骤……",
+    "Browser task still running...": "浏览器任务仍在运行……",
+    "Choose File...": "选择文件……",
+    "Loading hosts...": "正在加载主机……",
+    "You are subscribed to the best Google AI plan.": "你已订阅最高等级的 Google AI 方案。",
+    "You are subscribed to the best Google AI plan": "你已订阅最高等级的 Google AI 方案",
+    "You're subscribed to the best Google AI plan.": "你已订阅最高等级的 Google AI 方案。",
+    "You're subscribed to the best Google AI plan": "你已订阅最高等级的 Google AI 方案",
+    "Your Plan: Google AI Ultra": "当前方案：Google AI Ultra",
+    "Your Plan: Google AI Plus": "当前方案：Google AI Plus",
     "Carbon that may offload routine steps to Hydrogen. Same Carbon-level quality, fewer tokens used.": "由 Carbon 主导，可将常规步骤分流至 Hydrogen 执行。保持 Carbon 级输出质量，消耗更少 Token。",
     "Argon that may offload routine steps to Hydrogen. Same Argon-level quality, fewer tokens used.": "由 Argon 主导，可将常规步骤分流至 Hydrogen 执行。保持 Argon 级输出质量，消耗更少 Token。",
     "Not PII/NTK": "勿含敏感数据",
     "Do not use for PII/NTK data.": "请勿用于 PII/NTK 敏感数据。",
     "Start Voice mode": "开启语音模式",
     "Listening. Ask anything.": "正在聆听，随时提问。",
-    "Connecting…": "正在连接…",
-    "Still connecting…": "仍在连接…",
+    "Connecting…": "正在连接……",
+    "Still connecting…": "仍在连接……",
     "Are you sure you want to delete this conversation? This action cannot be undone.": "确定要删除该对话吗？此操作无法撤销。",
     "? This will remove it from your MCP configuration.": "吗？这将从你的 MCP 配置中移除。",
     "View archived in the sidebar (![filter](icon://filter_list) menu).": "已归档内容可在侧边栏（显示选项菜单）中查看。",
     "View archived in the sidebar (Display options menu).": "已归档内容可在侧边栏（显示选项菜单）中查看。",
-    "Your This Computer setting": "沿用你在「本机」的设置",
-    "Your Remote setting": "沿用你在「远程」的设置",
+    "Your This Computer setting": "沿用你在“本机”的设置",
+    "Your Remote setting": "沿用你在“远程”的设置",
     "Compacting": "正在压缩上下文",
-    "Compacting...": "正在压缩上下文...",
-    "Compacting…": "正在压缩上下文…",
+    "Compacting...": "正在压缩上下文……",
+    "Compacting…": "正在压缩上下文……",
     "Shares this repository, with a working copy of its own. Uncommitted changes stay behind.": "共享此仓库并拥有独立工作副本，未提交的更改将留在原处。",
     "A copy of the workspace snapshot recorded at this step.": "此步骤记录的工作区快照副本。",
     "A full copy of this workspace, uncommitted changes included.": "此工作区的完整副本（包含未提交的更改）。",
     "Rewinds the conversation only. Files in this workspace stay as they are now.": "仅回退对话历史，此工作区中的文件保持当前状态不变。",
     "Keeps working in this workspace. Nothing is copied.": "继续在此工作区中工作，不会复制任何内容。",
-    "Creating worktree for the forked conversation...": "正在为派生的对话创建工作树...",
-    "Creating workspace for the forked conversation...": "正在为派生的对话创建工作区...",
-    "Creating the forked conversation...": "正在创建派生的对话...",
+    "Creating worktree for the forked conversation...": "正在为派生的对话创建工作树……",
+    "Creating workspace for the forked conversation...": "正在为派生的对话创建工作区……",
+    "Creating the forked conversation...": "正在创建派生的对话……",
     "For most deep reasoning and complex problems": "适用于大多数深度推理与复杂问题",
     "For most deep reasoning and complex problems.": "适用于大多数深度推理与复杂问题。",
     "For your hardest, long-horizon tasks": "适用于最具挑战性的长周期复杂任务",
@@ -4403,13 +4528,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Instead of queueing, try asking the agent to do something after the current task.": "消息现在直接发送而非排队；如需后续处理，请让智能体在当前任务完成后再执行。",
     "Cmd+click to open": "Cmd+单击打开",
     "Ctrl+click to open": "Ctrl+单击打开",
-    "Describe your changes": "描述您的更改",
-    "Describe your changes, or leave empty to auto-generate": "描述您的更改，或留空以自动生成",
+    "Describe your changes": "描述你的更改",
+    "Describe your changes, or leave empty to auto-generate": "描述你的更改，或留空以自动生成",
     "Sync JJ worktrees to head": "将 JJ 工作树同步到 Head",
     "Orchestrator Settings": "Orchestrator 设置",
     "Choose the models Orchestrator uses. A larger, smarter orchestrator model with a faster, cheaper executor gives high quality for fewer tokens.": "选择 Orchestrator 使用的模型。以更强、更聪明的 Orchestrator 模型搭配更快、更实惠的执行器模型，可在消耗更少 Token 的同时获得高质量输出。",
     "Orchestrator Model": "编排器模型",
-    "Plans the work, makes design decisions, and reviews the result. Pick a top-tier model. You can also pick one per conversation from the Orchestrator row in the model menu.": "负责规划任务、做出设计决策并审查最终结果，建议选择顶尖模型。您也可以在模型菜单的 Orchestrator 行中为单次对话单独指定。",
+    "Plans the work, makes design decisions, and reviews the result. Pick a top-tier model. You can also pick one per conversation from the Orchestrator row in the model menu.": "负责规划任务、做出设计决策并审查最终结果，建议选择顶尖模型。你也可以在模型菜单的 Orchestrator 行中为单次对话单独指定。",
     "Executor Model": "执行器模型",
     "Carries out the plan: searches, edits, builds, and tests. Pick a faster, cheaper model.": "负责执行计划：检索、编辑、构建与测试，建议选择速度更快、成本更低的模型。",
     "Offloads routine steps to a faster executor. Same quality, fewer tokens used.": "将常规步骤分流至更快的执行器模型，质量不减，Token 消耗更低。",
@@ -4422,7 +4547,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Skip": "跳过",
     "Skipped": "已跳过",
     "Add note": "添加备注",
-    "Add a note or condition...": "添加备注或条件...",
+    "Add a note or condition...": "添加备注或条件……",
     "In chat": "在对话中查看",
     "Answered": "已回答",
     "Answered:": "已回答：",
@@ -4440,7 +4565,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Runtime permission": "运行时权限",
     "Permission approval scope": "权限审批作用域",
     "Confirm the command is safe to run outside of the sandbox with full network and disk access.": "请确认该命令在拥有完整网络和磁盘访问权限的沙盒外环境运行是否安全。",
-    "Tell the agent what to do instead...": "告诉智能体改为执行什么操作...",
+    "Tell the agent what to do instead...": "告诉智能体改为执行什么操作……",
     "Deny with note": "附带备注拒绝",
     "Reply": "回复",
     "Customize Sidebar": "自定义侧边栏",
@@ -4467,14 +4592,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Most popular matches first": "优先显示最热门匹配",
     "Most popular first": "优先显示最热门",
     "Set up my environment": "配置我的环境",
-    "Screen locked: agents can't use this Mac until you unlock it": "屏幕已锁定：在您解锁之前，智能体无法使用此 Mac",
-    "Connecting to the live preview…": "正在连接实时预览…",
-    "Connecting to the live preview...": "正在连接实时预览...",
+    "Screen locked: agents can't use this Mac until you unlock it": "屏幕已锁定：在你解锁之前，智能体无法使用此 Mac",
+    "Connecting to the live preview…": "正在连接实时预览……",
+    "Connecting to the live preview...": "正在连接实时预览……",
     "Live preview unavailable": "实时预览不可用",
     "Open System Settings ↗": "打开系统设置 ↗",
     "Reopen ↗": "重新打开 ↗",
     "Allowed ✓": "已允许 ✓",
-    "Waiting…": "等待中…",
+    "Waiting…": "等待中……",
     "Granted": "已授予",
     "Continue Task →": "继续任务 →",
     "Continue Task": "继续任务",
@@ -4488,12 +4613,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "drag it back in from the small window.": "从旁边的小窗口重新拖入。",
     "and add it again.": "并重新添加。",
     "not installed": "未安装",
-    "Telemetry is turned off for your account.": "您的账户已关闭遥测功能。",
-    "This setting is turned off for your account.": "您的账户已关闭此设置。",
-    "Searching older messages…": "正在搜索更早的消息…",
-    "Searching older messages...": "正在搜索更早的消息...",
-    "Loading older messages…": "正在加载更早的消息…",
-    "Loading older messages...": "正在加载更早的消息...",
+    "Telemetry is turned off for your account.": "你的账号已关闭遥测功能。",
+    "This setting is turned off for your account.": "你的账号已关闭此设置。",
+    "Searching older messages…": "正在搜索更早的消息……",
+    "Searching older messages...": "正在搜索更早的消息……",
+    "Loading older messages…": "正在加载更早的消息……",
+    "Loading older messages...": "正在加载更早的消息……",
     "Couldn't load older messages — retry": "无法加载更早的消息 — 点击重试",
     "Couldn't load older messages, retry": "无法加载更早的消息，点击重试",
     "Couldn't load older messages · Retry": "无法加载更早的消息 · 重试",
@@ -4506,8 +4631,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Events and stdout streams will appear here as they occur.": "事件和标准输出流将在发生时实时显示在此处。",
     "Start Plugin": "启动插件",
     "No sign-in required. This app is ready to use.": "无需登录，此应用已就绪可用。",
-    "Signing out…": "正在退出登录…",
-    "Signing out...": "正在退出登录...",
+    "Signing out…": "正在退出登录……",
+    "Signing out...": "正在退出登录……",
     "Weekdays": "每个工作日",
     "Weekly": "每周",
     "(opens in external browser)": "（在外部浏览器中打开）",
@@ -4518,8 +4643,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "(Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating through a shared message board. Use when the work splits into pieces that can be done at the same time, or when a second pair of eyes should check the first pair's work.": "（预览版，消耗配额较多）运行一个 Swarm：多个智能体并行处理同一任务，各自在独立对话中工作，并通过共享看板协作。适用于任务可拆分为可同时推进的多块，或需要第二组人复核第一组工作的情况。",
     "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows).": "介绍如何用 `run_workflow` 工具编写并运行动态工作流脚本：这是一段 Python 脚本，通过 `agent`、`parallel`、`pipeline` 与 `phase` 来编排多个智能体。适用于任务可拆成多个独立或分阶段的智能体工作（按文件、模块、缺陷或评审角度分发后再汇总），或用户明确要求工作流时。不适用于单次委派任务（请用子智能体）或旧版工作流文件（见 migrate-workflows）。",
     "ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled and calls on the one member who can unstick it. Coordinators and other workers: do not load this.": "仅用于简介中声明自己是 monitor 的 native-swarm 工作者。它按定时器检查整个 Swarm 是否停滞，并召集唯一能让其恢复推进的成员。协调器与其他工作者请勿加载本技能。",
-    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "仅用于简介中声明自己是旁白的 native-swarm 工作者。它监视看板，维护用户「概览」（view.json）背后的事实数据。协调器与其他工作者请勿加载本技能。",
-    "What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline. Load it before you brief and add the first workers to a swarm.": "协调器写入的内容，用于让 Swarm 界面的「概览」展示 Swarm 目标、工作分组与截图时间线。在为 Swarm 撰写简介并加入首批工作者之前加载本技能。",
+    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "仅用于简介中声明自己是旁白的 native-swarm 工作者。它监视看板，维护用户“概览”（view.json）背后的事实数据。协调器与其他工作者请勿加载本技能。",
+    "What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline. Load it before you brief and add the first workers to a swarm.": "协调器写入的内容，用于让 Swarm 界面的“概览”展示 Swarm 目标、工作分组与截图时间线。在为 Swarm 撰写简介并加入首批工作者之前加载本技能。",
     "e.g. work": "例如：work",
     "e.g., curl": "例如：curl",
     "Open in Cider": "在 Cider 中打开",
@@ -4529,7 +4654,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "e.g., example.com": "例如：example.com",
     "e.g., chromium/src": "例如：chromium/src",
     "e.g., /path/to/file": "例如：/path/to/file",
-    "Skipping...": "正在跳过...",
+    "Skipping...": "正在跳过……",
     "e.g., main or refs/heads/main": "例如：main 或 refs/heads/main",
     "script source must not be empty": "脚本源码不能为空",
     "Unlock the power of agent swarms.": "解锁智能体 Swarm 的全部能力。",
@@ -4549,8 +4674,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Requires manual confirmation.": "需要人工确认。",
     "No swarm in this conversation": "当前对话中暂无 Swarm",
     "Watching for a swarm": "正在等待 Swarm 启动",
-    "Looking for this conversation's swarm…": "正在查找当前对话的 Swarm…",
-    "Looking for this conversation's swarm...": "正在查找当前对话的 Swarm...",
+    "Looking for this conversation's swarm…": "正在查找当前对话的 Swarm……",
+    "Looking for this conversation's swarm...": "正在查找当前对话的 Swarm……",
     "Swarms started in this conversation appear here automatically, with their board, members and @mention graph. Start one with /swarm.": "当前对话中启动的 Swarm 会自动显示在此处，包含其看板、成员与 @mention 关系图。输入 /swarm 即可启动。",
     "Open this pane from a conversation to see its swarm. Swarms started there appear here automatically; start one with /swarm.": "请从对话中打开此面板以查看其 Swarm。在对话中启动的 Swarm 会自动显示在此处；输入 /swarm 即可启动。",
     "Untitled swarm": "未命名 Swarm",
@@ -4633,12 +4758,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "seen just now": "刚刚活跃",
     "Replay": "回放",
     "Jump to start": "跳至开头",
-    "Previous post (←)": "上一条动态 (←)",
+    "Previous post (←)": "上一条动态（←）",
     "Previous post": "上一条动态",
     "Play / pause replay (space)": "播放 / 暂停回放（空格）",
     "Play replay": "播放回放",
     "Pause replay": "暂停回放",
-    "Next post (→)": "下一条动态 (→)",
+    "Next post (→)": "下一条动态（→）",
     "Next post": "下一条动态",
     "Replay position": "回放进度",
     "Scrub through board posts": "拖动查看看板历史动态",
@@ -4657,7 +4782,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Replay speed": "回放倍速",
     "Export graph replay as an animated GIF": "将关系图回放导出为动态 GIF",
     "Export GIF": "导出 GIF",
-    "Exporting…": "正在导出…",
+    "Exporting…": "正在导出……",
     "Nothing to export yet.": "暂无可导出的内容。",
     "Could not download GIF from embedded pane.": "无法在嵌入面板中直接下载 GIF。",
     "Could not export GIF.": "导出 GIF 失败。",
@@ -4681,8 +4806,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Load earlier posts": "加载更早动态",
     "Retry loading earlier posts": "重试加载更早动态",
     "Could not load earlier posts": "无法加载更早动态",
-    "Searching earlier posts…": "正在搜索更早动态…",
-    "Searching earlier posts...": "正在搜索更早动态...",
+    "Searching earlier posts…": "正在搜索更早动态……",
+    "Searching earlier posts...": "正在搜索更早动态……",
     "No loaded posts match": "已加载的动态中没有匹配项",
     "Try a different search or member filter.": "请尝试其他搜索词或成员筛选条件。",
     "Posts to the swarm board will appear here as members talk.": "成员发言后，Swarm 看板动态将显示在此处。",
@@ -4715,13 +4840,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "loading the narrator view": "正在加载旁白视图",
     "Narrator view (AI-generated)": "旁白视图（AI 生成）",
     "See more": "展开更多",
-    "Loading...": "加载中...",
-    "Loading…": "加载中…",
-    "Loading logs...": "正在加载日志...",
-    "Loading Browser recording...": "正在加载浏览器录制...",
+    "Loading...": "加载中……",
+    "Loading…": "加载中……",
+    "Loading logs...": "正在加载日志……",
+    "Loading Browser recording...": "正在加载浏览器录制……",
     "Error loading Browser recording": "加载浏览器录制出错",
-    "Launching the browser...": "正在启动浏览器...",
-    "Resolving permissions...": "正在解析权限...",
+    "Launching the browser...": "正在启动浏览器……",
+    "Resolving permissions...": "正在解析权限……",
     "This may take a few minutes": "这可能需要几分钟",
     "Your sign-in needs an update.": "你的登录状态需要更新。",
     "to use Voice.": "以使用语音功能。",
@@ -4732,14 +4857,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Other sign-in options": "其他登录选项",
     "Finish signing in in your browser.": "请在浏览器中完成登录。",
     "Enable the plugin to sign in.": "请先启用此插件再登录。",
-    "Business Account Sign In": "企业账户登录",
+    "Business Account Sign In": "企业账号登录",
     "Use Advanced SSO Config": "使用高级 SSO 配置",
     "Credentials stay on this machine and are only sent to the domains listed.": "凭据仅保存在本机，且只会发送到下方列出的域名。",
     "Other credentials stay on this machine.": "其他凭据仅保存在本机。",
     "Credentials are only sent to the domains listed.": "凭据只会发送到下方列出的域名。",
     "Services this plugin connects to on your behalf.": "此插件将代表你连接以下服务。",
-    "If you add multiple accounts, MCP servers use the one marked Default.": "如果你添加了多个账户，MCP 服务器将使用标有“默认”的账户。",
-    "Enable this plugin to manage its accounts.": "启用此插件以管理其账户。",
+    "If you add multiple accounts, MCP servers use the one marked Default.": "如果你添加了多个账号，MCP 服务器将使用标有“默认”的账号。",
+    "Enable this plugin to manage its accounts.": "启用此插件以管理其账号。",
     "API key": "API 密钥",
     "Basic auth": "基本认证",
     "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "在云端环境克隆代码仓库后自动运行的 Bash 脚本（也可在对话中使用 /env-setup 进行交互式配置）。",
@@ -4819,7 +4944,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Constrain voice dictation to selected languages in priority order. Leave empty to auto-detect.": "按优先级顺序将语音听写限制为所选语言。留空则自动检测。",
     "Reset to auto": "重置为自动",
     "Auto-detect (browser defaults)": "自动检测（浏览器默认）",
-    "Search languages to add (e.g. English, Spanish, 中文, yue)...": "搜索要添加的语言（如 English、Spanish、中文、yue）...",
+    "Search languages to add (e.g. English, Spanish, 中文, yue)...": "搜索要添加的语言（如 English、Spanish、中文、yue）……",
     "Click items to multi-select · Drag or ‹/› pills to reorder": "点击条目可多选 · 拖动或点击 ‹/› 按钮调整顺序",
     "Selected dictation languages": "已选听写语言",
     "Available dictation languages": "可选听写语言",
@@ -4865,13 +4990,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Move": "移动",
     "Move to Project": "移动到项目",
     "Move to Workspace": "移动到工作区",
-    "New Project...": "新建项目...",
-    "New Workspace...": "新建工作区...",
+    "New Project...": "新建项目……",
+    "New Workspace...": "新建工作区……",
     "Remove from Project": "从项目中移除",
     "Clone from Remote": "从远端克隆",
     "Clone from This Computer": "从本机克隆",
     "Clone locally": "克隆到本地",
-    "Search Remote…": "搜索远端…",
+    "Search Remote…": "搜索远端……",
     "Open with": "打开方式",
     "Text viewer": "文本查看器",
     "Image viewer": "图片查看器",
@@ -4907,7 +5032,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "plugins available.": "插件。",
     "Enter Google Cloud Project Details": "输入 Google Cloud 项目详情",
     "Google Cloud Project ID": "Google Cloud 项目 ID",
-    "This Google Cloud project is not supported. Input a different project, or sign in with another account.": "不支持此 Google Cloud 项目。请输入其他项目，或使用其他账户登录。",
+    "This Google Cloud project is not supported. Input a different project, or sign in with another account.": "不支持此 Google Cloud 项目。请输入其他项目，或使用其他账号登录。",
     "Use Google Cloud project instead": "改用 Google Cloud 项目",
     "Having trouble signing in?": "登录遇到问题？",
     "Trouble signing in? Enter authorization code": "登录遇到问题？输入授权码",
@@ -4921,11 +5046,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "WIF Config": "WIF 配置",
     "Use this if your admin gave you a WIF config. Paste it below to sign in.": "如果管理员向你提供了 WIF 配置，请将其粘贴到下方以登录。",
     "Last Used": "上次使用",
-    "Sorry, this account is ineligible to use": "抱歉，此账户无权使用",
-    "Please verify your account, then sign in again to continue. Learn more by visiting our": "请验证你的账户，然后重新登录以继续。如需了解更多，请访问我们的",
+    "Sorry, this account is ineligible to use": "抱歉，此账号无权使用",
+    "Please verify your account, then sign in again to continue. Learn more by visiting our": "请验证你的账号，然后重新登录以继续。如需了解更多，请访问我们的",
     "Learn more by visiting our": "如需了解更多，请访问我们的",
     "Verify": "前往验证",
-    "There was an unexpected issue setting up your account.": "设置账户时遇到意外问题。",
+    "There was an unexpected issue setting up your account.": "设置账号时遇到意外问题。",
     "We apologize for the inconvenience. Please try again later.": "很抱歉带来不便，请稍后再试。",
     "Permission decision": "权限决策",
     "Yes, allow in this conversation": "是，在当前对话中允许",
@@ -4940,9 +5065,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Chosen": "已选择",
     "Required": "必填",
     "Loading messages": "正在加载消息",
-    "Loading messages…": "正在加载消息…",
+    "Loading messages…": "正在加载消息……",
     "Loading newer messages": "正在加载更新的消息",
-    "Loading newer messages…": "正在加载更新的消息…",
+    "Loading newer messages…": "正在加载更新的消息……",
     "Searching older messages": "正在搜索更早的消息",
     "Failed to send queued message": "发送排队消息失败",
     "Queued message sent": "排队消息已发送",
@@ -4964,19 +5089,19 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Indexed CEL helper functions": "已建索引的 CEL 辅助函数",
     "Git-on-Borg repository used when creating a new Cog workspace from your initial prompt (e.g., chromium/chromium/src or android/platform/superproject).": "从初始提示词创建新的 Cog 工作区时使用的 Git-on-Borg 仓库（例如 chromium/chromium/src 或 android/platform/superproject）。",
     "e.g., chromium/chromium/src": "例如：chromium/chromium/src",
-    "Please describe your auth or billing issue. More details will help our support team resolve your issue quicker. Some helpful information includes:": "请描述您的认证或计费问题。更多详细信息将有助于我们的支持团队更快为您解决。有帮助的信息包括：",
+    "Please describe your auth or billing issue. More details will help our support team resolve your issue quicker. Some helpful information includes:": "请描述你的认证或计费问题。更多详细信息将有助于我们的支持团队更快为你解决。有帮助的信息包括：",
     "What quota or feature is being incorrectly limited": "哪些配额或功能被错误限制",
-    "What functionality you expect your account tier to have available that is missing": "您的账户等级应具备但缺失的功能",
+    "What functionality you expect your account tier to have available that is missing": "你的账号等级应具备但缺失的功能",
     "Any error messages seen when trying to log in": "尝试登录时看到的任何错误提示",
     "Join the Google Chat space": "加入 Google Chat 交流群组",
     "Ask questions, report issues, and discuss features": "提问交流、反馈问题并讨论功能特性",
     "Screenshot must be under 10 MB": "截图文件大小必须小于 10 MB",
     "Attaching logs requires an email address": "附加日志需要提供电子邮箱地址",
-    "Submitting...": "正在提交...",
+    "Submitting...": "正在提交……",
     "Organization MCP Allowlist (Read-Only)": "组织 MCP 白名单（只读）",
-    "These MCP allowlist rules are enforced by your organization's administrator.": "这些 MCP 白名单规则由您的组织管理员强制执行。",
-    "Pre Tool Use": "工具使用前 (Pre Tool Use)",
-    "Post Tool Use": "工具使用后 (Post Tool Use)",
+    "These MCP allowlist rules are enforced by your organization's administrator.": "这些 MCP 白名单规则由你的组织管理员强制执行。",
+    "Pre Tool Use": "工具使用前（Pre Tool Use）",
+    "Post Tool Use": "工具使用后（Post Tool Use）",
     "Fires before a tool step executes.": "在工具步骤执行前触发。",
     "Fires after a tool step completes.": "在工具步骤完成后触发。",
     "Fires before the model is called.": "在调用模型前触发。",
@@ -4989,20 +5114,20 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "AI coding agents are known to have certain security risks, including autonomous code execution, data exfiltration, prompt injection and supply chain risks. Ensure that you monitor and verify all actions taken by the agent.": "AI 编程智能体存在一定安全风险，包括自主代码执行、数据外泄、提示词注入与供应链风险。请务必监控并核实智能体执行的所有操作。",
     "Terms and Privacy:": "条款与隐私：",
     "(excluding product analytics data)": "（不包含产品分析数据）",
-    "One last thing before getting started…": "开始前的最后几项说明…",
-    "A few things to know, and a couple settings to review.": "几件需要了解的事项，以及几项供您确认的设置。",
+    "One last thing before getting started…": "开始前的最后几项说明……",
+    "A few things to know, and a couple settings to review.": "几件需要了解的事项，以及几项供你确认的设置。",
     "Please sign in using the Antigravity sidebar panel to view this page.": "请通过 Antigravity 侧边栏面板登录后再查看此页面。",
-    "Please verify your account to continue using": "请验证您的账户以继续使用",
-    "You can prompt the model to try again or start a new conversation if the error persists.": "您可以提示模型重试，若错误持续出现，请发起新对话。",
-    "This error is likely temporary. You can prompt the model to try again after some time.": "此错误可能是暂时的，您可以稍后提示模型重试。",
+    "Please verify your account to continue using": "请验证你的账号以继续使用",
+    "You can prompt the model to try again or start a new conversation if the error persists.": "你可以提示模型重试，若错误持续出现，请发起新对话。",
+    "This error is likely temporary. You can prompt the model to try again after some time.": "此错误可能是暂时的，你可以稍后提示模型重试。",
     "troubleshooting guide": "故障排除指南",
     "See our": "请参阅我们的",
     "Models Tab": "“模型”标签页",
-    "AI Credits are used when you've exceeded your model quota. Keep track of your current AI Credits in the": "超出模型配额后将使用 AI 点数。您可以在以下位置查看当前 AI 点数：",
-    "AI Credits are used when you've exceeded your model quota. Keep track of your current AI Credits in the Models Tab.": "超出模型配额后将使用 AI 点数。您可以在“模型”标签页中查看当前 AI 点数。",
-    "Workflows are changing on October 19th—stay tuned for updates. You can use the agent to migrate your workflows.": "工作流功能将于 10 月 19 日迎来调整，敬请关注更新。您可以使用智能体来迁移现有工作流。",
+    "AI Credits are used when you've exceeded your model quota. Keep track of your current AI Credits in the": "超出模型配额后将使用 AI 点数。你可以在以下位置查看当前 AI 点数：",
+    "AI Credits are used when you've exceeded your model quota. Keep track of your current AI Credits in the Models Tab.": "超出模型配额后将使用 AI 点数。你可以在“模型”标签页中查看当前 AI 点数。",
+    "Workflows are changing on October 19th—stay tuned for updates. You can use the agent to migrate your workflows.": "工作流功能将于 10 月 19 日迎来调整，敬请关注更新。你可以使用智能体来迁移现有工作流。",
     "Migrate with Agent": "使用智能体迁移",
-    "Waiting for tool permission approval — click Open in full conversation (↗) to approve": "正在等待工具权限批准 — 点击“在完整对话中打开 (↗)”进行批准",
+    "Waiting for tool permission approval — click Open in full conversation (↗) to approve": "正在等待工具权限批准 — 点击“在完整对话中打开（↗）”进行批准",
     "Message subagent, @ to mention": "向子智能体发送消息，输入 @ 提及",
     "Message subagent, @ to mention, / for actions": "向子智能体发送消息，输入 @ 提及，/ 触发操作",
     "Ask anything, @ to mention": "输入任何问题，输入 @ 提及",
@@ -5012,9 +5137,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Proceed with implementation plan": "按实施计划继续",
     "Show 1 earlier step": "显示更早的 1 个步骤",
     "Denied Sites": "已拒绝的站点",
-    "The agent will wait for you to install the browser extension.": "智能体将等待您安装浏览器扩展程序。",
+    "The agent will wait for you to install the browser extension.": "智能体将等待你安装浏览器扩展程序。",
     "Antigravity would like to use the browser.": "Antigravity 请求使用浏览器。",
-    "When Turbo mode is on, the agent will automatically capture screenshots in the Browser without explicit user input. You can toggle this setting in Antigravity's settings.": "开启无限制模式后，智能体无需显式确认即可在浏览器中自动截取屏幕截图。您可以在 Antigravity 设置中切换此选项。",
+    "When Turbo mode is on, the agent will automatically capture screenshots in the Browser without explicit user input. You can toggle this setting in Antigravity's settings.": "开启无限制模式后，智能体无需显式确认即可在浏览器中自动截取屏幕截图。你可以在 Antigravity 设置中切换此选项。",
     "Find plugins - bundles of skills, agents, MCP servers, UI extensions and more, and install them in one click.": "探索插件 — 包含技能、智能体、MCP 服务器、UI 扩展等的打包集合，支持一键安装。",
     "This extension has no declared permissions requiring user input.": "此扩展程序没有需要用户输入配置的已声明权限。",
     "Disk is full. Search will no longer match in conversation bodies until you clear up space and restart.": "磁盘空间已满。在清理空间并重启之前，搜索将不再匹配对话正文内容。",
@@ -5043,36 +5168,36 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "✓ Target set": "✓ 已设置目标",
     "Available CEL field tokens and helpers": "可用的 CEL 字段令牌与辅助函数",
     "Available CEL helper functions": "可用的 CEL 辅助函数",
-    "Match Condition (CEL)": "匹配条件 (CEL)",
+    "Match Condition (CEL)": "匹配条件（CEL）",
     "When it runs": "运行时机",
     "Schedules and events.": "定时计划与事件触发。",
     "Schedules only.": "仅定时计划。",
-    "Generating commit message...": "正在生成提交信息...",
-    "Committing...": "正在提交...",
+    "Generating commit message...": "正在生成提交信息……",
+    "Committing...": "正在提交……",
     "All changes since the branch point": "自当前分支起点以来的所有更改",
     "Applies to /btw and messages sent after this turn": "适用于 /btw 及本轮次之后发送的消息",
     "Applies to messages sent after this turn": "适用于本轮次之后发送的消息",
     "Model cannot be changed while the agent is running": "智能体运行期间无法切换模型",
     "Create a project on a machine you reach over SSH. It opens in that host's own window.": "在通过 SSH 连接的远程主机上创建项目，并将在该主机的独立窗口中打开。",
     "Create a project on this computer or remotely.": "在本机或远程创建项目。",
-    "Create a new Piper (g4) workspace from your initial prompt. Customize in General Settings, under Advanced.": "根据初始提示词创建新的 Piper (g4) 工作区。可在通用设置的“高级”中自定义。",
+    "Create a new Piper (g4) workspace from your initial prompt. Customize in General Settings, under Advanced.": "根据初始提示词创建新的 Piper（g4）工作区。可在通用设置的“高级”中自定义。",
     "Create a new JJ workspace from your initial prompt. Customize in General Settings, under Advanced.": "根据初始提示词创建新的 JJ 工作区。可在通用设置的“高级”中自定义。",
-    "Create a new Cog (GoB) workspace from your initial prompt. Customize in General Settings, under Advanced.": "根据初始提示词创建新的 Cog (GoB) 工作区。可在通用设置的“高级”中自定义。",
+    "Create a new Cog (GoB) workspace from your initial prompt. Customize in General Settings, under Advanced.": "根据初始提示词创建新的 Cog（GoB）工作区。可在通用设置的“高级”中自定义。",
     "Create a new Fig workspace from your initial prompt. Customize in General Settings, under Advanced.": "根据初始提示词创建新的 Fig 工作区。可在通用设置的“高级”中自定义。",
     "Runs on this machine": "在本机运行",
     "Runs in a cloud environment": "在云端环境中运行",
-    "Search Hosts…": "搜索主机…",
-    "Search Hosts...": "搜索主机...",
-    "Search Remote...": "搜索远端...",
-    "Search Projects…": "搜索项目…",
-    "Search Workspaces…": "搜索工作区…",
+    "Search Hosts…": "搜索主机……",
+    "Search Hosts...": "搜索主机……",
+    "Search Remote...": "搜索远端……",
+    "Search Projects…": "搜索项目……",
+    "Search Workspaces…": "搜索工作区……",
     "No matching hosts": "没有匹配的主机",
     "No hosts in ~/.ssh/config yet": "~/.ssh/config 中尚无主机",
-    "Loading Repositories…": "正在加载代码仓库…",
-    "Loading Repositories...": "正在加载代码仓库...",
+    "Loading Repositories…": "正在加载代码仓库……",
+    "Loading Repositories...": "正在加载代码仓库……",
     "Open in Remote": "在远程打开",
-    "Cloning locally…": "正在克隆到本地…",
-    "Cloning locally...": "正在克隆到本地...",
+    "Cloning locally…": "正在克隆到本地……",
+    "Cloning locally...": "正在克隆到本地……",
     "Google3 projects are being deprecated. Select a CitC workspace instead.": "Google3 项目即将弃用，请改选 CitC 工作区。",
     "No matching projects": "没有匹配的项目",
     "No matching workspaces": "没有匹配的工作区",
@@ -5083,7 +5208,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Rewinds the conversation only. Files in this folder stay as they are now.": "仅回退对话，此文件夹中的文件将保持当前状态。",
     "Fork in New Git Worktree": "在新的 Git 工作树中派生",
     "Creates a git worktree of this repository, with a working copy of its own.": "创建此仓库的 Git 工作树，并拥有独立的工作副本。",
-    "Creating git worktree for the forked conversation...": "正在为派生的对话创建 Git 工作树...",
+    "Creating git worktree for the forked conversation...": "正在为派生的对话创建 Git 工作树……",
     "Paste a single KEY=VALUE line or fill fields below": "粘贴单行 KEY=VALUE 或填写下方字段",
     "Paste .env": "粘贴 .env",
     "Paste .env entries": "粘贴 .env 条目",
@@ -5128,8 +5253,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Secret value is required.": "密钥值不能为空。",
     "At least one allowed host is required.": "至少需要填写一个允许的主机。",
     "Name is required.": "名称不能为空。",
-    "Failed to save credential.": "保存凭证失败。",
-    "Failed to delete credential.": "删除凭证失败。",
+    "Failed to save credential.": "保存凭据失败。",
+    "Failed to delete credential.": "删除凭据失败。",
     "e.g. App Environment": "例如：应用环境",
     "e.g. Service API Key": "例如：服务 API 密钥",
     "e.g., https://example.com": "例如：https://example.com",
@@ -5160,10 +5285,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Respond": "回复",
     "Looks good": "看起来不错",
     "Open linked conversation": "打开关联对话",
-    "Reply, or approve with changes…": "回复，或附带修改意见批准…",
-    "Steer while it works…": "在运行时进行引导…",
-    "Ask for a follow-up…": "要求后续跟进…",
-    "Pick this back up…": "继续处理此项…",
+    "Reply, or approve with changes…": "回复，或附带修改意见批准……",
+    "Steer while it works…": "在运行时进行引导……",
+    "Ask for a follow-up…": "要求后续跟进……",
+    "Pick this back up…": "继续处理此项……",
     "Earlier": "更早",
     "Accumulated State": "累积状态",
     "Add reaction": "添加回应",
@@ -5180,14 +5305,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Hide link previews": "隐藏链接预览",
     "Hide matching messages list": "隐藏匹配消息列表",
     "Show matching messages list": "显示匹配消息列表",
-    "Previous (older) match (Shift+Enter)": "上一个（更早）匹配项 (Shift+Enter)",
-    "Next (newer) match (Enter)": "下一个（更新）匹配项 (Enter)",
-    "Close search (Esc)": "关闭搜索 (Esc)",
+    "Previous (older) match (Shift+Enter)": "上一个（更早）匹配项（Shift+Enter）",
+    "Next (newer) match (Enter)": "下一个（更新）匹配项（Enter）",
+    "Close search (Esc)": "关闭搜索（Esc）",
     "Load older": "加载更早内容",
     "No matches on this page.": "当前页无匹配项。",
     "Thread reply": "线程回复",
     "In thread": "线程内",
-    "Loading more results…": "正在加载更多结果…",
+    "Loading more results…": "正在加载更多结果……",
     "Load more results": "加载更多结果",
     "0+ matches": "0+ 个匹配项",
     "Organization prepaid wallet is empty": "组织预付钱包余额已耗尽",
@@ -5198,9 +5323,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Toggle Google Cloud projects": "切换 Google Cloud 项目",
     "No license available for this project and location": "此项目和位置没有可用的许可证",
     "Failed to inspect license for this project": "检查此项目的许可证失败",
-    "Your Antigravity use will be associated with provided project. Make sure you trust the project ID before proceeding. Account activity and data may be logged by your organization.": "你对 Antigravity 的使用将与所提供的项目关联。继续前请确认你信任该项目 ID。你的组织可能会记录账户活动与数据。",
+    "Your Antigravity use will be associated with provided project. Make sure you trust the project ID before proceeding. Account activity and data may be logged by your organization.": "你对 Antigravity 的使用将与所提供的项目关联。继续前请确认你信任该项目 ID。你的组织可能会记录账号活动与数据。",
     "Get started with Remote Control": "开始使用远程控制",
-    "Loading Remote Control QR code…": "正在加载远程控制二维码…",
+    "Loading Remote Control QR code…": "正在加载远程控制二维码……",
     "Are you sure you want to delete this handler?": "确定要删除此处理程序吗？",
     "Untrusted sidecar": "不受信任的 Sidecar",
     "Sidecar error": "Sidecar 错误",
@@ -5215,7 +5340,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "About embedding": "关于嵌入",
     "Org required": "组织必填",
     "Org recommended": "组织推荐",
-    "Signed-in accounts": "已登录账户",
+    "Signed-in accounts": "已登录账号",
     "Failed to load resources": "加载资源失败",
     "Settings search results": "设置搜索结果",
     "Filter rows": "筛选行",
@@ -5269,13 +5394,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Subagent worker": "子智能体工作进程",
     "Unread message": "未读消息",
     "View plan": "查看计划",
-    "Filter agents…": "筛选智能体…",
-    "Search by name or identity…": "按名称或身份搜索…",
-    "Searching messages…": "正在搜索消息…",
-    "Resuming environment…": "正在恢复环境…",
-    "Summarizing call…": "正在总结通话内容…",
-    "Uploading to Drive…": "正在上传到云端硬盘…",
-    "Waiting for you to finish signing in…": "正在等待你完成登录…",
+    "Filter agents…": "筛选智能体……",
+    "Search by name or identity…": "按名称或身份搜索……",
+    "Searching messages…": "正在搜索消息……",
+    "Resuming environment…": "正在恢复环境……",
+    "Summarizing call…": "正在总结通话内容……",
+    "Uploading to Drive…": "正在上传到云端硬盘……",
+    "Waiting for you to finish signing in…": "正在等待你完成登录……",
     "Value is required.": "值不能为空。",
     "Key is required.": "键名不能为空。",
     "Key can only use letters, numbers, and underscores, and cannot start with a number or $.": "键名只能包含字母、数字和下划线，且不能以数字或 $ 开头。",
@@ -5293,7 +5418,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "An error was thrown.": "发生了一个错误。",
     "Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.": "例如 Google Docs、PDF、Office 文档（Word、Excel、PowerPoint）等产物；智能体生成的其他内容均位于“产物”下。",
     "Automated safeguards help to protect your conversations from insecure or unsafe content. That being said, users should be aware of potential agentic risks, including data exfiltration.": "自动化防护机制有助于防止对话出现不安全内容，但用户仍需留意智能体操作可能带来的数据泄露等潜在风险。",
-    "Boolean AND, OR, and negation": "布尔与 (AND)、或 (OR) 及非运算",
+    "Boolean AND, OR, and negation": "布尔与（AND）、或（OR）及非运算",
     "Cancel Render Page Failed": "取消渲染页面失败",
     "Cancel Render Thumbnail Failed": "取消渲染缩略图失败",
     "Cannot parse folder URI.": "无法解析文件夹 URI。",
@@ -5306,8 +5431,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Couldn't load message": "无法加载消息",
     "Couldn't search files": "无法搜索文件",
     "Creating projects for your conversations": "为你的对话创建项目",
-    "Credentials for one or more automations expire in less than a week.": "一个或多个自动化任务的凭证将在一周内过期。",
-    "Credentials for one or more automations have expired.": "一个或多个自动化任务的凭证已过期。",
+    "Credentials for one or more automations expire in less than a week.": "一个或多个自动化任务的凭据将在一周内过期。",
+    "Credentials for one or more automations have expired.": "一个或多个自动化任务的凭据已过期。",
     "Current Page": "当前页",
     "Document Answers": "文档解答",
     "Drag to move": "按住拖动位置",
@@ -5318,7 +5443,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Error while editing": "编辑时出错",
     "Error while editing notebook": "编辑 Notebook 时出错",
     "Error while reading notebook": "读取 Notebook 时出错",
-    "Exit fullscreen (f)": "退出全屏 (f)",
+    "Exit fullscreen (f)": "退出全屏（f）",
     "Failed to download Firebase skill.": "下载 Firebase 技能失败。",
     "Failed to get all annotations": "获取全部批注失败",
     "Failed to get annotations": "获取批注失败",
@@ -5332,12 +5457,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "File Tree Component is not loaded.": "文件树组件尚未加载。",
     "Folder doesn't exist": "文件夹不存在",
     "Full Logs": "完整日志",
-    "Fullscreen (f)": "全屏 (f)",
+    "Fullscreen (f)": "全屏（f）",
     "Go to Home": "返回首页",
     "Here's how you and your agents work together": "了解你如何与智能体协同工作",
     "Host Endpoint": "主机端点",
     "Image Answers": "图片问答",
-    "Importing shared conversation...": "正在导入共享对话...",
+    "Importing shared conversation...": "正在导入共享对话……",
     "JJ worktree": "JJ 工作树",
     "Knowledge Generation": "知识生成",
     "Live chat in progress": "正在进行实时对话",
@@ -5348,15 +5473,15 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Mouse button released": "鼠标按键松开",
     "Moved Mouse in Browser": "已在浏览器中移动鼠标",
     "Moving Mouse in Browser": "正在浏览器中移动鼠标",
-    "Mute (m)": "静音 (m)",
+    "Mute (m)": "静音（m）",
     "No matching repositories": "未找到匹配的仓库",
     "No message text": "无消息文本",
     "No repositories found": "未找到仓库",
     "Open Source Code": "打开源代码",
     "Other License": "其他许可证",
     "Paste the code shown after you sign in.": "请粘贴登录后页面显示的授权码。",
-    "Pause (k)": "暂停 (k)",
-    "Play (k)": "播放 (k)",
+    "Pause (k)": "暂停（k）",
+    "Play (k)": "播放（k）",
     "Please fill out all required values to continue.": "请填写所有必填项后再继续。",
     "Preview disabled (experiment off)": "预览已禁用（实验开关未开启）",
     "Privacy Notice": "隐私声明",
@@ -5380,7 +5505,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Session Summary": "会话摘要",
     "Set up": "开始设置",
     "Sidecar feature is not available.": "Sidecar 功能不可用。",
-    "Sign in to an app once and your agent can use it on any device. Open an app to see the account it uses or to disconnect it.": "只需登录一次应用，你的智能体即可在任意设备上使用它。打开应用可查看当前所用账户或断开连接。",
+    "Sign in to an app once and your agent can use it on any device. Open an app to see the account it uses or to disconnect it.": "只需登录一次应用，你的智能体即可在任意设备上使用它。打开应用可查看当前所用账号或断开连接。",
     "Some non-image binary content was truncated.": "部分非图像二进制内容已被截断。",
     "Stream and control": "流式输出与控制",
     "Thanks for helping make Gemini better! This is a critical part of evaluating and improving our models.": "感谢你协助改进 Gemini！这对于评估和优化我们的模型至关重要。",
@@ -5391,22 +5516,22 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "This link wants to open an app on your device.": "此链接请求在你的设备上打开一个应用程序。",
     "This page is blocked in the built-in browser by your organization's Context-Aware Access policy.": "由于你的组织上下文感知访问策略，此页面在内置浏览器中已被屏蔽。",
     "This page is taking longer than expected to load, or it may be blocking embedded views (via X-Frame-Options or CSP).": "此页面加载耗时超出预期，或者对方站点禁止了嵌入式视图（通过 X-Frame-Options 或 CSP）。",
-    "This permanently deletes all of your Remote Agents conversations, projects, scheduled tasks, connected plugins and settings, and stops any running remote agents. It can't be undone. Data in the desktop app and your Google account are not affected, and you can keep using Remote Agents afterwards.": "此操作将永久删除你所有的远程智能体对话、项目、定时任务、已连接插件和设置，并停止所有运行中的远程智能体。该操作不可撤销，但不会影响桌面应用与 Google 账户中的数据，之后你仍可继续使用远程智能体。",
+    "This permanently deletes all of your Remote Agents conversations, projects, scheduled tasks, connected plugins and settings, and stops any running remote agents. It can't be undone. Data in the desktop app and your Google account are not affected, and you can keep using Remote Agents afterwards.": "此操作将永久删除你所有的远程智能体对话、项目、定时任务、已连接插件和设置，并停止所有运行中的远程智能体。该操作不可撤销，但不会影响桌面应用与 Google 账号中的数据，之后你仍可继续使用远程智能体。",
     "This server needs you to sign in before the agent can use its tools.": "此服务器需要你先登录，智能体才能使用其中的工具。",
     "This skill came from the marketplace, so you can add it again whenever you need it.": "此技能来自扩展市场，随时可以重新添加。",
     "Typed into Browser": "已在浏览器中输入文本",
     "Typing into Browser": "正在浏览器中输入文本",
     "Unable to resolve audio source URL": "无法解析音频源 URL",
     "Unknown Notebook": "未知 Notebook",
-    "Unmute (m)": "取消静音 (m)",
+    "Unmute (m)": "取消静音（m）",
     "User Intent": "用户意图",
-    "Verify that these licenses were provided by your administrator and that you trust the project ID before proceeding. Account activity and data may be logged by your organization.": "继续前请确认这些许可证由你的管理员提供，且你信任该项目 ID。你的账户活动与数据可能会被所在组织记录。",
+    "Verify that these licenses were provided by your administrator and that you trust the project ID before proceeding. Account activity and data may be logged by your organization.": "继续前请确认这些许可证由你的管理员提供，且你信任该项目 ID。你的账号活动与数据可能会被所在组织记录。",
     "Voice mode in progress": "语音模式进行中",
     "Worktrees are a git feature. This folder is shared as is.": "工作树是 Git 的特性，此文件夹将按原样共享。",
     "Error: Artifacts from remote conversations are not available here.": "错误：来自远程对话的产物在此处不可用。",
     "Error: No artifact URI provided in URL parameters.": "错误：URL 参数中未提供产物 URI。",
     "[Dev Mode] View full search results": "[开发者模式] 查看完整搜索结果",
-    "Close (Escape)": "关闭 (Escape)",
+    "Close (Escape)": "关闭（Escape）",
     "Ask anything": "随便问点什么",
     "Virtual File Viewer": "虚拟文件查看器",
     "Image exceeds the 20 MB maximum size": "图片超过 20 MB 上限",
@@ -5451,10 +5576,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Paid Pro": "付费版 Pro",
     "Paid Ultra": "付费版 Ultra",
     "Upgrade for access": "升级以获取访问权限",
-    "Not available on your plan": "当前套餐暂不支持",
+    "Not available on your plan": "当前方案暂不支持",
     ", not available, opens in your browser": "，暂不可用，将在浏览器中打开",
     "(opens in your browser)": "（将在浏览器中打开）",
-    "Available on paid Google AI Pro and Ultra plans. Not included with your current plan.": "仅适用于付费版 Google AI Pro 和 Ultra 套餐，当前套餐未包含。",
+    "Available on paid Google AI Pro and Ultra plans. Not included with your current plan.": "仅适用于付费版 Google AI Pro 和 Ultra 方案，当前方案未包含。",
     "Starter Quota": "入门配额",
     "Higher limits on AI Pro": "升级 AI Pro 获取更高额度",
     "Start paid Pro for Argon & Neon": "开通付费版 Pro 以使用 Argon & Neon",
@@ -5464,7 +5589,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Upgrade to Google AI Pro": "升级至 Google AI Pro",
     "Upgrade to Google AI Ultra": "升级至 Google AI Ultra",
     "Upgrade for highest rate limits": "升级以获取最高速率限额",
-    "View plans": "查看套餐",
+    "View plans": "查看方案",
     "Edit in chat": "在对话中编辑",
     "Set up remote automation in chat": "在对话中设置远程自动化",
     "Set up or change a remote automation in chat": "在对话中设置或修改远程自动化",
@@ -5483,8 +5608,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Sign-in is currently unavailable.": "当前无法使用登录功能。",
     "Add & apply": "添加并应用",
     "Enable & apply": "启用并应用",
-    "Adding...": "正在添加...",
-    "Enabling...": "正在启用...",
+    "Adding...": "正在添加……",
+    "Enabling...": "正在启用……",
     "Unnamed Theme": "未命名主题",
     "Couldn't load link title": "无法加载链接标题",
     "You don't have access to this link, so its title couldn't be added.": "你没有此链接的访问权限，因此无法添加其标题。",
@@ -5496,8 +5621,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "waiting for the pointer": "等待光标",
     "No rate card for this model; showing comparable rates.": "此模型暂无费率表，当前显示同级别参考费率。",
     "· estimated": "· 估算值",
-    "You have a conversation in progress. Updating will interrupt it, and it will automatically resume once the update completes.": "您当前有 1 个对话正在进行中。更新将会暂时中断该对话，并在更新完成后自动恢复。",
-    "You have a conversation in progress. Updating will cancel it and you'll need to manually restart it.": "您当前有 1 个对话正在进行中。更新将会取消该对话，您需要手动重新启动。",
+    "You have a conversation in progress. Updating will interrupt it, and it will automatically resume once the update completes.": "你当前有 1 个对话正在进行中。更新将会暂时中断该对话，并在更新完成后自动恢复。",
+    "You have a conversation in progress. Updating will cancel it and you'll need to manually restart it.": "你当前有 1 个对话正在进行中。更新将会取消该对话，你需要手动重新启动。",
     "Updating will restart the server and apply the latest changes.": "更新将重启服务端并应用最新更改。",
     "Permissions cannot be changed while the agent is running": "智能体运行期间无法更改权限",
     "Only this conversation uses this preset.": "仅当前对话使用此预设。",
@@ -5510,16 +5635,16 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Couldn't load the suggested plugin.": "无法加载推荐的插件。",
     "The suggested plugin isn't in the marketplace.": "推荐的插件不在市场中。",
     "A customization failed to load": "有 1 项自定义配置加载失败",
-    "Failed to load your customizations. Please try again.": "无法加载您的自定义配置，请重试。",
-    "Loading skills…": "正在加载技能…",
-    "Loading branches…": "正在加载分支…",
+    "Failed to load your customizations. Please try again.": "无法加载你的自定义配置，请重试。",
+    "Loading skills…": "正在加载技能……",
+    "Loading branches…": "正在加载分支……",
     "No branches found": "未找到分支",
-    "Waiting for attachments to finish uploading…": "正在等待附件上传完成…",
+    "Waiting for attachments to finish uploading…": "正在等待附件上传完成……",
     "Remove or retry failed attachments before sending": "发送前请移除或重试上传失败的附件",
     "This subagent was killed and can no longer be messaged.": "此子智能体已终止，无法再向其发送消息。",
     "Messaging subagents isn't supported in remote conversations yet.": "远程对话暂不支持向子智能体发送消息。",
-    "You are logged in using Application Default Credentials (ADC). To log out, undo any changes to ~/.gemini/config/config.json (or unset AGY_ADC_AUTH if launched from terminal) and restart the application.": "您当前使用应用程序默认凭据（ADC）登录。如需退出登录，请还原 ~/.gemini/config/config.json 的更改（若从终端启动请取消设置 AGY_ADC_AUTH）并重启应用。",
-    "You are logged in using environment credentials and cannot sign out from the application.": "您当前使用环境凭据登录，无法从应用中退出登录。",
+    "You are logged in using Application Default Credentials (ADC). To log out, undo any changes to ~/.gemini/config/config.json (or unset AGY_ADC_AUTH if launched from terminal) and restart the application.": "你当前使用应用程序默认凭据（ADC）登录。如需退出登录，请还原 ~/.gemini/config/config.json 的更改（若从终端启动请取消设置 AGY_ADC_AUTH）并重启应用。",
+    "You are logged in using environment credentials and cannot sign out from the application.": "你当前使用环境凭据登录，无法从应用中退出登录。",
     "Taking Screenshot": "正在截取屏幕",
     "Took Screenshot": "已截取屏幕",
     "Clicking in Browser": "正在浏览器中点击",
@@ -5527,8 +5652,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Simulated Key Press in Browser": "已在浏览器中模拟按键",
     "Blocked: file type not allowed": "已阻止：不允许的文件类型",
     "Downloads, in progress": "下载进行中",
-    "Describe your auth or billing issue...": "描述您的身份验证或账单问题...",
-    "Describe your Remote Control issue...": "描述您的远程控制问题...",
+    "Describe your auth or billing issue...": "描述你的身份验证或账单问题……",
+    "Describe your Remote Control issue...": "描述你的远程控制问题……",
     "Please provide a more detailed description (at least 10 characters).": "请提供更详细的描述（至少 10 个字符）。",
     "Please provide a more detailed steps to reproduce (at least 5 characters).": "请提供更详细的复现步骤（至少 5 个字符）。",
     "For any feedback that does not fit into the above categories.": "适用于不属于上述分类的任何反馈。",
@@ -5538,9 +5663,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Select Chrome profile": "选择 Chrome 配置文件",
     "Sites in Chrome": "Chrome 中的站点",
     "Search Chrome sites": "搜索 Chrome 站点",
-    "Checking Chrome profiles...": "正在检查 Chrome 配置文件...",
-    "Loading Chrome profiles…": "正在加载 Chrome 配置文件…",
-    "Loading Chrome sites…": "正在加载 Chrome 站点…",
+    "Checking Chrome profiles...": "正在检查 Chrome 配置文件……",
+    "Loading Chrome profiles…": "正在加载 Chrome 配置文件……",
+    "Loading Chrome sites…": "正在加载 Chrome 站点……",
     "Signed in in Chrome": "已在 Chrome 登录",
     "Signed in here · Available in Chrome": "已在此处登录 · Chrome 中可用",
     "No local Chrome profile available. Managed and work profiles are excluded.": "未找到可用的本地 Chrome 配置文件（托管与工作配置文件已排除）。",
@@ -5565,15 +5690,15 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Configure the websites the agent can visit or read.": "配置智能体可以访问或读取的网站。",
     "One list for all websites the agent can visit or read. Accessible from both General → Permissions and Browser.": "统一管理智能体可访问或读取的所有网站，可在“常规 → 权限”与“浏览器”设置中同步访问。",
     "Websites allowed, asked, or blocked for the agent. Clicking \"Always allow\" on a prompt adds the site here.": "为智能体设置允许、询问或阻止访问的网站。在弹窗中点击“始终允许”会将站点添加至此列表。",
-    "Allow or block sites from saving files to your computer through the built-in browser.": "允许或阻止网站通过内置浏览器向您的电脑保存文件。",
+    "Allow or block sites from saving files to your computer through the built-in browser.": "允许或阻止网站通过内置浏览器向你的电脑保存文件。",
     "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent runs in the built-in browser, so no separate browser install is needed.": "允许、询问或阻止智能体在浏览器中访问或直接读取的网站（与“常规 → 权限”共享同一列表）。浏览器子智能体运行在内置浏览器中，无需单独安装浏览器。",
     "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires": "允许、询问或阻止智能体在浏览器中访问或直接读取的网站（与“常规 → 权限”共享同一列表）。浏览器子智能体需要启用",
     "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "允许、询问或阻止智能体在浏览器中访问或直接读取的网站（与“常规 → 权限”共享同一列表）。浏览器子智能体需要启用 Google Chrome。",
     "Opened from Settings → General → Permissions — edits here update the single shared list.": "来自设置 → 常规 → 权限——此处的修改将同步更新唯一的共享列表。",
     "Opened from Settings → Browser → Browser Subagent — edits here update the single shared list.": "来自设置 → 浏览器 → 浏览器子智能体——此处的修改将同步更新唯一的共享列表。",
     "Wildcard (*) sites are not supported. Enter a specific site like example.com.": "不支持通配符（*）站点，请输入具体域名（例如 example.com）。",
-    "Requesting your permission to download from:": "请求您授权从以下站点下载：",
-    "Requesting your permission to open site:": "请求您授权打开以下站点：",
+    "Requesting your permission to download from:": "请求你授权从以下站点下载：",
+    "Requesting your permission to open site:": "请求你授权打开以下站点：",
     "— edits here update the single shared list.": "——此处的修改将同步更新唯一的共享列表。",
     "API Keys": "API 密钥",
     "Gemini API Key": "Gemini API 密钥",
@@ -5584,12 +5709,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Hide API key": "隐藏 API 密钥",
     "Delete key": "删除密钥",
     "Saved Gemini API key": "已保存 Gemini API 密钥",
-    "Using your Gemini API key": "正在使用您的 Gemini API 密钥",
+    "Using your Gemini API key": "正在使用你的 Gemini API 密钥",
     "API key deleted.": "API 密钥已删除。",
     "API key saved.": "API 密钥已保存。",
     "API key reset.": "API 密钥已重置。",
-    "your Google AI Studio key": "您的 Google AI Studio 密钥",
-    "Add your Google AI Studio key to use Gemini models at API pricing for chats on this computer.": "添加您的 Google AI Studio 密钥，即可在本机对话中按 API 价格使用 Gemini 模型。",
+    "your Google AI Studio key": "你的 Google AI Studio 密钥",
+    "Add your Google AI Studio key to use Gemini models at API pricing for chats on this computer.": "添加你的 Google AI Studio 密钥，即可在本机对话中按 API 价格使用 Gemini 模型。",
     "to use Gemini models at API pricing for chats on this computer.": "，以在本机对话中按 API 价格使用 Gemini 模型。",
     "Gemini API key status is unavailable.": "Gemini API 密钥状态不可用。",
     "Failed to save API key. Please try again.": "保存 API 密钥失败，请重试。",
@@ -5603,7 +5728,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "soonest-expiring banked reset": "最早过期的备用重置",
     "Use 1 banked reset?": "使用 1 次备用重置？",
     "Use reset": "使用重置",
-    "Resetting...": "正在重置...",
+    "Resetting...": "正在重置……",
     "Reset Gemini usage": "重置 Gemini 用量",
     "Resetting Gemini usage": "正在重置 Gemini 用量",
     "Gemini limits": "Gemini 限额",
@@ -5611,18 +5736,18 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Gemini 5-hour and 7-day limits": "Gemini 5 小时与 7 天限额",
     "Gemini quota reset": "Gemini 配额重置",
     "Gemini quota restored to 100%!": "Gemini 配额已恢复至 100%！",
-    "Gemini quota restored to 100%! Your banked reset was applied.": "Gemini 配额已恢复至 100%！已应用您的备用重置。",
-    "Your banked reset was applied. You can continue your conversation immediately.": "已应用您的备用配额重置，您可以立即继续对话。",
-    "Refill your Gemini limits to 100%. The soonest-expiring reset is used first.": "将您的 Gemini 限额重置回 100%，将优先消耗最早过期的重置次数。",
+    "Gemini quota restored to 100%! Your banked reset was applied.": "Gemini 配额已恢复至 100%！已应用你的备用重置。",
+    "Your banked reset was applied. You can continue your conversation immediately.": "已应用你的备用配额重置，你可以立即继续对话。",
+    "Refill your Gemini limits to 100%. The soonest-expiring reset is used first.": "将你的 Gemini 限额重置回 100%，将优先消耗最早过期的重置次数。",
     "Covered by Banked Resets": "支持备用配额重置",
     "Only your Google One family plan manager can redeem banked resets.": "仅 Google One 家庭方案管理员可兑换备用配额重置。",
-    "You still have at least 20% quota remaining. Unused quota won't carry over.": "您目前仍有至少 20% 的剩余配额，未使用的配额不会结转。",
-    "Your Gemini usage does not need a reset right now (all covered limits are already at 100%).": "您的 Gemini 用量目前无需重置（所有涵盖的限额均已为 100%）。",
+    "You still have at least 20% quota remaining. Unused quota won't carry over.": "你目前仍有至少 20% 的剩余配额，未使用的配额不会结转。",
+    "Your Gemini usage does not need a reset right now (all covered limits are already at 100%).": "你的 Gemini 用量目前无需重置（所有涵盖的限额均已为 100%）。",
     "Banked resets cannot be used right now.": "当前无法使用备用配额重置。",
     "Could not reset quota right now. Please try again in a moment.": "暂时无法重置配额，请稍后再试。",
     "AI Credits are used when you've exceeded your model quota.": "当超出模型配额时，系统将消耗 AI 点数。",
     "— use it now to restore 100%.": "——立即使用以恢复至 100%。",
-    "back to 100% using your": "恢复至 100%，本次将使用您的",
+    "back to 100% using your": "恢复至 100%，本次将使用你的",
     "remaining afterwards.": "剩余。",
     "Computer app access": "电脑应用访问权限",
     "Computer use: app permissions": "桌面控制：应用权限",
@@ -5635,16 +5760,16 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Always isn't available for this app.": "此应用不支持“始终允许”。",
     "Always isn't available for this app. Allow it for this task or conversation instead.": "此应用不支持“始终允许”，请改为仅在当前任务或当前对话中允许。",
     "Always isn't offered for": "不支持设置“始终允许”：",
-    ": it can reach your messages, files or the web.": "——它可访问您的消息、文件或网络。",
+    ": it can reach your messages, files or the web.": "——它可访问你的消息、文件或网络。",
     "This app is blocked for computer use.": "此应用已被禁止用于桌面控制。",
     "Too many apps are set. Remove one first.": "已配置的应用数量达到上限，请先移除一个。",
-    "Checking app identity…": "正在校验应用身份…",
+    "Checking app identity…": "正在校验应用身份……",
     "App identity check is taking longer than expected": "应用身份校验耗时超出预期",
     "Could not verify app identity": "无法校验应用身份",
     "Waiting for app identity verification": "正在等待应用身份校验",
     "Waiting for computer app access approval": "正在等待电脑应用访问授权",
-    "Waiting for you to approve computer app access": "正在等待您批准电脑应用访问权限",
-    "Waiting for you to confirm a sensitive action": "正在等待您确认敏感操作",
+    "Waiting for you to approve computer app access": "正在等待你批准电脑应用访问权限",
+    "Waiting for you to confirm a sensitive action": "正在等待你确认敏感操作",
     "Waiting to confirm a sensitive action": "正在等待确认敏感操作",
     "Sensitive action": "敏感操作",
     "Sensitive action confirmation": "敏感操作确认",
@@ -5653,26 +5778,26 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Confirm before the agent continues": "请先确认，智能体才会继续",
     "Open to review and confirm": "打开以审查并确认",
     "Open to review and confirm before the agent continues.": "打开以审查并确认，智能体才会继续执行。",
-    "Loading what the agent wants to do…": "正在加载智能体请求执行的操作…",
+    "Loading what the agent wants to do…": "正在加载智能体请求执行的操作……",
     "Agent's description (not verified)": "智能体提供的说明（未经校验）",
     "Approve isn’t available for this action.": "此操作不支持直接批准。",
     "Approve isn’t available: there is no screenshot of the target.": "无法直接批准：缺少目标界面的截图。",
-    "Approve isn’t available: type this yourself.": "无法直接批准：请由您亲自输入。",
+    "Approve isn’t available: type this yourself.": "无法直接批准：请由你亲自输入。",
     "This action can't be approved here. Take over or deny.": "此处无法直接批准该操作，请亲自接管或拒绝。",
     "Already answered — nothing was performed.": "已处理该请求——未执行任何操作。",
     "Choice already saved": "选择已保存",
-    "Saving your choice": "正在保存您的选择",
+    "Saving your choice": "正在保存你的选择",
     "This request is no longer available.": "此请求已失效。",
     "Take control": "接管控制",
     "Take over myself": "由我亲自接管",
-    "You’re in control": "由您接管中",
-    "You're in control — the agent has stopped. Finish in": "由您接管中——智能体已停止。请在以下应用中完成操作：",
+    "You’re in control": "由你接管中",
+    "You're in control — the agent has stopped. Finish in": "由你接管中——智能体已停止。请在以下应用中完成操作：",
     ", then message the agent if you want it to continue.": "，如需智能体继续执行请再发消息。",
     "Control went back to the agent: no input for two minutes.": "控制权已交还智能体：超过两分钟无输入。",
     "Control went back to the agent: the time limit was reached.": "控制权已交还智能体：已达到时间上限。",
     "Controlled elsewhere": "正在他处控制",
     "Someone else is controlling this tab.": "有其他会话正在控制此标签页。",
-    "Agent paused — interact directly with the browser tab, then click Resume when done.": "智能体已暂停——您可直接操作浏览器标签页，完成后点击“恢复”。",
+    "Agent paused — interact directly with the browser tab, then click Resume when done.": "智能体已暂停——你可直接操作浏览器标签页，完成后点击“恢复”。",
     "Click again in the app.": "请在应用内再次点击。",
     "Click in this window, then choose again.": "请先点击此窗口，再重新选择。",
     "Click the button in this window to choose.": "请点击此窗口中的按钮进行选择。",
@@ -5693,7 +5818,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "This project is in Restricted Mode": "此项目正处于受限模式",
     "This project is in Restricted Mode because it contains an untrusted folder. Customizations from this project (MCP servers, hooks, agents, plugins, environment variables) are blocked until all of its folders are trusted.": "由于包含未受信任的文件夹，此项目当前处于受限模式。在信任所有相关文件夹前，项目内的自定义配置（MCP 服务器、钩子、智能体、插件、环境变量）将被阻止加载。",
     "Trusting a folder also allows customizations in its parent folders, up to the root of its repository.": "信任某文件夹也会一并允许其父目录（直至仓库根目录）中的自定义配置。",
-    "Trusting applies from your next message.": "信任设置将在您发送下一条消息时生效。",
+    "Trusting applies from your next message.": "信任设置将在你发送下一条消息时生效。",
     "Workspace Trust is off": "工作区信任已关闭",
     "Workspace Trust is not available": "工作区信任不可用",
     "Couldn't trust these folders. Try again.": "无法信任这些文件夹，请重试。",
@@ -5713,7 +5838,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Added customizations are available in new conversations": "已添加的自定义项将在新对话中生效",
     "Import": "导入",
     "Upload": "上传",
-    "Uploading...": "正在上传...",
+    "Uploading...": "正在上传……",
     "Upload to Remote": "上传至远程",
     "Replace Skill": "替换技能",
     "A personal skill named": "已存在名为",
@@ -5734,7 +5859,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Same conversation each run": "每次运行沿用同一对话",
     "· Same conversation": "· 沿用同一对话",
     "Each run continues this automation’s latest unarchived conversation, or starts one if there is none.": "每次运行将续接该自动化任务最近一条未归档对话；若无则会新建一条对话。",
-    "Connect an account so the agent can run automations while you're offline.": "连接账户，以便智能体在您离线时也能运行自动化任务。",
+    "Connect an account so the agent can run automations while you're offline.": "连接账号，以便智能体在你离线时也能运行自动化任务。",
     "Runs in": "运行于",
     "on this computer": "在本机",
     "in the same conversation": "在同一对话中",
@@ -5747,11 +5872,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Bad voice call": "通话体验不佳",
     "Rate call": "评价本次通话",
     "Additional voice call feedback": "补充语音通话反馈",
-    "What did you like about this call? (optional)": "您对本次通话最满意哪些方面？（可选）",
-    "What did you like? Select any that apply (optional).": "哪些方面令您满意？可多选（可选）。",
+    "What did you like about this call? (optional)": "你对本次通话最满意哪些方面？（可选）",
+    "What did you like? Select any that apply (optional).": "哪些方面令你满意？可多选（可选）。",
     "What was off? Select any that apply (optional).": "遇到了哪些问题？可多选（可选）。",
     "Tell us anything else here (optional)": "欢迎在此补充其他建议（可选）",
-    "Thanks for the feedback": "感谢您的反馈",
+    "Thanks for the feedback": "感谢你的反馈",
     "Fast replies": "回复迅速",
     "Natural voice": "语音自然",
     "Understood me": "准确理解意图",
@@ -5772,16 +5897,16 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Voice dictation is unavailable right now. Check your permissions or try again later.": "当前无法使用语音听写，请检查权限或稍后再试。",
     "Voice dictation lost connection. Check your network and try again.": "语音听写连接已断开，请检查网络后重试。",
     "Voice dictation timed out. Please try again.": "语音听写超时，请重试。",
-    "Could not access your microphone. Make sure no other app is using it and try again.": "无法访问您的麦克风，请确保没有其他应用占用后重试。",
+    "Could not access your microphone. Make sure no other app is using it and try again.": "无法访问你的麦克风，请确保没有其他应用占用后重试。",
     "No microphone was found. Connect or enable an audio input device and try again.": "未检测到麦克风，请连接或启用音频输入设备后重试。",
     "Permission was denied. Allow microphone access in your browser or system settings and try again.": "麦克风权限被拒绝，请在浏览器或系统设置中允许访问后重试。",
-    "Your sign-in session expired. Sign in again to use voice dictation.": "您的登录会话已过期，请重新登录以使用语音听写。",
+    "Your sign-in session expired. Sign in again to use voice dictation.": "你的登录会话已过期，请重新登录以使用语音听写。",
     "Use /feedback on its own to open the feedback form": "请单独输入 /feedback 以打开反馈表单",
     "Send feedback or report a problem.": "发送反馈或报告问题。",
-    "Send feedback with your account": "使用您的账户提交反馈",
+    "Send feedback with your account": "使用你的账号提交反馈",
     "Feedback is not available here": "此处暂不支持提交反馈",
     "Hide name and email": "隐藏姓名与邮箱",
-    "Hide your name, email, and profile photo from the greeting, settings, and feedback screens.": "在欢迎页、设置与反馈界面中隐藏您的姓名、邮箱及头像。",
+    "Hide your name, email, and profile photo from the greeting, settings, and feedback screens.": "在欢迎页、设置与反馈界面中隐藏你的姓名、邮箱及头像。",
     "Seasonal touches": "节日氛围特效",
     "Hide Seasonal Touches": "隐藏节日氛围特效",
     "Hide snow": "隐藏飘雪",
@@ -5801,10 +5926,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Delivered to agent": "已送达智能体",
     "Queued for delivery to the agent": "已排队等待送达智能体",
     "Message delivery failed": "消息发送失败",
-    "Browsing…": "正在浏览…",
-    "Finalizing…": "正在收尾…",
-    "Retrying…": "正在重试…",
-    "Starting the browser…": "正在启动浏览器…",
+    "Browsing…": "正在浏览……",
+    "Finalizing…": "正在收尾……",
+    "Retrying…": "正在重试……",
+    "Starting the browser…": "正在启动浏览器……",
     "The page shows here once the agent opens one.": "智能体打开网页后将在此处显示。",
     "The tab was closed.": "该标签页已关闭。",
     "The browser session restarted; earlier tabs were closed.": "浏览器会话已重启，先前的标签页均已关闭。",
@@ -5826,7 +5951,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Plugin panel is unavailable.": "插件面板不可用。",
     "Plugin configuration is missing a server URL variable.": "插件配置缺少服务器 URL 变量。",
     "Server URL must be an HTTPS URL": "服务器 URL 必须为 HTTPS 地址",
-    "If your server requires an OAuth redirect URI, register:": "如果您的服务器需要配置 OAuth 重定向 URI，请注册：",
+    "If your server requires an OAuth redirect URI, register:": "如果你的服务器需要配置 OAuth 重定向 URI，请注册：",
     "Copy OAuth redirect URI": "复制 OAuth 重定向 URI",
     "Continue to Sign In": "继续登录",
     "Open sign-in page": "打开登录页面",
@@ -5849,30 +5974,30 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "No active view session": "当前没有活动视图会话",
     "View session closed": "视图会话已关闭",
     "Sandbox bridge token expired": "沙盒桥接令牌已过期",
-    "Choose sites to sign into using your Chrome sessions. Nothing is selected until you choose it.": "选择要使用 Chrome 会话登录的站点。在您勾选之前不会选中任何站点。",
+    "Choose sites to sign into using your Chrome sessions. Nothing is selected until you choose it.": "选择要使用 Chrome 会话登录的站点。在你勾选之前不会选中任何站点。",
     "Browser File Downloads": "浏览器文件下载",
     "Allowed Domains": "允许的域名",
-    "Approve isn't available: type this yourself.": "无法直接批准：请由您亲自输入。",
+    "Approve isn't available: type this yourself.": "无法直接批准：请由你亲自输入。",
     "Approve isn't available for this action.": "无法直接批准此操作。",
     "Approve isn't available: there is no screenshot of the target.": "无法直接批准：缺少目标界面的截图。",
     "Deny & Stop": "拒绝并停止",
     "Verified": "已验证",
-    "Stopping…": "正在停止…",
-    "You have a banked reset": "您有可用的备用重置",
+    "Stopping…": "正在停止……",
+    "You have a banked reset": "你有可用的备用重置",
     "Copied version details": "已复制版本详情",
     "Replace": "替换",
     "Skill folder name cannot be empty.": "技能文件夹名称不能为空。",
-    "This removes it from your remote personal skills.": "这会将其从您的远程个人技能中移除。",
+    "This removes it from your remote personal skills.": "这会将其从你的远程个人技能中移除。",
     "Re-upload the folder if you want it back.": "如需恢复，请重新上传该文件夹。",
     "Each run continues this automation's latest unarchived conversation, or starts one if there is none.": "每次运行都会继续此自动化最近一次未归档的对话；若无可用对话则新建一个。",
     "Change conversation": "更改对话模式",
     "Could not load the app view:": "无法加载应用视图：",
-    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available in new conversations. Open an app to see the account it uses or to disconnect it.": "只需登录应用一次，您的智能体即可在任意设备上使用。新连接的应用将在新对话中生效。打开应用即可查看其关联账户或断开连接。",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available in new conversations. Open an app to see the account it uses or to disconnect it.": "只需登录应用一次，你的智能体即可在任意设备上使用。新连接的应用将在新对话中生效。打开应用即可查看其关联账号或断开连接。",
     "Pick one of these themes under Preset in Settings > Appearance.": "可在“设置 > 外观”的“预设”下选择以上任意主题。",
     "Not responding": "未响应",
     "Choose whether to be notified when the agent needs your attention or completes a task.": "选择是否在智能体需要你处理事项或完成任务时接收通知。",
     "Ready to review": "待审阅",
-    "Finalizing...": "正在收尾...",
+    "Finalizing...": "正在收尾……",
     "Failed to resolve permissions. Please try again.": "无法确定所需权限，请重试。",
     "Approximate; may start a few minutes later": "这是预计开始时间，实际可能晚几分钟",
     "No compatible devices found.": "未找到兼容设备。",
@@ -5902,7 +6027,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Cannot start best-of-N mode while the agent is running": "智能体运行期间无法启动 Best-of-N 模式",
     "Cannot start best-of-N mode: some subagents are still running.": "部分子智能体仍在运行，暂时无法启动 Best-of-N 模式。",
     "Cannot start best-of-N mode: background tasks are still running.": "后台任务仍在运行，暂时无法启动 Best-of-N 模式。",
-    "Loading connectors…": "正在加载连接器…",
+    "Loading connectors…": "正在加载连接器……",
     "No connectors available in this project": "此项目暂无可用连接器",
     "Electron (Gemini App, Browser Enabled)": "Electron（Gemini 应用，已启用浏览器）",
     "Browser tools are not available in this session.": "当前会话无法使用浏览器工具。",
@@ -5933,9 +6058,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "For Turn": "对应轮次",
     "· Offline": "· 离线",
     "Run commands in sandbox; ask before sensitive operations.": "在沙盒中运行命令；执行敏感操作前询问。",
-    "This workspace overrides your global permission settings.": "此工作区将覆盖您的全局权限设置。",
-    "This project overrides your global permission settings.": "此项目将覆盖您的全局权限设置。",
-    "Inherits your Global Permissions when working in these conversations.": "在这些对话中工作时继承您的全局权限。",
+    "This workspace overrides your global permission settings.": "此工作区将覆盖你的全局权限设置。",
+    "This project overrides your global permission settings.": "此项目将覆盖你的全局权限设置。",
+    "Inherits your Global Permissions when working in these conversations.": "在这些对话中工作时继承你的全局权限。",
     "The selected workspace can't be found. Pick another workspace from the workspace selector to send.": "找不到所选工作区。请从工作区选择器中另选一个工作区后再发送。",
     "The selected project can't be found. Pick another project from the project selector to send.": "找不到所选项目。请从项目选择器中另选一个项目后再发送。",
     "The selected workspace can't be found. Switch locations to send.": "找不到所选工作区。请切换位置后再发送。",
@@ -5948,9 +6073,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "This project isn't available here right now.": "此项目当前在此处不可用。",
     "No workspaces found. Switch locations to continue.": "未找到工作区。请切换位置以继续。",
     "No projects found. Switch locations to continue.": "未找到项目。请切换位置以继续。",
-    "Cancel (⌃C)": "取消 (⌃C)",
+    "Cancel (⌃C)": "取消（⌃C）",
     "Type to search settings": "输入关键词搜索设置",
-    "Your plan (ADC)": "您的方案（ADC）",
+    "Your plan (ADC)": "你的方案（ADC）",
     "Dictation": "语音听写",
     "Agent emotes": "智能体动态表情",
     "Play hover and status emotes on agent avatars": "在智能体头像上播放悬停与状态动态表情",
@@ -5960,52 +6085,52 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Agent Access": "智能体访问",
     "Reset": "重置",
     "Relaunch": "重新启动",
-    "Relaunching...": "正在重新启动...",
+    "Relaunching...": "正在重新启动……",
     "5-hour usage limit reached": "已达到 5 小时用量上限",
     "Organization prepaid AI credits are empty": "组织预付 AI 点数已用尽",
-    "Your organization is out of prepaid credits. Add credits or ask your admin to continue.": "您的组织预付 AI 点数已用尽。请补充点数或联系管理员以继续。",
-    "Your organization is out of prepaid credits. Add credits or ask your admin to continue. Learn more": "您的组织预付 AI 点数已用尽。请补充点数或联系管理员以继续。了解更多",
+    "Your organization is out of prepaid credits. Add credits or ask your admin to continue.": "你的组织预付 AI 点数已用尽。请补充点数或联系管理员以继续。",
+    "Your organization is out of prepaid credits. Add credits or ask your admin to continue. Learn more": "你的组织预付 AI 点数已用尽。请补充点数或联系管理员以继续。了解更多",
     "Pay-as-you-go usage is not enabled": "未启用按量付费",
-    "Pay-as-you-go usage is not enabled for your organization. Turn on pay-as-you-go billing or ask your admin to continue.": "您的组织未启用按量付费。请开启按量计费或联系管理员以继续。",
-    "Pay-as-you-go usage is not enabled for your organization. Turn on pay-as-you-go billing or ask your admin to continue. Learn more": "您的组织未启用按量付费。请开启按量计费或联系管理员以继续。了解更多",
+    "Pay-as-you-go usage is not enabled for your organization. Turn on pay-as-you-go billing or ask your admin to continue.": "你的组织未启用按量付费。请开启按量计费或联系管理员以继续。",
+    "Pay-as-you-go usage is not enabled for your organization. Turn on pay-as-you-go billing or ask your admin to continue. Learn more": "你的组织未启用按量付费。请开启按量计费或联系管理员以继续。了解更多",
     "Get more access": "获取更多额度",
     "Limited usage at no cost": "免费有限额度",
     "Limited usage, billed through Google One": "有限额度，通过 Google One 计费",
     "Higher usage limits, billed through Google One": "更高用量上限，通过 Google One 计费",
     "Higher usage limits": "更高用量上限",
-    "Your plans": "您的方案",
+    "Your plans": "你的方案",
     "I have a Gemini Enterprise plan or a Google Cloud project": "我拥有 Gemini Enterprise 方案或 Google Cloud 项目",
-    "Use a Gemini Enterprise license purchased on your own Google Cloud project.": "使用在您自己的 Google Cloud 项目中购买的 Gemini Enterprise 许可。",
+    "Use a Gemini Enterprise license purchased on your own Google Cloud project.": "使用在你自己的 Google Cloud 项目中购买的 Gemini Enterprise 许可。",
     "Gemini platform API": "Gemini 平台 API",
     "Pay only for the tokens you use, billed through Gemini platform API.": "仅按实际使用的 Token 付费，通过 Gemini 平台 API 计费。",
     "No plan found": "未找到方案",
-    "No plan found for this account. Antigravity may not be set up or available for your organization yet.": "未找到此账户的可用方案。您的组织可能尚未配置或开通 Antigravity。",
+    "No plan found for this account. Antigravity may not be set up or available for your organization yet.": "未找到此账号的可用方案。你的组织可能尚未配置或开通 Antigravity。",
     "Request access": "申请访问权限",
     "Get access through my organization": "通过我的组织获取访问权限",
     "Free tier conversations may be used to improve Google products and AI models, and may be reviewed by people. Avoid sharing confidential information.": "免费版对话可能会用于改进 Google 产品和 AI 模型，并可能由人工审阅。请避免分享机密信息。",
     "Free tier conversations may be used to improve Google products and AI models, and may be reviewed by people. Avoid sharing confidential information. Learn more": "免费版对话可能会用于改进 Google 产品和 AI 模型，并可能由人工审阅。请避免分享机密信息。了解更多",
-    "Loading plans...": "正在加载方案...",
+    "Loading plans...": "正在加载方案……",
     "Pay-as-you-go selection is not configured.": "尚未配置按量付费选项。",
     "Plan selection is not configured.": "尚未配置方案选择功能。",
     "Enterprise Gateway": "企业网关",
     "Open Desktop Hub window required": "需要打开桌面中心窗口",
     "Open a Desktop Hub window on your host machine to stream and control built-in browser tabs.": "请在主机上打开一个桌面中心窗口，以串流并控制内置浏览器标签页。",
     "Streamed browser viewport": "串流浏览器视口",
-    "This page is taking longer than expected to load, or it may be blocking embedded views (via X-Frame-Options or CSP). We'll keep waiting, or you can open it directly in a new tab.": "此页面加载时间超出预期，或者可能禁止了嵌入视图（通过 X-Frame-Options 或 CSP）。我们会继续等待，您也可以直接在新标签页中打开。",
+    "This page is taking longer than expected to load, or it may be blocking embedded views (via X-Frame-Options or CSP). We'll keep waiting, or you can open it directly in a new tab.": "此页面加载时间超出预期，或者可能禁止了嵌入视图（通过 X-Frame-Options 或 CSP）。我们会继续等待，你也可以直接在新标签页中打开。",
     "\"Allow remote debugging for this browser instance\"": "“允许对此浏览器实例进行远程调试”",
     "This chat's environment is paused. Open a new terminal to resume it.": "此对话的环境已暂停。请打开一个新终端以恢复。",
     "Connection lost. Reload to reconnect.": "连接已断开。请重新加载以重连。",
-    "Connection lost. Reconnecting...": "连接已断开。正在重新连接...",
+    "Connection lost. Reconnecting...": "连接已断开。正在重新连接……",
     "Best of N is not supported on Remote Control conversations.": "远程控制对话不支持 Best of N。",
     "Starting conversations is not supported for this conversation": "此对话不支持发起新对话",
     "Enter [user@]host[:port], or pick a host from your SSH config. Then create the project in its window.": "输入 [user@]host[:port]，或从 SSH 配置中选择主机，然后在该窗口中创建项目。",
     "Microphone access for this SSH host was denied. Quit and reopen the app to be asked again.": "此 SSH 主机的麦克风访问权限已被拒绝。请退出并重新打开应用以再次请求授权。",
     "Microphone access for this SSH host wasn't allowed.": "未允许此 SSH 主机的麦克风访问权限。",
-    "Use this form if you cannot connect to Remote Control. If your instance is already connected and you are experiencing issues in the browser, report directly from the Remote Control web page so that relevant logs are included. Some helpful information includes:": "如果您无法连接到远程控制，请使用此表单。如果您的实例已连接但在浏览器中遇到问题，请直接从远程控制网页提交反馈，以便附带相关日志。有助于排查的信息包括：",
+    "Use this form if you cannot connect to Remote Control. If your instance is already connected and you are experiencing issues in the browser, report directly from the Remote Control web page so that relevant logs are included. Some helpful information includes:": "如果你无法连接到远程控制，请使用此表单。如果你的实例已连接但在浏览器中遇到问题，请直接从远程控制网页提交反馈，以便附带相关日志。有助于排查的信息包括：",
     "Add an optional message, ⏎ to submit comments": "添加可选说明，按 ⏎ 提交评论",
     "image for comment": "评论附图",
     "image for artifact level comment": "产物级评论附图",
-    "Canvas · written by your Chief of Staff · display only": "画布 · 由您的总管智能体撰写 · 仅展示",
+    "Canvas · written by your Chief of Staff · display only": "画布 · 由你的总管智能体撰写 · 仅展示",
     "Canvas page · display only": "画布页面 · 仅展示",
     "Disable Word Wrap": "关闭自动换行",
     "Enable Word Wrap": "开启自动换行",
@@ -6013,26 +6138,26 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Runs": "运行记录",
     ", always on.": "，始终开启。",
     "Automation backlog": "自动化待办队列",
-    "Enter automation name...": "输入自动化名称...",
+    "Enter automation name...": "输入自动化名称……",
     "An automation with this name already exists on this computer. Run it remotely, or go back and rename it.": "此计算机上已存在同名自动化。请改为远程运行，或返回并重命名。",
     "· This computer · Same conversation": "· 本机 · 同一对话",
     "· This computer": "· 本机",
     "narrow matched events by status, priority, or event details": "按状态、优先级或事件详情筛选匹配的事件",
     "Suggested plugin:": "推荐插件：",
-    "Plugins are packaged collections of skills and MCPs to help the Agent work with Google developer products. You can always change your choices in Settings.": "插件是打包好的技能与 MCP 集合，可帮助智能体与 Google 开发者产品协同工作。您随时可以在设置中更改选择。",
-    "Make default: this account": "设为默认：此账户",
+    "Plugins are packaged collections of skills and MCPs to help the Agent work with Google developer products. You can always change your choices in Settings.": "插件是打包好的技能与 MCP 集合，可帮助智能体与 Google 开发者产品协同工作。你随时可以在设置中更改选择。",
+    "Make default: this account": "设为默认：此账号",
     "Failed to write MCP config": "写入 MCP 配置失败",
     "by Google": "由 Google 提供",
     "Installing": "正在安装",
-    "Loading app...": "正在加载应用...",
+    "Loading app...": "正在加载应用……",
     ", from a plugin": "，来自插件",
-    "Your MCP servers": "您的 MCP 服务器",
+    "Your MCP servers": "你的 MCP 服务器",
     "Server URL": "服务器 URL",
     "Authentication": "身份验证",
     "Sign in with OAuth": "使用 OAuth 登录",
     "Add a remote MCP server by URL to use its tools in your agents.": "通过 URL 添加远程 MCP 服务器，以便在智能体中使用其工具。",
-    "This deletes the server from your plugins and signs you out of it.": "这会从您的插件中删除此服务器并退出其登录状态。",
-    "This will remove it from your MCP configuration.": "这会将其从您的 MCP 配置中移除。",
+    "This deletes the server from your plugins and signs you out of it.": "这会从你的插件中删除此服务器并退出其登录状态。",
+    "This will remove it from your MCP configuration.": "这会将其从你的 MCP 配置中移除。",
     "· Not signed in": "· 未登录",
     "Aurora": "极光",
     "Ember": "余烬",
@@ -6050,7 +6175,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Quote in reply": "在回复中引用",
     "Not delivered": "未送达",
     "Waiting for agent": "正在等待智能体",
-    "Loading models…": "正在加载模型…",
+    "Loading models…": "正在加载模型……",
     "Attachment removed": "已移除附件",
     "Download failed · Retry": "下载失败 · 重试",
     "File is empty": "文件为空",
@@ -6064,20 +6189,20 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Show fewer linked artifacts": "收起关联产物",
     "Blocking you": "阻塞中",
     "Approval": "审批",
-    "Questions for you": "待您回答的问题",
+    "Questions for you": "待你回答的问题",
     "Question": "问题",
     "Mention": "提及",
     "Reviews": "审阅",
     "About": "关于",
-    "Started": "已开始",
+    "Started": "已启动",
     "Possible matches in open threads · click to jump directly": "进行中的话题有疑似匹配 · 点击直接跳转",
     "Dismiss matching open threads": "关闭匹配话题提示",
     "Untitled thread": "未命名话题",
-    "Loading open threads and recent activity...": "正在加载进行中的话题和近期动态...",
-    "Reading candidate thread messages...": "正在读取候选话题消息...",
-    "Ranking candidate threads...": "正在排序候选话题...",
-    "Checking active workstreams and references...": "正在检查活跃工作流和引用...",
-    "Checking open threads...": "正在检查进行中的话题...",
+    "Loading open threads and recent activity...": "正在加载进行中的话题和近期动态……",
+    "Reading candidate thread messages...": "正在读取候选话题消息……",
+    "Ranking candidate threads...": "正在排序候选话题……",
+    "Checking active workstreams and references...": "正在检查活跃工作流和引用……",
+    "Checking open threads...": "正在检查进行中的话题……",
     "Dismiss routing error": "关闭路由错误",
     "Cancel routing check": "取消路由检查",
     "Could not send to selected thread": "无法发送到所选话题",
@@ -6105,10 +6230,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Shared": "共享",
     "Private": "私密",
     "Everyone in this project sees this": "此项目中的所有人均可见",
-    "Only you see this": "仅您自己可见",
+    "Only you see this": "仅你自己可见",
     "Start a new thread": "发起新话题",
     "Start thread": "发起话题",
-    "Start a new thread…": "发起新话题…",
+    "Start a new thread…": "发起新话题……",
     "Expand 1 earlier update": "展开 1 条更早更新",
     "1 linked item": "1 个关联项",
     "Computer Use": "桌面控制",
@@ -6118,7 +6243,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Computer access ready": "桌面控制权限已就绪",
     "Computer access required": "需要桌面控制权限",
     "Computer access granted.": "已授予桌面控制权限。",
-    "The app needs both permissions to use your computer.": "应用需要以上两项权限才能控制您的电脑。",
+    "The app needs both permissions to use your computer.": "应用需要以上两项权限才能控制你的电脑。",
     "Enable the app in System Settings, or drag it in.": "请在系统设置中启用此应用，或将其拖入列表中。",
     "Add the app in System Settings and enable it.": "请在系统设置中添加此应用并启用。",
     "Relaunch the app to apply Screen Recording.": "请重新启动应用以使屏幕录制权限生效。",
@@ -6128,7 +6253,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "This page is excluded from computer view": "此页面已被排除在桌面视图之外",
     "Window title matches a privacy rule": "窗口标题匹配隐私保护规则",
     "No active computer session": "当前无活跃的桌面控制会话",
-    "Starting computer view…": "正在启动桌面视图…",
+    "Starting computer view…": "正在启动桌面视图……",
     "Could not connect to computer view": "无法连接到桌面视图",
     "Computer view is unavailable": "桌面视图不可用",
     "Screen is locked": "屏幕已锁定",
@@ -6141,8 +6266,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Using computer": "正在控制桌面",
     "1 computer step": "1 个桌面操作步骤",
     "Computer steps": "桌面操作步骤",
-    "Loading computer steps…": "正在加载桌面操作步骤…",
-    "Starting computer…": "正在启动桌面控制…",
+    "Loading computer steps…": "正在加载桌面操作步骤……",
+    "Starting computer…": "正在启动桌面控制……",
     "No computer steps recorded": "暂无桌面操作步骤记录",
     "Computer screenshot": "桌面截图",
     "Open computer screenshot": "打开桌面截图",
@@ -6165,7 +6290,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "Access app": "访问应用",
     "Confirmation": "操作确认",
     "Confirmation required": "需要确认",
-    "Verifying action…": "正在验证操作…",
+    "Verifying action…": "正在验证操作……",
     "I’ll enter it": "由我来输入",
     "I'll enter it": "由我来输入",
     "Unverified": "未验证",
@@ -6255,7 +6380,118 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     "A few things to know.": "使用前需要了解的几点说明。",
     "Google Doc · PRD": "Google 文档 · PRD",
     "Google Doc · Design Doc": "Google 文档 · 设计文档",
-    "Google Sheet": "Google 表格"
+    "Google Sheet": "Google 表格",
+    "Thinking…": "正在思考……",
+    "Sending…": "正在发送……",
+    "Sending...": "正在发送……",
+    "Connecting...": "正在连接……",
+    "Uninstalling...": "正在卸载……",
+    "Uninstalling…": "正在卸载……",
+    "Worked": "已工作",
+    "Subagent needs approval": "子智能体需要批准",
+    "Question waiting": "问题等待回答",
+    "Subagent is blocked and needs your decision.": "子智能体已暂停，需要你做出决定。",
+    "Subagent stopped with an error before finishing.": "子智能体在完成前因出错而停止。",
+    "Sending is currently disabled": "当前无法发送",
+    "Remove attachments before sending": "发送前请移除附件",
+    "Type a message to send": "输入消息后即可发送",
+    "Type a message or attach an image to send": "输入消息或添加图片后即可发送",
+    "Scheduled automation is running now.": "定时自动化正在运行中。",
+    "Scheduled run finished.": "定时运行已完成。",
+    "Scheduled run is waiting for your input.": "定时运行正在等待你的输入。",
+    "Could not apply the selected permissions.": "无法应用所选权限。",
+    "Failed to update permissions. Please try again.": "更新权限失败，请重试。",
+    "Failed to attach file": "添加附件失败",
+    "Failed to send command input": "发送命令输入失败",
+    "Failed to approve browser interaction": "批准浏览器交互失败",
+    "Failed to reject browser interaction": "拒绝浏览器交互失败",
+    "Failed to establish connection.": "无法建立连接。",
+    "Could not reach GitHub to validate the token. Check your connection.": "无法连接到 GitHub 以验证令牌，请检查网络连接。",
+    "Connect GitHub with the GitHub plugin": "使用 GitHub 插件连接 GitHub",
+    "Allow Gemini to notify you when the agent needs your attention or completes a task.": "允许 Gemini 在智能体需要你处理事项或完成任务时发送通知。",
+    "Side Question Conversation Log": "旁问对话记录",
+    "Attach image": "添加图片",
+    "Paste new key": "粘贴新密钥",
+    "Generated image preview": "生成图片预览",
+    "Generated media": "生成媒体",
+    "Unable to load preview media.": "无法加载预览媒体。",
+    "Send command input?": "要发送命令输入吗？",
+    "Page was short enough to be read as a single document.": "页面内容较短，已作为单份文档完整读取。",
+    "Long pages like this one will be broken down into outlines and read as needed. Read more at our docs.": "像这样较长的页面会被拆分为大纲并按需读取。更多说明请参阅我们的文档。",
+    "Long pages like this one will be broken down into outlines and read as needed. Read more at our": "像这样较长的页面会被拆分为大纲并按需读取。更多说明请参阅我们的",
+    "Same conversation": "同一对话",
+    "Asking": "正在提问",
+    "Asked": "已提问",
+    "Scrolled": "已滚动",
+    "Wait for": "等待",
+    "Checkpoint": "检查点",
+    "Read resource: ": "读取资源：",
+    "List resources: ": "列出资源：",
+    "Unnamed resource": "未命名资源",
+    "Section header:": "章节标题：",
+    "Section header: ": "章节标题：",
+    "Simulating Key Press in Browser": "正在浏览器中模拟按键",
+    "Click to respond to the question.": "点击回答此问题。",
+    "Click to respond to the questions.": "点击回答这些问题。",
+    "Web search prioritized results from ": "网页搜索优先展示来自以下站点的结果：",
+    "Web search prioritized results from": "网页搜索优先展示来自以下站点的结果：",
+    ". The LLM decided that this would yield the best results. If this is not desired, you can simply tell the agent to search without a domain filter.": "。模型判断这能带来更佳的搜索结果；如不需要，可直接告知智能体不使用域名筛选进行搜索。",
+    "Add env secret": "添加环境变量机密",
+    "Add secret": "添加机密",
+    "+ Add Hook": "+ 添加钩子",
+    "Browse Connectors": "浏览连接器",
+    "Grant repository access": "授予仓库访问权限",
+    "Allowed hosts": "允许的主机",
+    "Disabled by your organization": "已被你的组织禁用",
+    "No environment variables saved for this project yet.": "此项目尚未保存任何环境变量。",
+    "Telemetry is off for all conversations.": "所有对话的遥测均已关闭。",
+    "Deliverable ready to review.": "交付物已准备好，可供审阅。",
+    "Published site ready to view.": "已发布的站点可供查看。",
+    "Removed bookmark": "已移除书签",
+    "Requested changes": "已请求修改",
+    "Manually Captured": "手动捕获",
+    "Manually Rejected": "手动拒绝",
+    "User uploaded image": "用户上传的图片",
+    "Document attachment": "文档附件",
+    "Zip attachment": "ZIP 压缩包附件",
+    "Mermaid diagram": "Mermaid 图表",
+    "Selected region": "已选区域",
+    "Cancel (Ctrl+D)": "取消（Ctrl+D）",
+    "Dismiss conversation open elsewhere warning": "关闭“对话已在别处打开”提示",
+    "Inspecting documentation, config, or issues...": "正在检查文档、配置或问题……",
+    "To use browser tools, you need to enable remote debugging:": "要使用浏览器工具，需先启用远程调试：",
+    "A snapshot was saved before running. To restore your previous output:": "运行前已保存快照。如需恢复先前的输出：",
+    "Video player error:": "视频播放器错误：",
+    "The skill is now available": "该技能现已可用",
+    "Its customizations are now available": "其自定义项现已可用",
+    "An embedded page on this page says": "此页面中的嵌入网页显示",
+    "This page says": "此页面显示",
+    "Checking...": "正在检查……",
+    "Checking…": "正在检查……",
+    "Installing...": "正在安装……",
+    "Installing…": "正在安装……",
+    "Posting...": "正在发送……",
+    "Posting…": "正在发送……",
+    "Replacing...": "正在替换……",
+    "Replacing…": "正在替换……",
+    "Resolving...": "正在解析……",
+    "Resolving…": "正在解析……",
+    "Agent ID:": "智能体 ID：",
+    "Agent ID: ": "智能体 ID：",
+    "Page title:": "页面标题：",
+    "Page title: ": "页面标题：",
+    "Unable to load PDF:": "无法加载 PDF：",
+    "Unable to load PDF: ": "无法加载 PDF：",
+    "Sign-in failed:": "登录失败：",
+    "Sign-in failed: ": "登录失败：",
+    "Couldn't switch accounts:": "无法切换账号：",
+    "Couldn't switch accounts: ": "无法切换账号：",
+    "Used for:": "用途：",
+    "Used for: ": "用途：",
+    "Current parameter:": "当前参数：",
+    "Current parameter: ": "当前参数：",
+    "Invalid embed:": "无效的嵌入内容：",
+    "Invalid embed: ": "无效的嵌入内容："
 };
 
   const coreWords = {
@@ -6390,6 +6626,31 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }
   }
 
+  // 个人打包期自动间距紧凑开关：源码与开发态默认关闭（保持上游测试兼容），打包脚本写入 app.asar.ready 时置为 true
+  const __AGY_PACK_AUTOSPACE_COMPACT__ = false;
+  // 个人打包态统一将动态步骤标签里的半角冒号加空格规范为中文全角冒号
+  const PACK_COLON = __AGY_PACK_AUTOSPACE_COMPACT__ ? '：' : ': ';
+
+  // 仅移除全角中文间隔号 · 两侧的半角空格（不吃换行符），打包态开启 lang="zh-CN" 时消除过宽留白
+  function compactMiddotSpacing(str) {
+    if (!__AGY_PACK_AUTOSPACE_COMPACT__ || typeof str !== 'string' || !str.includes('·')) {
+      return str;
+    }
+    return str.replace(/ +·/g, '·').replace(/· +/g, '·');
+  }
+
+  // 移除汉字与拉丁字母或数字之间的单个半角空格及全角间隔号 · 两侧的半角空格，保留其余符号（/ . @ % + —）、单位与中中分隔空格
+  function compactCjkAsciiSpacing(str) {
+    if (!__AGY_PACK_AUTOSPACE_COMPACT__ || typeof str !== 'string' || !str.includes(' ')) {
+      return str;
+    }
+    return str
+      .replace(/([\u4e00-\u9fff]) ([A-Za-z0-9])/g, '$1$2')
+      .replace(/([A-Za-z0-9]) ([\u4e00-\u9fff])/g, '$1$2')
+      .replace(/ +·/g, '·')
+      .replace(/· +/g, '·');
+  }
+
   // FIFO 有界字符串翻译缓存（彻底防止长期运行会话缓存锁死）
   const stringCache = new Map();
   const MAX_STRING_CACHE = 8000;
@@ -6399,6 +6660,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
   const longMissCache = new Set();
 
   function cacheSet(key, val) {
+    const stored = val === key ? val : compactCjkAsciiSpacing(val);
     if (stringCache.has(key)) {
       stringCache.delete(key);
     } else if (stringCache.size >= MAX_STRING_CACHE) {
@@ -6407,7 +6669,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
         stringCache.delete(oldestKey);
       }
     }
-    stringCache.set(key, val);
+    stringCache.set(key, stored);
   }
 
   function longMissKey(str) {
@@ -6470,11 +6732,17 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
 
 
   // 安全首尾空白保留替换：使用 indexOf + slice 彻底根除 String.prototype.replace 的 $$ / $& 模板注入漏洞
-  function replaceTrimmed(text, trimmed, fixed) {
-    if (text === trimmed) return fixed;
+  function replaceTrimmed(text, trimmed, fixed, skipCompact) {
+    const normalized = (skipCompact || fixed === trimmed) ? fixed : compactCjkAsciiSpacing(fixed);
+    if (text === trimmed) return normalized;
     const idx = text.indexOf(trimmed);
-    if (idx === -1) return fixed;
-    return text.slice(0, idx) + fixed + text.slice(idx + trimmed.length);
+    if (idx === -1) return normalized;
+    let tail = text.slice(idx + trimmed.length);
+    // 打包态若译文以中文全角冒号结尾，移除原英文 ": " 遗留的单个尾随半角空格
+    if (__AGY_PACK_AUTOSPACE_COMPACT__ && !skipCompact && normalized.endsWith('：') && tail.startsWith(' ')) {
+      tail = tail.slice(1);
+    }
+    return text.slice(0, idx) + normalized + tail;
   }
 
   // 统一配额重置时长格式化（严格附带单词边界 \b，修复 "3 天ays" 并支持秒级单位）
@@ -6514,6 +6782,130 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     return (year ? year + ' 年 ' : '') + month + ' 月 ' + day + ' 日';
   }
 
+  // 个人特化：自动化详情页定时周期与下次运行日期中的英文星期与日期本地化
+  const SCHEDULE_DAY_MAP = {
+    monday: '周一', tuesday: '周二', wednesday: '周三', thursday: '周四', friday: '周五', saturday: '周六', sunday: '周日',
+    mondays: '每周一', tuesdays: '每周二', wednesdays: '每周三', thursdays: '每周四', fridays: '每周五', saturdays: '每周六', sundays: '每周日',
+    mon: '周一', tue: '周二', wed: '周三', thu: '周四', fri: '周五', sat: '周六', sun: '周日',
+    weekdays: '每个工作日', weekends: '每个周末',
+  };
+
+  function translateScheduleDaySpecCn(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    const direct = SCHEDULE_DAY_MAP[s.toLowerCase()];
+    if (direct) return direct;
+    const dateCn = parseEnglishDateCn(s);
+    if (dateCn) return dateCn;
+    if (/(?:,\s*|\s+and\s+)/i.test(s)) {
+      const parts = s.split(/(?:,\s*and\s+|,\s*|\s+and\s+)/i).map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const mapped = parts.map(p => SCHEDULE_DAY_MAP[p.toLowerCase()]);
+        if (mapped.every(Boolean)) return mapped.join('、');
+      }
+    }
+    return null;
+  }
+
+  // 个人特化：将常见英文相对时间（如 20h ago、5m ago、<1m ago、just now、2 hours ago、1h 20m ago）译为自然中文
+  const REL_TIME_UNIT_MAP = {
+    s: '秒', sec: '秒', secs: '秒', second: '秒', seconds: '秒',
+    m: '分钟', min: '分钟', mins: '分钟', minute: '分钟', minutes: '分钟',
+    h: '小时', hr: '小时', hrs: '小时', hour: '小时', hours: '小时',
+    d: '天', day: '天', days: '天',
+    w: '周', wk: '周', wks: '周', week: '周', weeks: '周',
+    mo: '个月', mos: '个月', month: '个月', months: '个月',
+    y: '年', yr: '年', yrs: '年', year: '年', years: '年',
+  };
+
+  function translateRelativeTimeCn(raw, options) {
+    const allowDayWords = !!(options && options.allowDayWords);
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    const low = s.toLowerCase();
+    if (low === 'just now' || low === 'a moment ago' || low === 'moments ago' || low === 'a few seconds ago' || low === 'a few secs ago' || low === 'less than a minute ago') {
+      return '刚刚';
+    }
+    if (allowDayWords) {
+      if (low === 'today') return '今天';
+      if (low === 'yesterday') return '昨天';
+      if (low === 'last week') return '上周';
+      if (low === 'last month') return '上个月';
+      if (low === 'last year') return '去年';
+    }
+    if (/^<\s*1\s*m(?:in(?:ute)?s?)?\s+ago$/i.test(s)) return '不到 1 分钟前';
+    if (/^<\s*1\s*s(?:ec(?:ond)?s?)?\s+ago$/i.test(s)) return '不到 1 秒前';
+    const singleWord = s.match(/^(?:a|an)\s+(second|sec|minute|min|hour|hr|day|week|month|year)\s+ago$/i);
+    if (singleWord) {
+      const unitCn = REL_TIME_UNIT_MAP[singleWord[1].toLowerCase()];
+      if (unitCn) return '1 ' + unitCn + '前';
+    }
+    const singleNum = s.match(/^(\d+)\s*(mo|mos|months?|yrs?|years?|y|wks?|weeks?|w|days?|d|hrs?|hours?|h|mins?|minutes?|m|secs?|seconds?|s)\s+ago$/i);
+    if (singleNum) {
+      const unitCn = REL_TIME_UNIT_MAP[singleNum[2].toLowerCase()];
+      if (unitCn) return singleNum[1] + ' ' + unitCn + '前';
+    }
+    const compound = s.match(/^(\d+\s*(?:d|h|m|s)(?:\s+\d+\s*(?:h|m|s)){1,3})\s+ago$/i);
+    if (compound) {
+      return formatDurationCn(compound[1]) + '前';
+    }
+    return null;
+  }
+
+  // 个人特化：动作耗时自然中文格式化（Worked for 2m 47s -> 2 分 47 秒）
+  function formatActionDurationCn(rawDur) {
+    const s = String(rawDur || '').trim();
+    if (/^<\s*1\s*s(?:ec(?:ond)?s?)?$/i.test(s)) return '不到 1 秒';
+    if (/^<\s*1\s*m(?:in(?:ute)?s?)?$/i.test(s)) return '不到 1 分钟';
+    if (/^\d+\s*[dhms](?:\s+\d+\s*[hms])*$/i.test(s)) {
+      const hasSec = /\d+\s*s\b/i.test(s);
+      return s
+        .replace(/(\d+)\s*d\b/gi, '$1 天 ')
+        .replace(/(\d+)\s*h\b/gi, '$1 小时 ')
+        .replace(/(\d+)\s*m\b/gi, hasSec ? '$1 分 ' : '$1 分钟 ')
+        .replace(/(\d+)\s*s\b/gi, '$1 秒 ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    return formatDurationCn(s);
+  }
+
+  // 个人特化：底部状态栏定时器、倒计时剩余时间与子智能体/任务组合状态条（预编译正则常量，避免热路径重复分配）
+  const IDLE_DUR_PATTERN = '(?:\\d+\\s*(?:d(?:ays?)?|h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)(?:\\s+\\d+\\s*(?:h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)){0,3})';
+  const TIMER_LABEL_RE = new RegExp('^(' + IDLE_DUR_PATTERN + ')\\s+timer$', 'i');
+  const WAITING_TIMER_RE = new RegExp('^Waiting for (?:(\\d+) timers|timer|(' + IDLE_DUR_PATTERN + ')\\s+timer|([^,\\r\\n]{1,40}?)\\s+timer)$', 'i');
+  const LEFT_TIME_RE = new RegExp('^(' + IDLE_DUR_PATTERN + ')\\s+left$', 'i');
+  const FINISHED_WAITING_RE = new RegExp('^Finished waiting (' + IDLE_DUR_PATTERN + ')(\\.?)$', 'i');
+
+  function translateIdleStatusSegment(seg) {
+    const s = seg.trim();
+    if (!s) return null;
+    const mWait = s.match(WAITING_TIMER_RE);
+    if (mWait) {
+      if (mWait[1] !== undefined) return { cn: '正在等待 ' + mWait[1] + ' 个定时器', strong: true };
+      if (mWait[2] !== undefined) return { cn: '正在等待 ' + formatDurationCn(mWait[2]) + '定时器', strong: true };
+      if (mWait[3] !== undefined) return { cn: '正在等待 ' + mWait[3].trim() + ' 定时器', strong: true };
+      return { cn: '正在等待定时器', strong: true };
+    }
+    const mLeft = s.match(LEFT_TIME_RE);
+    if (mLeft) {
+      return { cn: '剩余 ' + formatDurationCn(mLeft[1]), strong: true };
+    }
+    const mBoth = s.match(/^(\d+)\s+subagents\/tasks\s+running$/i);
+    if (mBoth) return { cn: mBoth[1] + ' 个子智能体与任务正在运行', strong: true };
+    const mSubRun = s.match(/^(\d+)\s+subagents?\s+running$/i);
+    if (mSubRun) return { cn: mSubRun[1] + ' 个子智能体正在运行', strong: true };
+    const mTaskRun = s.match(/^(\d+)\s+tasks?\s+running$/i);
+    if (mTaskRun) return { cn: mTaskRun[1] + ' 个任务正在运行', strong: true };
+    const mSubBlk = s.match(/^(\d+)\s+subagents?\s+blocked$/i);
+    if (mSubBlk) return { cn: mSubBlk[1] + ' 个子智能体等待处理', strong: true };
+    const mBlk = s.match(/^(\d+)\s+blocked$/i);
+    if (mBlk) return { cn: mBlk[1] + ' 项等待处理', strong: false };
+    const mAcc = s.match(/^(\d+)\s+accumulated\s+items$/i);
+    if (mAcc) return { cn: mAcc[1] + ' 个累计项目', strong: true };
+    return null;
+  }
+
   const MODEL_LEAVING_SUBJECT_RE = /^(?:this model|(?:Gemini|Claude|GPT|Gemma|Veo|Imagen|Hydrogen|Helium|Lithium|Sonnet|Opus|Haiku|DeepSeek|Qwen|Llama|Mistral|o[134])(?:[\s._/-]|$))/i;
 
   function formatLeavingSubjectCn(model) {
@@ -6541,7 +6933,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     'Ran 命令': '已运行命令',
     'Running 命令': '正在运行命令',
     'No 自动化 yet': '暂无自动化',
-    '搜索 shortcuts...': '搜索快捷键...',
+    '搜索 shortcuts...': '搜索快捷键……',
     '搜索 shortcuts': '搜索快捷键',
     '清除 and friendly': '清晰友好',
     '清除 and friendly.': '清晰友好。',
@@ -6593,7 +6985,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
   const settingsKeywords = new Map(Object.entries({
     '主题': 'theme', '外观': 'appearance', '深色': 'dark', '浅色': 'light',
     '字体': 'font', '字号': 'font', '缩放': 'zoom', '排版': 'font',
-    '模型': 'models', '配额': 'quota', '用量': 'usage', '点数': 'credits', 'AI 点数': 'credits',
+    '模型': 'models', '配额': 'quota', '用量': 'usage', '点数': 'credits', 'AI 点数': 'credits', 'AI点数': 'credits',
     '限额': 'limit', '超额': 'overage', '按量付费': 'overage', '引导模型': 'guided',
     '权限': 'permissions', '预设': 'preset', '审批': 'review', '沙盒': 'sandbox', '沙箱': 'sandbox',
     '网络': 'network', '代理': 'proxy', '终端': 'terminal', '快捷键': 'shortcuts', '键位': 'keybinding',
@@ -6604,7 +6996,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     '分支': 'fork', '自动换行': 'word wrap', '后台运行': 'background', '托盘': 'tray',
     '隐私': 'hide name', '隐藏姓名与邮箱': 'hide name', '隐藏姓名和邮箱': 'hide name',
     '姓名': 'hide name', '邮箱': 'hide name', '头像': 'hide name', '遥测': 'telemetry',
-    '上下文': 'context', '上下文用量': 'context', '压缩': 'compact', 'API 密钥': 'api key', '密钥': 'api key',
+    '上下文': 'context', '上下文用量': 'context', '压缩': 'compact', 'API 密钥': 'api key', 'API密钥': 'api key', '密钥': 'api key',
     '备用配额重置': 'banked', '受限模式': 'trust', '信任': 'trust', 'Cookie': 'cookie',
     '插件': 'plugins', '扩展': 'plugins', '扩展市场': 'marketplace', '钩子': 'hooks', '技能': 'skills',
     '规则': 'rules', '工作流': 'workflow', '自定义': 'customizations', '自动化': 'automations',
@@ -6636,9 +7028,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
 
   function settingsSearchHint(query) {
     const exact = settingsKeywords.get(String(query || '').trim());
-    if (exact) return '可试试英文关键词 ' + exact + '。';
+    if (exact) return compactCjkAsciiSpacing('可试试英文关键词 ' + exact + '。');
     const fuzzy = lookupSettingsKeywords(query);
-    if (fuzzy.length > 0) return '可试试英文关键词 ' + fuzzy.join(' / ') + '。';
+    if (fuzzy.length > 0) return compactCjkAsciiSpacing('可试试英文关键词 ' + fuzzy.join(' / ') + '。');
     return /[\u3400-\u9fff]/.test(query) ? '可试试英文关键词。' : '';
   }
 
@@ -6712,6 +7104,179 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
 
   // 4. 动态正则规则按首词/特征索引分桶（保留严格声明顺序优先级，未命中英文文本 O(1) 跳过无关规则）
   const DYNAMIC_RULES = [
+    // ===== 个人特化高优先级规则（按首词/数字分桶） =====
+    [["__digit__", "__other__", "just", "a", "an", "moments", "less"], (trimmed, text) => {
+      if (/(?:\bago$|^just\s+now$)/i.test(trimmed)) {
+        const relCn = translateRelativeTimeCn(trimmed);
+        if (relCn) {
+          cacheSet(trimmed, relCn);
+          return replaceTrimmed(text, trimmed, relCn);
+        }
+      }
+    }],
+    [["__digit__"], (trimmed, text) => {
+      if (TIMER_LABEL_RE.test(trimmed)) {
+        const mTimer = trimmed.match(TIMER_LABEL_RE);
+        const fixed = formatDurationCn(mTimer[1]) + '定时器';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["cron"], (trimmed, text) => {
+      if (/^cron\s*\(([^)\r\n]{1,60})\)$/i.test(trimmed)) {
+        const mCron = trimmed.match(/^cron\s*\(([^)\r\n]{1,60})\)$/i);
+        const fixed = '定时任务（' + mCron[1].trim() + '）';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["finished"], (trimmed, text) => {
+      if (FINISHED_WAITING_RE.test(trimmed)) {
+        const mFin = trimmed.match(FINISHED_WAITING_RE);
+        const fixed = '已等待 ' + formatDurationCn(mFin[1]) + (mFin[2] ? '。' : '');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["waiting", "__digit__"], (trimmed, text) => {
+      if (/(?:Waiting for .*\btimer|subagents?(?:\/tasks)?\s+(?:running|blocked)|tasks?\s+running|accumulated items|\bleft$)/i.test(trimmed)) {
+        const idleParts = trimmed.split(/,\s+/);
+        if (idleParts.length >= 1 && idleParts.length <= 5) {
+          const mapped = [];
+          let allMatched = true;
+          let hasStrong = false;
+          for (let i = 0; i < idleParts.length; i++) {
+            const r = translateIdleStatusSegment(idleParts[i]);
+            if (!r) {
+              allMatched = false;
+              break;
+            }
+            if (r.strong) hasStrong = true;
+            mapped.push(r.cn);
+          }
+          if (allMatched && hasStrong) {
+            const fixed = mapped.join('，');
+            cacheSet(trimmed, fixed);
+            return replaceTrimmed(text, trimmed, fixed);
+          }
+        }
+      }
+    }],
+    [["__digit__"], (trimmed, text) => {
+      if (/^(\d+)\s+blocked$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+blocked$/i, '$1 项等待处理');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [null, (trimmed, text) => {
+      if (/^([^\r\n]{1,80}?)\s+—\s+restore split view$/.test(trimmed)) {
+        const mSplit = trimmed.match(/^([^\r\n]{1,80}?)\s+—\s+restore split view$/);
+        const labelCn = translateString(mSplit[1].trim());
+        const fixed = labelCn + ' — 恢复分屏视图';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["starting", "started"], (trimmed, text) => {
+      if (/^(Starting|Started)\s+(\d+)\s+subagents?$/i.test(trimmed)) {
+        const mStartSub = trimmed.match(/^(Starting|Started)\s+(\d+)\s+subagents?$/i);
+        const fixed = (/^starting$/i.test(mStartSub[1]) ? '正在启动 ' : '已启动 ') + mStartSub[2] + ' 个子智能体';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["run", "automation", "could"], (trimmed, text) => {
+      if (/^(Run failed|Automation error|Could not apply the selected permissions):\s*(.+)$/.test(trimmed)) {
+        const mErr = trimmed.match(/^(Run failed|Automation error|Could not apply the selected permissions):\s*(.+)$/);
+        const errPrefixMap = {
+          'Run failed': '运行失败：',
+          'Automation error': '自动化错误：',
+          'Could not apply the selected permissions': '无法应用所选权限：',
+        };
+        const fixed = errPrefixMap[mErr[1]] + mErr[2];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["app"], (trimmed, text) => {
+      if (/^App view for\s+([^\r\n]{1,80})$/.test(trimmed)) {
+        const mAppView = trimmed.match(/^App view for\s+([^\r\n]{1,80})$/);
+        const target = mAppView[1].trim();
+        const fixed = '应用视图：' + (target.toLowerCase() === 'tool' ? '工具' : target);
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["running", "ran"], (trimmed, text) => {
+      if (/^(?:Running|Ran)\s+[^\r\n]*[\u4e00-\u9fff]/.test(trimmed)) {
+        const toolSummaryMatch = trimmed.match(/^(Running|Ran)\s+([^\r\n]{1,160})$/);
+        if (toolSummaryMatch && !/^(?:\d+\s*)?命令(?:\s*[:：]|$)/.test(toolSummaryMatch[2])) {
+          const prefixCn = toolSummaryMatch[1] === 'Running' ? '正在运行 ' : '已运行 ';
+          const fixed = prefixCn + toolSummaryMatch[2];
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
+    }],
+    [["editing", "edited", "reading", "read", "viewing", "viewed", "writing", "wrote", "creating", "created", "deleting", "deleted", "updating"], (trimmed, text) => {
+      if (/^(?:Editing|Edited|Reading|Read|Viewing|Viewed|Writing|Wrote|Creating|Created|Deleting|Deleted|Updating)\s+[^\s<>:"|?*]+\.[A-Za-z0-9]{1,12}(?:#L\d+(?:-L?\d+)?)?$/.test(trimmed)) {
+        const fileActMatch = trimmed.match(/^(Editing|Edited|Reading|Read|Viewing|Viewed|Writing|Wrote|Creating|Created|Deleting|Deleted|Updating)\s+(.+)$/);
+        if (fileActMatch) {
+          const fileVerbMap = {
+            Editing: '正在编辑 ',
+            Edited: '已编辑 ',
+            Reading: '正在读取 ',
+            Read: '已读取 ',
+            Viewing: '正在查看 ',
+            Viewed: '已查看 ',
+            Writing: '正在写入 ',
+            Wrote: '已写入 ',
+            Creating: '正在创建 ',
+            Created: '已创建 ',
+            Deleting: '正在删除 ',
+            Deleted: '已删除 ',
+            Updating: '正在更新 ',
+          };
+          const fixed = fileVerbMap[fileActMatch[1]] + fileActMatch[2];
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
+    }],
+    [["listing"], (trimmed, text) => {
+      if (/^Listing\s+[^\s<>:"|?*]{1,80}$/.test(trimmed)) {
+        const listTarget = trimmed.slice('Listing '.length).trim();
+        if (listTarget && !/^(?:of|the|all|files|items|directories|folders)$/i.test(listTarget)) {
+          const fixed = '正在列出目录 ' + listTarget;
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
+    }],
+    [["searching"], (trimmed, text) => {
+      if (/^Searching\s+[^\r\n.!?…]{1,80}$/.test(trimmed)) {
+        const searchTarget = trimmed.slice('Searching '.length).trim();
+        if (searchTarget && !/^(?:for|in|on|at|to|the|a|an|older|earlier|messages?|codebase|loaded)\b/i.test(searchTarget)) {
+          const fixed = '正在搜索 ' + searchTarget;
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
+    }],
+    [["__digit__"], (trimmed, text) => {
+      if (/^\d+[dhms](?:\s+\d+[hms]){1,3}$/.test(trimmed)) {
+        const compactDur = trimmed
+          .replace(/(\d+)d\b/g, '$1 天 ')
+          .replace(/(\d+)h\b/g, '$1 小时 ')
+          .replace(/(\d+)m\b/g, '$1 分 ')
+          .replace(/(\d+)s\b/g, '$1 秒 ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        cacheSet(trimmed, compactDur);
+        return replaceTrimmed(text, trimmed, compactDur);
+      }
+    }],
     [["no"], (trimmed, text) => {
       if (trimmed.startsWith('No settings match ')) {
             const raw = trimmed.slice('No settings match '.length);
@@ -6979,7 +7544,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       
             const overageMatch = rest.match(/(?:^|\s+)To continue using this model now,\s*enable AI Credit overages\.?$/i);
             if (overageMatch) {
-              overagePart = '若要立即继续使用此模型，请开启 AI 点数超限使用。';
+              overagePart = '若要立即继续使用此模型，请开启 AI 点数超额使用。';
               rest = rest.slice(0, rest.length - overageMatch[0].length).trim();
             }
       
@@ -6987,12 +7552,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
               const refreshMatch = rest.match(/^Your plan['’]s baseline quota will refresh on\s+(.+?)\.?$/i);
               const fiveHourMatch = rest.match(/^Your 5-hour usage limit has been reached\.(?:\s+It will refresh on\s+(.+?)\.?)?$/i);
               if (refreshMatch) {
-                refreshPart = `您当前方案的基础配额将于 ${refreshMatch[1].trim()} 刷新。`;
+                refreshPart = `你当前方案的基础配额将于 ${refreshMatch[1].trim()} 刷新。`;
                 rest = '';
               } else if (fiveHourMatch) {
                 refreshPart = fiveHourMatch[1]
-                  ? `您的 5 小时用量上限已达，将于 ${fiveHourMatch[1].trim()} 刷新。`
-                  : '您的 5 小时用量上限已达。';
+                  ? `你的 5 小时用量上限已达，将于 ${fiveHourMatch[1].trim()} 刷新。`
+                  : '你的 5 小时用量上限已达。';
                 rest = '';
               }
             }
@@ -7177,14 +7742,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["search"], (trimmed, text) => {
       if (/^Search customizations\.{1,3}$/i.test(trimmed)) {
-            const fixed = '搜索自定义项...';
+            const fixed = '搜索自定义项……';
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
     }],
     [["search","__other__"], (trimmed, text) => {
       if (/^(?:Search|搜索)\s+shortcuts\.{1,3}$/i.test(trimmed)) {
-            const fixed = '搜索快捷键...';
+            const fixed = '搜索快捷键……';
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -7269,8 +7834,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["reconnecting"], (trimmed, text) => {
       let _rx;
       // ===== 远程 SSH 交互与连接状态动态保障（长句在前，防止被短句遮蔽） =====
-          if ((_rx = /^Reconnecting to (.+?)(?:\.{1,3}|[…⋯])?$/i.exec(trimmed))) {
-            const fixed = applyAnchoredMatch(_rx, '正在重新连接到 $1…');
+          if ((_rx = /^Reconnecting to (.+?)(?:\.{1,3}|[…⋯]{1,2})?$/i.exec(trimmed))) {
+            const fixed = applyAnchoredMatch(_rx, '正在重新连接到 $1……');
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -7318,7 +7883,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       let _rx;
       // ===== 对话排队发送、模型档位、侧边提问、Worktree 与工具动态匹配 =====
           if ((_rx = /^Send\s+all\s*\((\d+)\)$/i.exec(trimmed))) {
-            const fixed = applyAnchoredMatch(_rx, '全部发送 ($1)');
+            const fixed = applyAnchoredMatch(_rx, '全部发送（$1）');
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -7333,15 +7898,15 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [null, (trimmed, text) => {
       // 项目选择器克隆子菜单副标题（gad(): `${repoLabel} · Clone locally` / `Open in Remote` / `Cloning locally…`）
           // 必须前置高于下方档位/状态 `·` 规则，并短路已译中文确保二次幂等且绝不误伤如 Max/Low/High/Compacting 等仓库名
-          if (trimmed.includes('·') && /^([^\r\n]*\S)\s*·\s*(Clone locally|Open in Remote|Cloning locally…|Cloning locally\.\.\.|克隆到本地|在远程打开|正在克隆到本地…|正在克隆到本地\.\.\.)$/.test(trimmed)) {
+          if (trimmed.includes('·') && /^([^\r\n]*\S)\s*·\s*(Clone locally|Open in Remote|Cloning locally…|Cloning locally\.\.\.|克隆到本地|在远程打开|正在克隆到本地……|正在克隆到本地…|正在克隆到本地\.\.\.)$/.test(trimmed)) {
             const cloneActMap = {
               'Clone locally': '克隆到本地',
               'Open in Remote': '在远程打开',
-              'Cloning locally…': '正在克隆到本地…',
-              'Cloning locally...': '正在克隆到本地...',
+              'Cloning locally…': '正在克隆到本地……',
+              'Cloning locally...': '正在克隆到本地……',
             };
             const fixed = trimmed.replace(
-              /^([^\r\n]*\S)\s*·\s*(Clone locally|Open in Remote|Cloning locally…|Cloning locally\.\.\.|克隆到本地|在远程打开|正在克隆到本地…|正在克隆到本地\.\.\.)$/,
+              /^([^\r\n]*\S)\s*·\s*(Clone locally|Open in Remote|Cloning locally…|Cloning locally\.\.\.|克隆到本地|在远程打开|正在克隆到本地……|正在克隆到本地…|正在克隆到本地\.\.\.)$/,
               (_m, repoLabel, act) => repoLabel + ' · ' + (cloneActMap[act] || act)
             );
             cacheSet(trimmed, fixed);
@@ -7470,7 +8035,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["next"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Next run on (.+?) around (.+)$/i.exec(trimmed))) {
-            const fixed = applyAnchoredMatch(_rx, '下次运行：$1 $2 左右');
+            const fixed = ((_m, dayRaw, timeRaw) => {
+              const dayCn = translateScheduleDaySpecCn(dayRaw) || dayRaw;
+              return '下次运行：' + dayCn + ' ' + timeRaw + ' 左右';
+            }).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -7478,10 +8046,26 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["every"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Every\s+(\d+)\s+(hours?|minutes?)(?:\s+on\s+(.+))?$/i.exec(trimmed))) {
-            const fixed = ((_m, n, u, d) => '每 ' + n + (/hour/i.test(u) ? ' 小时' : ' 分钟') + (d ? '（' + d + '）' : '')).apply(null, _rx);
+            const fixed = ((_m, n, u, d) => {
+              const dayCn = d ? (translateScheduleDaySpecCn(d) || d) : '';
+              return '每 ' + n + (/hour/i.test(u) ? ' 小时' : ' 分钟') + (dayCn ? '（' + dayCn + '）' : '');
+            }).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
+    }],
+    [["every"], (trimmed, text) => {
+      if (/^Every hour,\s*([^,\r\n]{1,20})\s+to\s+([^,\r\n]{1,20})(?:,\s*on\s+(.+))?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(
+          /^Every hour,\s*([^,\r\n]{1,20})\s+to\s+([^,\r\n]{1,20})(?:,\s*on\s+(.+))?$/i,
+          (_m, startT, endT, dayRaw) => {
+            const dayCn = dayRaw ? (translateScheduleDaySpecCn(dayRaw) || dayRaw) : '';
+            return (dayCn ? dayCn : '') + '每小时（' + startT + ' 至 ' + endT + '）';
+          }
+        );
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
     }],
     [["daily","weekdays","weekends"], (trimmed, text) => {
       let _rx;
@@ -7493,6 +8077,49 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
+    }],
+    [["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "mondays", "tuesdays", "wednesdays", "thursdays", "fridays", "saturdays", "sundays", "mon", "tue", "wed", "thu", "fri", "sat", "sun", "weekdays", "weekends"], (trimmed, text) => {
+      if (/^([A-Za-z, ]{3,45})\s+at\s+(\d{1,2}(?::\d{2})?\s*(?:AM|PM)(?:(?:,\s*|\s+and\s+)\d{1,2}(?::\d{2})?\s*(?:AM|PM))*)$/i.test(trimmed)) {
+        const mDayAt = trimmed.match(/^([A-Za-z, ]{3,45})\s+at\s+(.+)$/i);
+        const dayCn = mDayAt ? translateScheduleDaySpecCn(mDayAt[1]) : null;
+        if (dayCn) {
+          const fixed = dayCn + ' ' + mDayAt[2];
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
+    }],
+    [["mon", "tue", "wed", "thu", "fri", "sat", "sun"], (trimmed, text) => {
+      if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(\d{1,2}(?::\d{2})?\s*(?:AM|PM))$/i.test(trimmed)) {
+        const mShortDay = trimmed.match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(.+)$/i);
+        const fixed = SCHEDULE_DAY_MAP[mShortDay[1].toLowerCase()] + ' ' + mShortDay[2];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [null, (trimmed, text) => {
+      if (/^([^\r\n]{1,100}),\s*read-only$/.test(trimmed)) {
+        const mRo = trimmed.match(/^([^\r\n]{1,100}),\s*read-only$/);
+        const srcCn = mRo[1]
+          .replace(/\bLocal files\b/g, '本地文件')
+          .replace(/\s+and\s+/g, ' 与 ');
+        const fixed = srcCn + '（只读）';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["waiting", "running", "failed"], (trimmed, text) => {
+      if (/^(Waiting for your input|Running|Failed):\s*(.+)$/.test(trimmed)) {
+        const mRunRow = trimmed.match(/^(Waiting for your input|Running|Failed):\s*(.+)$/);
+        const rowPrefixMap = {
+          'Waiting for your input': '等待你的输入：',
+          Running: '正在运行：',
+          Failed: '失败：',
+        };
+        const fixed = rowPrefixMap[mRunRow[1]] + mRunRow[2];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
     }],
     [["monthly"], (trimmed, text) => {
       let _rx;
@@ -7533,7 +8160,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["using"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Using browser\s*\((\d+s)\)$/i.exec(trimmed))) {
-            const fixed = applyAnchoredMatch(_rx, '正在使用浏览器 ($1)');
+            const fixed = ((_m, d) => '正在使用浏览器（' + formatDurationCn(d) + '）').apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -7543,8 +8170,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if ((_rx = /^Using browser\s*·\s*(.+)$/i.exec(trimmed))) {
             const fixed = ((_m, target) => {
               const t = target
-                .replace(/^Thinking\s*\((\d+s)\)[.…]*$/i, '思考中 ($1)…')
-                .replace(/^Thinking[.…]*$/i, '思考中…');
+                .replace(/^Thinking\s*\((\d+s)\)[.…]*$/i, (_mm, d) => '思考中（' + formatDurationCn(d) + '）……')
+                .replace(/^Thinking[.…]*$/i, '思考中……');
               return '正在使用浏览器 · ' + t;
             }).apply(null, _rx);
             cacheSet(trimmed, fixed);
@@ -7697,9 +8324,17 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             return replaceTrimmed(text, trimmed, fixed);
           }
     }],
+    [["__digit__"], (trimmed, text) => {
+      let _rx;
+      if ((_rx = /^(\d+)\s+(?:tools?|工具)\s+disabled$/i.exec(trimmed))) {
+            const fixed = applyAnchoredMatch(_rx, '已禁用 $1 个工具');
+            cacheSet(trimmed, fixed);
+            return replaceTrimmed(text, trimmed, fixed);
+          }
+    }],
     [["loading"], (trimmed, text) => {
       if (/^Loading (?:plugin|skill|bundle)[.…]*$/i.test(trimmed)) {
-            const fixed = /bundle/i.test(trimmed) ? '正在加载插件组合包...' : (/skill/i.test(trimmed) ? '正在加载技能...' : '正在加载插件...');
+            const fixed = /bundle/i.test(trimmed) ? '正在加载插件组合包……' : (/skill/i.test(trimmed) ? '正在加载技能……' : '正在加载插件……');
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -7746,7 +8381,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       let _rx;
       // ===== 智能体执行标签、工具组与步骤状态动态匹配 =====
           if ((_rx = /^Ran\s+命令:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, cmd) => '已运行命令: ' + cmd).apply(null, _rx);
+            const fixed = ((_m, cmd) => '已运行命令' + PACK_COLON + cmd).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -7754,7 +8389,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["running"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Running\s+命令:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, cmd) => '正在运行命令: ' + cmd).apply(null, _rx);
+            const fixed = ((_m, cmd) => '正在运行命令' + PACK_COLON + cmd).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -7933,7 +8568,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       let _rx;
       // ===== 具体工具步骤行模式 =====
           if ((_rx = /^Ran\s+command:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, cmd) => '已运行命令: ' + cmd).apply(null, _rx);
+            const fixed = ((_m, cmd) => '已运行命令' + PACK_COLON + cmd).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -7941,7 +8576,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["running"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Running\s+command:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, cmd) => '正在运行命令: ' + cmd).apply(null, _rx);
+            const fixed = ((_m, cmd) => '正在运行命令' + PACK_COLON + cmd).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8024,7 +8659,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["used"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Used MCP tool:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '调用 MCP 工具: ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '调用 MCP 工具' + PACK_COLON + t).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8032,7 +8667,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["used"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Used tool:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '调用工具: ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '调用工具' + PACK_COLON + t).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8040,7 +8675,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["generated"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Generated image:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '生成图像: ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '生成图像' + PACK_COLON + t).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8048,7 +8683,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["browser"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Browser task:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '浏览器任务: ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '浏览器任务' + PACK_COLON + t).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8056,7 +8691,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["opened"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Opened browser:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '已打开浏览器: ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '已打开浏览器' + PACK_COLON + t).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8064,7 +8699,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["read"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Read URL:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '读取 URL: ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '读取 URL' + PACK_COLON + t).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8072,7 +8707,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["searched"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Searched web:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '网页搜索: ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '网页搜索' + PACK_COLON + t).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8080,7 +8715,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["invoked"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Invoked subagent:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '调用子智能体: ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '调用子智能体' + PACK_COLON + t).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8088,7 +8723,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["searched"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Searched for files:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '搜索文件: ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '搜索文件' + PACK_COLON + t).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8096,7 +8731,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["searched"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Searched for\s+"([^"]+)"$/i.exec(trimmed))) {
-            const fixed = ((_m, q) => '搜索: "' + q + '"').apply(null, _rx);
+            const fixed = ((_m, q) => (__AGY_PACK_AUTOSPACE_COMPACT__ ? ('搜索：“' + q + '”') : ('搜索: "' + q + '"'))).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8104,7 +8739,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["code"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Code search:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, q) => '代码搜索: ' + q).apply(null, _rx);
+            const fixed = ((_m, q) => '代码搜索' + PACK_COLON + q).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8112,7 +8747,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["internal"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Internal search:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, q) => '内部搜索: ' + q).apply(null, _rx);
+            const fixed = ((_m, q) => '内部搜索' + PACK_COLON + q).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8120,7 +8755,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["listed"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Listed directory\s+(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, d) => '列出目录: ' + d).apply(null, _rx);
+            const fixed = ((_m, d) => '列出目录' + PACK_COLON + d).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8138,7 +8773,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["select"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Select model,\s*current:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, m) => '选择模型，当前为: ' + m).apply(null, _rx);
+            const fixed = ((_m, m) => '选择模型，当前为' + PACK_COLON + m).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8146,7 +8781,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["opens"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Opens external link:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, u) => '打开外部链接: ' + u).apply(null, _rx);
+            const fixed = ((_m, u) => '打开外部链接' + PACK_COLON + u).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8156,7 +8791,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             /^Sign-ins to (.+?) are kept in the cloud with your account\.?(?:\s+(Other credentials stay on this machine\.?))?(?:\s+(Credentials are only sent to the domains listed\.?))?$/i
           );
           if (cloudSignInsMatch) {
-            let fixed = '登录到 ' + cloudSignInsMatch[1] + ' 的凭据将随你的账户保存在云端。';
+            let fixed = '登录到 ' + cloudSignInsMatch[1] + ' 的凭据将随你的账号保存在云端。';
             if (cloudSignInsMatch[2]) fixed += '其他凭据仅保存在本机。';
             if (cloudSignInsMatch[3]) fixed += '凭据只会发送到下方列出的域名。';
             cacheSet(trimmed, fixed);
@@ -8190,10 +8825,25 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["see"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^See all\s*\(([^)]+)\)$/i.exec(trimmed))) {
-            const fixed = ((_m, n) => '查看全部 (' + n + ')').apply(null, _rx);
+            const fixed = ((_m, n) => '查看全部（' + n + '）').apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
+    }],
+    [["generation", "show", "send"], (trimmed, text) => {
+      let _rx;
+      if ((_rx = /^(Generation Steps|Show submitted|Show more|Send all|Show all)\s*\(([^)]+)\)$/i.exec(trimmed))) {
+        const fullParenMap = {
+          'generation steps': '生成步骤',
+          'show submitted': '显示已提交',
+          'show more': '显示更多',
+          'send all': '全部发送',
+          'show all': '显示全部'
+        };
+        const fixed = fullParenMap[_rx[1].toLowerCase()] + '（' + _rx[2] + '）';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
     }],
     [["see","generation","show","send"], (trimmed, text) => {
       if (/^(See all|Generation Steps|Show submitted|Show more|Send all|Show all)\s*\($/i.test(trimmed)) {
@@ -8258,7 +8908,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
               const dCn = d
                 .replace(/\s+\(Not running\)$/, '（未运行）')
                 .replace(/\s+\(Sidecar disabled\)$/, '（Sidecar 已禁用）');
-              return '正在配置 WSL: ' + dCn;
+              return '正在配置 WSL' + PACK_COLON + dCn;
             }).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
@@ -8267,7 +8917,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["installing"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Installing into\s*(.+?)[….]*$/i.exec(trimmed))) {
-            const fixed = ((_m, d) => '正在安装到 ' + d + '…').apply(null, _rx);
+            const fixed = ((_m, d) => '正在安装到 ' + d + '……').apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8283,7 +8933,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["this"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^This location cannot be opened in WSL:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, loc) => '无法在 WSL 中打开此位置: ' + loc).apply(null, _rx);
+            const fixed = ((_m, loc) => '无法在 WSL 中打开此位置：' + loc).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8306,7 +8956,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["connected"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Connected to WSL:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, d) => '已连接到 WSL: ' + d).apply(null, _rx);
+            const fixed = ((_m, d) => '已连接到 WSL：' + d).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8331,7 +8981,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       let _rx;
       // ===== 思考耗时、文件统计与限额动态匹配 =====
           if ((_rx = /^Thought (?:for|持续) (.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '思考了 ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '思考了 ' + formatActionDurationCn(t)).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8339,17 +8989,29 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["thinking"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Thinking (?:for|持续) (.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '正在思考 ' + t).apply(null, _rx);
+            const fixed = ((_m, rawT) => {
+              const hasEllipsis = /(?:…|\.\.\.)$/.test(rawT.trim());
+              const coreT = rawT.trim().replace(/(?:…{1,2}|\.\.\.)$/, '').trim();
+              return '正在思考 ' + formatActionDurationCn(coreT) + (hasEllipsis ? '……' : '');
+            }).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
     }],
+    [["running"], (trimmed, text) => {
+      if (/^Running for (\d+\s*(?:d(?:ays?)?|h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)(?:\s+\d+\s*(?:h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)){0,3})$/i.test(trimmed)) {
+        const mRunFor = trimmed.match(/^Running for (.+)$/i);
+        const fixed = '已运行 ' + formatActionDurationCn(mRunFor[1]);
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
     [["thinking"], (trimmed, text) => {
       let _rx;
-      if ((_rx = /^Thinking\s*\((\d+(?:[smhd]|\s+\d+[smhd])*)\)(?:…|\.\.\.)?$/i.exec(trimmed))) {
+      if ((_rx = /^Thinking\s*\((\d+(?:[smhd]|\s+\d+[smhd])*)\)(?:…{1,2}|\.\.\.)?$/i.exec(trimmed))) {
             const fixed = ((_m, t) => {
               const hasEllipsis = /(?:…|\.\.\.)$/.test(trimmed);
-              return '正在思考 (' + t + ')' + (hasEllipsis ? '…' : '');
+              return '正在思考（' + formatActionDurationCn(t) + '）' + (hasEllipsis ? '……' : '');
             }).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
@@ -8358,7 +9020,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["working"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Working\s*·\s*(\d+(?:[smhd]|\s+\d+[smhd])*)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '正在处理 · ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '正在处理 · ' + formatActionDurationCn(t)).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8366,7 +9028,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["worked"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Worked (?:for|持续) (.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, t) => '总耗时 ' + t).apply(null, _rx);
+            const fixed = ((_m, t) => '工作了 ' + formatActionDurationCn(t)).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8389,7 +9051,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["edited"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Edited (.*) \+(\d+) -(\d+)$/i.exec(trimmed))) {
-            const fixed = ((_m, f, a, d) => '编辑 ' + f + ' (+' + a + ' -' + d + ')').apply(null, _rx);
+            const fixed = ((_m, f, a, d) => (__AGY_PACK_AUTOSPACE_COMPACT__
+              ? ('编辑 ' + f + '（+' + a + ' -' + d + '）')
+              : ('编辑 ' + f + ' (+' + a + ' -' + d + ')'))).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8409,13 +9073,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["you","__other__"], (trimmed, text) => {
       // 配额用量与完全刷新提示（置于通用 Limit 规则之前，防止被 <prefix> <period> Limit 截胡为半中半英）
-          if (/^(?:You have used some of your|您已使用了部分)\s*(?:weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily|每周|每月|5\s*小时|五小时|每小时|每日)\s*(?:limit|限额)/i.test(trimmed)) {
+          if (/^(?:You have used some of your|你已使用了部分|您已使用了部分)\s*(?:weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily|每周|每月|5\s*小时|五小时|每小时|每日)\s*(?:limit|限额)/i.test(trimmed)) {
             let fixed = trimmed
-              .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:weekly|每周)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每周限额。')
-              .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:monthly|每月)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每月限额。')
-              .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:5[- ]hour|five[- ]hour|5\s*小时|五小时)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分 5 小时限额。')
-              .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:hourly|每小时)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每小时限额。')
-              .replace(/^(?:You have used some of your|您已使用了部分)\s*(?:daily|每日)\s*(?:limit|限额)[,，.。]?/i, '您已使用了部分每日限额。');
+              .replace(/^(?:You have used some of your|你已使用了部分|您已使用了部分)\s*(?:weekly|每周)\s*(?:limit|限额)[,，.。]?/i, '你已使用了部分每周限额。')
+              .replace(/^(?:You have used some of your|你已使用了部分|您已使用了部分)\s*(?:monthly|每月)\s*(?:limit|限额)[,，.。]?/i, '你已使用了部分每月限额。')
+              .replace(/^(?:You have used some of your|你已使用了部分|您已使用了部分)\s*(?:5[- ]hour|five[- ]hour|5\s*小时|五小时)\s*(?:limit|限额)[,，.。]?/i, '你已使用了部分 5 小时限额。')
+              .replace(/^(?:You have used some of your|你已使用了部分|您已使用了部分)\s*(?:hourly|每小时)\s*(?:limit|限额)[,，.。]?/i, '你已使用了部分每小时限额。')
+              .replace(/^(?:You have used some of your|你已使用了部分|您已使用了部分)\s*(?:daily|每日)\s*(?:limit|限额)[,，.。]?/i, '你已使用了部分每日限额。');
             fixed = fixed.replace(/\s*(?:It will fully refresh in|它将在以下时间后完全刷新)[：:\s]*(.+?)[.。]?$/i, (_m, rest) => {
               return '它将在以下时间后完全刷新：' + formatDurationCn(rest).replace(/\s*,\s*/g, ' ').trim();
             });
@@ -8450,7 +9114,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
               /^You have hit your\s+(weekly|monthly|5[- ]hour|five[- ]hour|hourly|daily)\s+limit\.?$/i
             );
             if (hitStandaloneMatch) {
-              const fixed = `您已达到${formatLimitPhrase(hitStandaloneMatch[1])}。`;
+              const fixed = `你已达到${formatLimitPhrase(hitStandaloneMatch[1])}。`;
               cacheSet(trimmed, fixed);
               return replaceTrimmed(text, trimmed, fixed);
             }
@@ -8461,9 +9125,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             );
             if (hitRefreshMatch) {
               const [, type, dur, paidPlanTail] = hitRefreshMatch;
-              let fixed = `您已达到${formatLimitPhrase(type)}，将在${formatAfterDuration(dur)}后刷新。`;
+              let fixed = `你已达到${formatLimitPhrase(type)}，将在${formatAfterDuration(dur)}后刷新。`;
               if (paidPlanTail) {
-                fixed += '若您使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高套餐。';
+                fixed += '若你使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高方案。';
               }
               cacheSet(trimmed, fixed);
               return replaceTrimmed(text, trimmed, fixed);
@@ -8475,9 +9139,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             );
             if (hitNoApplyMatch) {
               const [, typeA, typeB, typeC, dur] = hitNoApplyMatch;
-              let fixed = `您已达到${formatLimitPhrase(typeA)}，当前不适用${formatLimitPhrase(typeB)}。`;
+              let fixed = `你已达到${formatLimitPhrase(typeA)}，当前不适用${formatLimitPhrase(typeB)}。`;
               if (typeC && dur) {
-                fixed += `您的${formatLimitPhrase(typeC)}将在${formatAfterDuration(dur)}后完全刷新。`;
+                fixed += `你的${formatLimitPhrase(typeC)}将在${formatAfterDuration(dur)}后完全刷新。`;
               }
               cacheSet(trimmed, fixed);
               return replaceTrimmed(text, trimmed, fixed);
@@ -8489,7 +9153,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             );
             if (fullRefreshMatch) {
               const [, type, dur] = fullRefreshMatch;
-              const fixed = `您的${formatLimitPhrase(type)}将在${formatAfterDuration(dur)}后完全刷新。`;
+              const fixed = `你的${formatLimitPhrase(type)}将在${formatAfterDuration(dur)}后完全刷新。`;
               cacheSet(trimmed, fixed);
               return replaceTrimmed(text, trimmed, fixed);
             }
@@ -8530,7 +9194,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["within"], (trimmed, text) => {
       if (/^Within each group, models share/.test(trimmed)) {
-            const fixed = '在每个分组中，模型共享每周限额和 5 小时限额。配额按 token 成本比例消耗。因此，较短的任务或使用更具性价比的模型时，限额可持续更长时间。5 小时限额用于平滑总需求，以便在所有用户间公平分配全球容量，而每周限额则与您的个人等级直接挂钩。';
+            const fixed = '在每个分组中，模型共享每周限额和 5 小时限额。配额按 token 成本比例消耗。因此，较短的任务或使用更具性价比的模型时，限额可持续更长时间。5 小时限额用于平滑总需求，以便在所有用户间公平分配全球容量，而每周限额则与你的个人等级直接挂钩。';
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8633,7 +9297,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["task"], (trimmed, text) => {
       if (/^Task id "[^"]+" finished with result:$/i.test(trimmed)) {
-            const fixed = trimmed.replace(/^Task id "([^"]+)" finished with result:$/i, (_m, id) => '任务 "' + id + '" 执行完成：');
+            const fixed = trimmed.replace(/^Task id "([^"]+)" finished with result:$/i, (_m, id) => (__AGY_PACK_AUTOSPACE_COMPACT__ ? ('任务“' + id + '”执行完成：') : ('任务 "' + id + '" 执行完成：')));
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8641,7 +9305,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["tool"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Tool is running as a background task with task id: (.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, id) => '工具正在后台运行 (任务ID: ' + id + ')').apply(null, _rx);
+            const fixed = ((_m, id) => (__AGY_PACK_AUTOSPACE_COMPACT__ ? ('工具正在后台运行（任务 ID：' + id + '）') : ('工具正在后台运行 (任务ID: ' + id + ')'))).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8654,17 +9318,44 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             return replaceTrimmed(text, trimmed, fixed);
           }
     }],
-    [["updated"], (trimmed, text) => {
-      // 收紧 Updated 时间戳正则：仅后接明确时间词或月份数字才译为 "更新于"
-          if (/^Updated\s+(?:just now|today|yesterday|\d|a\s+(?:moment|few|minute|hour|day|week|month|year)|an\s+hour|last\s+|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i.test(trimmed)) {
-            const fixed = trimmed.replace(/^Updated\s+(.+)$/i, (_m, rest) => '更新于 ' + rest)
-              .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\b/gi, (_m, mon, day) => {
+    [["updated", "created", "edited", "modified", "synced", "saved", "published"], (trimmed, text) => {
+      // 收紧时间戳动作前缀正则：支持 Updated / Created / Edited / Modified / Synced / Saved / Published 后接相对时间或英文日期
+      if (/^(?:Updated|Created|Edited|Modified|Synced|Saved|Published)\s+(?:just now|today|yesterday|<|\d|a\s+(?:moment|few|minute|hour|day|week|month|year)|an\s+hour|moments?\s+ago|less\s+than|last\s+|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i.test(trimmed)) {
+        const tsMatch = trimmed.match(/^(Updated|Created|Edited|Modified|Synced|Saved|Published)\s+(.+)$/i);
+        if (tsMatch) {
+          const verbMap = {
+            updated: '更新',
+            created: '创建',
+            edited: '编辑',
+            modified: '修改',
+            synced: '同步',
+            saved: '保存',
+            published: '发布',
+          };
+          const verbCn = verbMap[tsMatch[1].toLowerCase()];
+          const rawRest = tsMatch[2].trim();
+          const relCn = translateRelativeTimeCn(rawRest, { allowDayWords: true });
+          let fixed;
+          if (relCn === '刚刚') {
+            fixed = '刚刚' + verbCn;
+          } else if (relCn) {
+            fixed = verbCn + '于' + (/^[0-9A-Za-z]/.test(relCn) ? ' ' : '') + relCn;
+          } else {
+            const parsedDate = parseEnglishDateCn(rawRest);
+            if (parsedDate) {
+              fixed = verbCn + '于 ' + parsedDate;
+            } else {
+              const restCn = rawRest.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\b/gi, (_m, mon, day) => {
                 const monMap = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-                return monMap[mon.toLowerCase()] + '月' + day + '日';
+                return monMap[mon.toLowerCase()] + ' 月 ' + day + ' 日';
               });
-            cacheSet(trimmed, fixed);
-            return replaceTrimmed(text, trimmed, fixed);
+              fixed = verbCn + '于 ' + restCn;
+            }
           }
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
     }],
     [["type","__other__"], (trimmed, text) => {
       // 计划审核策略提示兼容形态
@@ -8749,7 +9440,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["retrying"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Retrying transcription \(attempt (\d+)\)[.…]*$/i.exec(trimmed))) {
-            const fixed = applyAnchoredMatch(_rx, '正在重试转写（第 $1 次尝试）…');
+            const fixed = applyAnchoredMatch(_rx, '正在重试转写（第 $1 次尝试）……');
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -9073,7 +9764,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["connecting"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Connecting to\s+(?!the\s+live\s+preview\b|language\s+server\b)(.+?)[.…]*$/i.exec(trimmed))) {
-            const fixed = applyAnchoredMatch(_rx, '正在连接到 $1…');
+            const fixed = applyAnchoredMatch(_rx, '正在连接到 $1……');
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -9135,7 +9826,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["you"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^You(?:'re|\s+are)\s+subscribed\s+to\s+the\s+(?:best|highest|top(?:-tier)?)\s+(.+?)\s+plan([.!]?)$/i.exec(trimmed))) {
-            const fixed = ((_m, tier, punct) => '您已订阅最高等级的 ' + tier + ' 计划' + (punct ? '。' : '')).apply(null, _rx);
+            const fixed = ((_m, tier, punct) => '你已订阅最高等级的 ' + tier + ' 方案' + (punct ? '。' : '')).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -9149,9 +9840,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             const scopeProseStarter = /^(?:configure|enable|disable|change|update|reset|set|use|keep|edit|select|choose|check|override|follow|apply|increase|decrease|adjust|modify|save|clear|delete|remove|find|see|try|need|want|make|too|no|not|all|any|some|each|every|your|this|that|the|an?|our|their|his|her|its)\b/i;
             let scopeCn = '';
             if (scopeKey === 'Your This Computer') {
-              scopeCn = '沿用你在「本机」的设置';
+              scopeCn = '沿用你在“本机”的设置';
             } else if (scopeKey === 'Your Remote') {
-              scopeCn = '沿用你在「远程」的设置';
+              scopeCn = '沿用你在“远程”的设置';
             } else if (scopeKey && !scopeCommon.test(scopeKey)) {
               const hasCjk = /[\u4e00-\u9fa5]/.test(scopeKey);
               const isSingleToken = !/\s/.test(scopeKey);
@@ -9160,7 +9851,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
                 && !scopeProseStarter.test(scopeKey)
                 && scopeKey.split(/\s+/).every(tok => /^[A-Z0-9]/.test(tok) || /^(?:of|for|and|in|on|to|v\d+)$/i.test(tok));
               if (hasCjk || isSlugOrScoped || isTitlePhrase) {
-                scopeCn = '沿用「' + scopeKey + '」的设置';
+                scopeCn = '沿用“' + scopeKey + '”的设置';
               }
             }
             if (scopeCn) {
@@ -9183,7 +9874,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             const muteTarget = muteMatch[2] === 'mic' ? '麦克风' : muteMatch[2];
             const muteCn = (muteMatch[1] === 'Mute' ? '静音' : '取消静音')
               + (muteTarget === '麦克风' ? '' : ' ')
-              + muteTarget + ' (' + muteMatch[3] + ')';
+              + muteTarget + '（' + muteMatch[3] + '）';
             cacheSet(trimmed, muteCn);
             return replaceTrimmed(text, trimmed, muteCn);
           }
@@ -9226,7 +9917,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       let _rx;
       // ===== Antigravity v2.34.0 动态规则：遥测说明 / Computer Use 权限与预览 / 内联卡片 / 分页 / 侧栏与倒计时 =====
           if ((_rx = /^Telemetry is turned off for your account\.\s+This means\s+(.+?)\s+does not collect any of your prompts,\s*content,\s*or model responses,\s*but will still collect general usage patterns\s*\(e\.g\.,\s*feature adoption,\s*active user counts\)\.?$/i.exec(trimmed))) {
-            const fixed = applyAnchoredMatch(_rx, '您的账户已关闭遥测功能。这意味着 $1 不会收集您的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用率、活跃用户数）。');
+            const fixed = applyAnchoredMatch(_rx, '你的账号已关闭遥测功能。这意味着 $1 不会收集你的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用率、活跃用户数）。');
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -9248,7 +9939,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if ((_rx = /^(.+?) needs (Accessibility|Screen Recording|both) to use your computer\.$/i.exec(trimmed))) {
             const fixed = ((_m, app, perm) => {
                 const permCn = /^both$/i.test(perm) ? '辅助功能和屏幕录制权限' : (/^Accessibility$/i.test(perm) ? '辅助功能权限' : '屏幕录制权限');
-                return app + ' 需要' + permCn + '才能控制您的电脑。';
+                return app + ' 需要' + permCn + '才能控制你的电脑。';
               }).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
@@ -9576,7 +10267,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["conflicts"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Conflicts with your configured Ask permission:\s*(.+)$/i.exec(trimmed))) {
-            const fixed = applyAnchoredMatch(_rx, '与您配置的询问权限冲突：$1');
+            const fixed = applyAnchoredMatch(_rx, '与你配置的询问权限冲突：$1');
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -9704,7 +10395,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["show"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Show\s+(\d+)\s+earlier\s+posts?(…|\.\.\.)?$/i.exec(trimmed))) {
-            const fixed = ((_m, n, ell) => '显示 ' + n + ' 条更早动态' + (ell || '')).apply(null, _rx);
+            const fixed = ((_m, n, ell) => '显示 ' + n + ' 条更早动态' + (ell ? '……' : '')).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -9712,7 +10403,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["loading"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Loading\s+earlier\s+posts?(?:…|\.\.\.)\s*\((\d+)\s+older\)$/i.exec(trimmed))) {
-            const fixed = applyAnchoredMatch(_rx, '正在加载更早动态…（共 $1 条更早）');
+            const fixed = applyAnchoredMatch(_rx, '正在加载更早动态……（共 $1 条更早）');
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -9914,12 +10605,15 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
           }
     }],
     [["last"], (trimmed, text) => {
-      if (/^last\s+seen\s+(\d+)([mhd])\s+ago$/i.test(trimmed)) {
-            const unitMap = { m: '分钟', h: '小时', d: '天' };
-            const fixed = trimmed.replace(/^last\s+seen\s+(\d+)([mhd])\s+ago$/i, (_m, n, u) => '最近活跃于 ' + n + ' ' + unitMap[u.toLowerCase()] + '前');
-            cacheSet(trimmed, fixed);
-            return replaceTrimmed(text, trimmed, fixed);
-          }
+      if (/^last\s+seen\s+(.+\s+ago)$/i.test(trimmed)) {
+        const mLast = trimmed.match(/^last\s+seen\s+(.+\s+ago)$/i);
+        const relCn = mLast && translateRelativeTimeCn(mLast[1]);
+        if (relCn) {
+          const fixed = '最近活跃于' + (/^[0-9A-Za-z]/.test(relCn) ? ' ' : '') + relCn;
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
     }],
     [["runs"], (trimmed, text) => {
       let _rx;
@@ -9980,7 +10674,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["rendering"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Rendering\s+(.+?)…$/.exec(trimmed))) {
-            const fixed = applyAnchoredMatch(_rx, '正在渲染 $1…');
+            const fixed = applyAnchoredMatch(_rx, '正在渲染 $1……');
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -10190,7 +10884,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["sorry"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Sorry, this account is ineligible to use (.+)$/.exec(trimmed))) {
-            const fixed = ((_m, prod) => '抱歉，此账户无权使用 ' + prod).apply(null, _rx);
+            const fixed = ((_m, prod) => '抱歉，此账号无权使用 ' + prod).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -10646,7 +11340,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             const targetKindMap236 = {
               'an Environment Variable': '环境变量',
               'a Network Secret': '网络密钥',
-              'another credential': '其他凭证',
+              'another credential': '其他凭据',
             };
             const unitMap236 = {
               key: '键名',
@@ -10666,7 +11360,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
                 } else if (targetKindMap236[ownerCn]) {
                   ownerCn = targetKindMap236[ownerCn];
                 }
-                return '环境变量“' + name + '”在当前作用域内已被 ' + ownerCn + ' 占用，请换一个' + (unitMap236[unit] || unit) + '，或' + (actMap236[act] || act) + '现有凭证。';
+                return '环境变量“' + name + '”在当前作用域内已被 ' + ownerCn + ' 占用，请换一个' + (unitMap236[unit] || unit) + '，或' + (actMap236[act] || act) + '现有凭据。';
               }
             );
             cacheSet(trimmed, fixed);
@@ -10783,7 +11477,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [null, (trimmed, text) => {
       let _rx;
       if ((_rx = /^(.+?) \((\d+)\), click to remove your reaction$/.exec(trimmed))) {
-            const fixed = ((_m, emoji, count) => emoji + ' (' + count + ')，点击移除你的回应').apply(null, _rx);
+            const fixed = ((_m, emoji, count) => (__AGY_PACK_AUTOSPACE_COMPACT__
+              ? (emoji + '（' + count + '），点击移除你的回应')
+              : (emoji + ' (' + count + ')，点击移除你的回应'))).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -10976,7 +11672,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["secret"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Secret for a new ([^.!?\r\n]{1,60}) account$/.exec(trimmed))) {
-            const fixed = ((_m, provider) => '新 ' + provider + ' 账户的密钥').apply(null, _rx);
+            const fixed = ((_m, provider) => '新 ' + provider + ' 账号的密钥').apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -11298,8 +11994,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
               .replace(/,\s+or\b/g, ' 或')
               .replace(/\bor\b/g, '或');
             const fixed = mAvailPlan[3]
-              ? '仅适用于' + paidPrefix + plansCn + ' 套餐，当前套餐未包含。'
-              : '仅适用于' + paidPrefix + plansCn + ' 套餐。';
+              ? '仅适用于' + paidPrefix + plansCn + ' 方案，当前方案未包含。'
+              : '仅适用于' + paidPrefix + plansCn + ' 方案。';
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -11431,7 +12127,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [null, (trimmed, text) => {
       let _rx;
       if ((_rx = /^([^\r\n]{1,80}) is no longer available\. Runs will fail until you pick another model\.?$/.exec(trimmed))) {
-            const fixed = ((_m, oldM) => oldM + ' 已不可用，在您选择其他模型之前运行将会失败。').apply(null, _rx);
+            const fixed = ((_m, oldM) => oldM + ' 已不可用，在你选择其他模型之前运行将会失败。').apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -11439,7 +12135,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["you"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^You have (\d+) conversations in progress\. Updating will interrupt them, and they will automatically resume once the update completes\.?$/.exec(trimmed))) {
-            const fixed = ((_m, n) => '您当前有 ' + n + ' 个对话正在进行中。更新将会暂时中断这些对话，并在更新完成后自动恢复。').apply(null, _rx);
+            const fixed = ((_m, n) => '你当前有 ' + n + ' 个对话正在进行中。更新将会暂时中断这些对话，并在更新完成后自动恢复。').apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -11447,7 +12143,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["you"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^You have (\d+) conversations in progress\. Updating will cancel them and you['’]ll need to manually restart them\.?$/.exec(trimmed))) {
-            const fixed = ((_m, n) => '您当前有 ' + n + ' 个对话正在进行中。更新将会取消这些对话，您需要手动重新启动。').apply(null, _rx);
+            const fixed = ((_m, n) => '你当前有 ' + n + ' 个对话正在进行中。更新将会取消这些对话，你需要手动重新启动。').apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -11655,7 +12351,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
                 const itemCn = itemTrim === 'a banked reset'
                   ? '1 次备用重置'
                   : (Object.prototype.hasOwnProperty.call(dictionary, itemTrim) ? dictionary[itemTrim] : (lowerDictionary.get(itemTrim.toLowerCase()) || itemTrim));
-                return padCjk('您拥有', itemCn, '') + '——立即使用以恢复至 100%。';
+                return padCjk('你拥有', itemCn, '') + '——立即使用以恢复至 100%。';
               }).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
@@ -11671,7 +12367,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
                 const lblCn = Object.prototype.hasOwnProperty.call(dictionary, label) ? dictionary[label] : (lowerDictionary.get(label.toLowerCase()) || label);
                 const remCn = rem === 'no banked resets' ? '无备用重置' : rem.replace(/^(\d+) banked resets?$/, '$1 次备用重置');
                 const expPart = exp ? '，' + exp.trim() + ' 过期' : '';
-                return padCjk('这会将您的', limCn, '恢复至 100%') + '（使用' + kindCn + '：' + lblCn + expPart + '）。使用后还将剩余' + (/^\d/.test(remCn) ? ' ' : '') + remCn + '。';
+                return padCjk('这会将你的', limCn, '恢复至 100%') + '（使用' + kindCn + '：' + lblCn + expPart + '）。使用后还将剩余' + (/^\d/.test(remCn) ? ' ' : '') + remCn + '。';
               }
             );
             cacheSet(trimmed, fixed);
@@ -11806,7 +12502,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["always"], (trimmed, text) => {
       const m = /^Always isn['’]t offered for ([^\r\n:]{1,80}): it can reach your messages, files,? or the web\.?$/.exec(trimmed);
       if (m) {
-        const fixed = '不支持设置“始终允许”：' + m[1].trim() + '——它可访问您的消息、文件或网络。';
+        const fixed = '不支持设置“始终允许”：' + m[1].trim() + '——它可访问你的消息、文件或网络。';
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -11842,7 +12538,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["allow"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Allow stays disabled until ([^\r\n]{1,80}) verifies this app\. You can wait, retry, or deny\.?$/.exec(trimmed))) {
-            const fixed = ((_m, host) => padCjk('在', host === 'the host' ? '主机' : host, '完成此应用身份校验前，“允许”将保持禁用。您可以等待、重试或拒绝。')).apply(null, _rx);
+            const fixed = ((_m, host) => padCjk('在', host === 'the host' ? '主机' : host, '完成此应用身份校验前，“允许”将保持禁用。你可以等待、重试或拒绝。')).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -11915,7 +12611,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if (trimmed.includes('waits while you use its tab') && /^([^\r\n]*\S)\s+waits while you use its tab; other agents keep working\. Select Done to hand the tab back\.?$/.test(trimmed)) {
             const fixed = trimmed.replace(
               /^([^\r\n]*\S)\s+waits while you use its tab; other agents keep working\. Select Done to hand the tab back\.?$/,
-              (_m, who) => padCjk('您使用该标签页期间', who, '将暂停等待，其他智能体继续工作。选择“完成”即可交回标签页。')
+              (_m, who) => padCjk('你使用该标签页期间', who, '将暂停等待，其他智能体继续工作。选择“完成”即可交回标签页。')
             );
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
@@ -11925,7 +12621,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if (trimmed.includes('has stopped; other agents keep working') && /^([^\r\n]*\S)\s+has stopped; other agents keep working\. The tab is yours until you select Done\.?$/.test(trimmed)) {
             const fixed = trimmed.replace(
               /^([^\r\n]*\S)\s+has stopped; other agents keep working\. The tab is yours until you select Done\.?$/,
-              (_m, who) => padCjk('', who, '已停止，其他智能体继续工作。选择“完成”前该标签页由您控制。')
+              (_m, who) => padCjk('', who, '已停止，其他智能体继续工作。选择“完成”前该标签页由你控制。')
             );
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
@@ -12094,7 +12790,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if (/^Permanently delete your ([^\r\n]{1,60}) conversations, projects, scheduled tasks, connected plugins and settings\. Data in the desktop app and your Google account are not affected\.?$/.test(trimmed)) {
                   const fixed = trimmed.replace(
               /^Permanently delete your ([^\r\n]{1,60}) conversations, projects, scheduled tasks, connected plugins and settings\. Data in the desktop app and your Google account are not affected\.?$/,
-              (_m, scope) => padCjk('永久删除您的', SURFACE_MAP[scope.toLowerCase()] || scope, '对话、项目、定时任务、已连接插件及设置。桌面应用和您的 Google 账户中的数据不会受到影响。')
+              (_m, scope) => padCjk('永久删除你的', SURFACE_MAP[scope.toLowerCase()] || scope, '对话、项目、定时任务、已连接插件及设置。桌面应用和你的 Google 账号中的数据不会受到影响。')
             );
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
@@ -12104,7 +12800,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if (/^Configure global network secrets( and environment variables)? for your ([^\r\n.]{1,60}) environments\.?$/.test(trimmed)) {
                   const fixed = trimmed.replace(
               /^Configure global network secrets( and environment variables)? for your ([^\r\n.]{1,60}) environments\.?$/,
-              (_m, withEnv, scope) => padCjk('为您的', SURFACE_MAP[scope.toLowerCase()] || scope, '环境配置全局网络密钥' + (withEnv ? '与环境变量' : '') + '。')
+              (_m, withEnv, scope) => padCjk('为你的', SURFACE_MAP[scope.toLowerCase()] || scope, '环境配置全局网络密钥' + (withEnv ? '与环境变量' : '') + '。')
             );
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
@@ -12133,7 +12829,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     [["connect"], (trimmed, text) => {
       let _rx;
       if ((_rx = /^Connect an account for ([^\r\n]{1,120}) so the agent can run automations while you['’]re offline\.?$/.exec(trimmed))) {
-            const fixed = ((_m, target) => padCjk('连接', target, '账户，以便智能体在您离线时也能运行自动化任务。')).apply(null, _rx);
+            const fixed = ((_m, target) => padCjk('连接', target, '账号，以便智能体在你离线时也能运行自动化任务。')).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -12174,8 +12870,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
           }
     }],
     [null, (trimmed, text) => {
-      if (trimmed.endsWith('This computer') && /^([^\r\n]*\S)\s*·\s*This computer$/.test(trimmed)) {
-            const fixed = trimmed.replace(/^([^\r\n]*\S)\s*·\s*This computer$/, (_m, left) => left + ' · 本机');
+      if (
+        (trimmed.endsWith('This computer') || trimmed.endsWith('Same conversation')) &&
+        /^([^\r\n]*\S)\s*·\s*This computer(?:\s*·\s*Same conversation)?$/.test(trimmed)
+      ) {
+            const fixed = trimmed.replace(
+              /^([^\r\n]*\S)\s*·\s*This computer(\s*·\s*Same conversation)?$/,
+              (_m, left, sameConv) => left + ' · 本机' + (sameConv ? ' · 同一对话' : '')
+            );
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -12227,7 +12929,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             const m = trimmed.match(/^Managed by ([^\r\n]{1,80}[^.\r\n\s])(\.)?$/);
             const who = m[1];
             if (!/^(?:Terraform|Kubernetes|systemd|Docker|Helm|Ansible|Chef|Puppet|npm|yarn|pnpm|pip|cargo|brew)$/i.test(who)) {
-              const whoCn = who.toLowerCase() === 'your organization' ? '您的组织' : (who.toLowerCase() === 'plugin' ? '插件' : who);
+              const whoCn = who.toLowerCase() === 'your organization' ? '你的组织' : (who.toLowerCase() === 'plugin' ? '插件' : who);
               const fixed = padCjk('由', whoCn, '管理') + (m[2] ? '。' : '');
               cacheSet(trimmed, fixed);
               return replaceTrimmed(text, trimmed, fixed);
@@ -12255,7 +12957,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if (/^Enter your ([^\r\n]{1,60}[^.\r\n\s]) to (connect an account|continue to OAuth sign-in)\.?$/.test(trimmed)) {
                   const fixed = trimmed.replace(
               /^Enter your ([^\r\n]{1,60}[^.\r\n\s]) to (connect an account|continue to OAuth sign-in)\.?$/,
-              (_m, field, act) => padCjk('请输入您的', FIELD_MAP[field.toLowerCase()] || field, act === 'connect an account' ? '以连接账户。' : '以继续 OAuth 登录。')
+              (_m, field, act) => padCjk('请输入你的', FIELD_MAP[field.toLowerCase()] || field, act === 'connect an account' ? '以连接账号。' : '以继续 OAuth 登录。')
             );
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
@@ -12265,7 +12967,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if (/^Your connection expired\. Enter your ([^\r\n]{1,60}[^.\r\n\s]) to reconnect\.?$/.test(trimmed)) {
                   const fixed = trimmed.replace(
               /^Your connection expired\. Enter your ([^\r\n]{1,60}[^.\r\n\s]) to reconnect\.?$/,
-              (_m, field) => padCjk('您的连接已过期，请输入您的', FIELD_MAP[field.toLowerCase()] || field, '以重新连接。')
+              (_m, field) => padCjk('你的连接已过期，请输入你的', FIELD_MAP[field.toLowerCase()] || field, '以重新连接。')
             );
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
@@ -12568,7 +13270,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
           /^Agents created by ([^\r\n]{1,80}) run in a dedicated (workspace|project) with its own permissions, which you can change anytime in the (workspace|project) settings page\.?$/,
           (_m, name, noun) => {
             const nCn = noun === 'workspace' ? '工作区' : '项目';
-            return padCjk('由', name.trim(), '创建的智能体将在拥有独立权限的专用' + nCn + '中运行，您随时可以在' + nCn + '设置页面中修改这些权限。');
+            return padCjk('由', name.trim(), '创建的智能体将在拥有独立权限的专用' + nCn + '中运行，你随时可以在' + nCn + '设置页面中修改这些权限。');
           }
         );
         cacheSet(trimmed, fixed);
@@ -12598,7 +13300,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["waiting"], (trimmed, text) => {
       if (/^Waiting for your input:\s*([^\r\n]{1,200})$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Waiting for your input:\s*([^\r\n]{1,200})$/, (_m, detail) => '等待您的输入：' + detail);
+        const fixed = trimmed.replace(/^Waiting for your input:\s*([^\r\n]{1,200})$/, (_m, detail) => '等待你的输入：' + detail);
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -12678,7 +13380,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["account"], (trimmed, text) => {
       if (/^Account this MCP server uses:\s*([^\r\n]{1,120})$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Account this MCP server uses:\s*([^\r\n]{1,120})$/, (_m, acc) => '此 MCP 服务器使用的账户：' + acc);
+        const fixed = trimmed.replace(/^Account this MCP server uses:\s*([^\r\n]{1,120})$/, (_m, acc) => '此 MCP 服务器使用的账号：' + acc);
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -12692,14 +13394,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["make"], (trimmed, text) => {
       if (/^Make ([^\r\n]{1,100}) the default ([^\r\n]{1,60}) account$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Make ([^\r\n]{1,100}) the default ([^\r\n]{1,60}) account$/, (_m, acc, prov) => '将 ' + acc + ' 设为默认 ' + prov + ' 账户');
+        const fixed = trimmed.replace(/^Make ([^\r\n]{1,100}) the default ([^\r\n]{1,60}) account$/, (_m, acc, prov) => '将 ' + acc + ' 设为默认 ' + prov + ' 账号');
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
     }],
     [null, (trimmed, text) => {
       if (/^([^\r\n]{1,100}) is now the default account$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^([^\r\n]{1,100}) is now the default account$/, (_m, acc) => padCjk('', acc.trim(), '已成为默认账户'));
+        const fixed = trimmed.replace(/^([^\r\n]{1,100}) is now the default account$/, (_m, acc) => padCjk('', acc.trim(), '已成为默认账号'));
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -12713,7 +13415,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [null, (trimmed, text) => {
       if (/^Couldn['’]t switch accounts:\s*([^\r\n]{1,200})$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Couldn['’]t switch accounts:\s*([^\r\n]{1,200})$/, (_m, err) => '无法切换账户：' + err);
+        const fixed = trimmed.replace(/^Couldn['’]t switch accounts:\s*([^\r\n]{1,200})$/, (_m, err) => '无法切换账号：' + err);
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -12736,7 +13438,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if (/^MCP server ([^\r\n:]{1,80}) requires authentication:\s*sign in to [“"]([^\r\n”"]{1,80})[”"] in the Accounts section of plugin [“"]([^\r\n”"]{1,80})[”"]$/.test(trimmed)) {
         const fixed = trimmed.replace(
           /^MCP server ([^\r\n:]{1,80}) requires authentication:\s*sign in to [“"]([^\r\n”"]{1,80})[”"] in the Accounts section of plugin [“"]([^\r\n”"]{1,80})[”"]$/,
-          (_m, srv, prov, plug) => 'MCP 服务器 ' + srv.trim() + ' 需要身份验证：请在插件“' + plug + '”的「账户」部分登录“' + prov + '”'
+          (_m, srv, prov, plug) => 'MCP 服务器 ' + srv.trim() + ' 需要身份验证：请在插件“' + plug + '”的“账号”部分登录“' + prov + '”'
         );
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
@@ -12905,7 +13607,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["__digit__"], (trimmed, text) => {
       if (/^(\d+) needing your input$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^(\d+) needing your input$/, (_m, n) => n + ' 项待您输入');
+        const fixed = trimmed.replace(/^(\d+) needing your input$/, (_m, n) => n + ' 项待你输入');
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -12961,14 +13663,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["reading"], (trimmed, text) => {
       if (/^Reading recent messages in (\d+) candidate threads?\.\.\.$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Reading recent messages in (\d+) candidate threads?\.\.\.$/, (_m, n) => '正在读取 ' + n + ' 个候选话题的近期消息...');
+        const fixed = trimmed.replace(/^Reading recent messages in (\d+) candidate threads?\.\.\.$/, (_m, n) => '正在读取 ' + n + ' 个候选话题的近期消息……');
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
     }],
     [["ranking"], (trimmed, text) => {
       if (/^Ranking (\d+) candidate threads?\.\.\.$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Ranking (\d+) candidate threads?\.\.\.$/, (_m, n) => '正在排序 ' + n + ' 个候选话题...');
+        const fixed = trimmed.replace(/^Ranking (\d+) candidate threads?\.\.\.$/, (_m, n) => '正在排序 ' + n + ' 个候选话题……');
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -13008,7 +13710,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["message"], (trimmed, text) => {
       if (/^Message ([^\r\n]{1,80}) to start a new thread…$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Message ([^\r\n]{1,80}) to start a new thread…$/, (_m, agent) => padCjk('向', agent.trim(), '发消息以发起新话题…'));
+        const fixed = trimmed.replace(/^Message ([^\r\n]{1,80}) to start a new thread…$/, (_m, agent) => padCjk('向', agent.trim(), '发消息以发起新话题……'));
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -13022,7 +13724,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["start"], (trimmed, text) => {
       if (/^Start a thread, or ask @([^\r\n]{1,80})…$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Start a thread, or ask @([^\r\n]{1,80})…$/, (_m, agent) => '发起话题，或向 @' + agent.trim() + ' 提问…');
+        const fixed = trimmed.replace(/^Start a thread, or ask @([^\r\n]{1,80})…$/, (_m, agent) => '发起话题，或向 @' + agent.trim() + ' 提问……');
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -13352,7 +14054,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       if (/^Project ([^\r\n]{1,120}) already exists for this (combination of folders|folder)\. Would you like to continue using it or make a new one\?$/.test(trimmed)) {
         const fixed = trimmed.replace(
           /^Project ([^\r\n]{1,120}) already exists for this (combination of folders|folder)\. Would you like to continue using it or make a new one\?$/,
-          (_m, name, scope) => padCjk('此' + (scope === 'folder' ? '文件夹' : '文件夹组合') + '已存在项目', name.trim(), '。您想继续使用该项目还是新建一个？')
+          (_m, name, scope) => padCjk('此' + (scope === 'folder' ? '文件夹' : '文件夹组合') + '已存在项目', name.trim(), '。你想继续使用该项目还是新建一个？')
         );
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
@@ -13395,14 +14097,14 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["uploading"], (trimmed, text) => {
       if (/^Uploading ([^\r\n]{1,120})…$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Uploading ([^\r\n]{1,120})…$/, (_m, name) => padCjk('正在上传', name.trim(), '…'));
+        const fixed = trimmed.replace(/^Uploading ([^\r\n]{1,120})…$/, (_m, name) => padCjk('正在上传', name.trim(), '……'));
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
     }],
     [["recording"], (trimmed, text) => {
       if (/^Recording shortcut for ([^\r\n]{1,120})$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Recording shortcut for ([^\r\n]{1,120})$/, (_m, act) => '正在为「' + translateString(act.trim()) + '」录制快捷键');
+        const fixed = trimmed.replace(/^Recording shortcut for ([^\r\n]{1,120})$/, (_m, act) => '正在为“' + translateString(act.trim()) + '”录制快捷键');
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -13424,7 +14126,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     }],
     [["loading"], (trimmed, text) => {
       if (/^Loading page (\d+)\.\.\.$/.test(trimmed)) {
-        const fixed = trimmed.replace(/^Loading page (\d+)\.\.\.$/, (_m, n) => '正在加载第 ' + n + ' 页...');
+        const fixed = trimmed.replace(/^Loading page (\d+)\.\.\.$/, (_m, n) => '正在加载第 ' + n + ' 页……');
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -13435,6 +14137,592 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
           /^Delete all (Antigravity|Personal Agents?|Team Agents?|Remote Agents?|Agents?|Coordinators?|Swarm|Browser|Cloud|Plugin|MCP|Workspace|Project|Automations?) data$/i,
           (_m, target) => padCjk('删除全部', translateString(target.trim()), '数据')
         );
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    // ===== 个人全前端漏译审计补齐规则（按首词/特征分桶，紧随上游规则之后） =====
+    [["starting", "started", "messaging", "messaged"], (trimmed, text) => {
+      if (/^(Starting|Started|Messaging|Messaged)\s+([^\r\n.!?。！？,，]{1,60})$/.test(trimmed)) {
+        const mSubAct = trimmed.match(/^(Starting|Started|Messaging|Messaged)\s+([^\r\n.!?。！？,，]{1,60})$/);
+        const verb = mSubAct[1];
+        const target = mSubAct[2].trim();
+        const targetWords = target.split(/\s+/);
+        const hasSentenceStopword = /\b(?:the|a|an|to|in|on|at|with|from|for|by|of|that|this|is|are|was|were|and|or|but|it|we|you|they|when|while|after|before)\b/i.test(target);
+        if (
+          !/^(?:during|from)\b/i.test(target) &&
+          !/^\d+\s+subagents?$/i.test(target) &&
+          (target === 'Browser Use' || /[\u4e00-\u9fff]/.test(target) || (!hasSentenceStopword && targetWords.length <= 3))
+        ) {
+          const targetCn = target === 'Browser Use' ? '浏览器操作' : target;
+          let fixed = '';
+          if (verb === 'Starting') fixed = '正在启动 ' + targetCn;
+          else if (verb === 'Started') fixed = '已启动 ' + targetCn;
+          else if (verb === 'Messaging') fixed = padCjk('正在向', targetCn, '发送消息');
+          else fixed = padCjk('已向', targetCn, '发送消息');
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
+    }],
+    [["started"], (trimmed, text) => {
+      if (/^(Started during|Started from)\s+(.+?)(?:\.\s+Show in (main conversation|subagent conversation))?$/.test(trimmed)) {
+        const mOrigin = trimmed.match(/^(Started during|Started from)\s+(.+?)(?:\.\s+Show in (main conversation|subagent conversation))?$/);
+        const head = mOrigin[1] === 'Started during' ? '发起于以下对话进行期间：' : '发起自';
+        let srcPart = mOrigin[2].trim();
+        if (srcPart === 'the main conversation') srcPart = '主对话';
+        else if (srcPart === 'the subagent conversation') srcPart = '子智能体对话';
+        const showTail = mOrigin[3]
+          ? ('。在' + (mOrigin[3] === 'main conversation' ? '主对话' : '子智能体对话') + '中显示')
+          : '';
+        const fixed = (mOrigin[1] === 'Started during' ? head + srcPart : padCjk(head, srcPart, '')) + showTail;
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["__digit__"], (trimmed, text) => {
+      if (/^(\d+)\s+needing your input$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+needing your input$/i, '$1 项需要你输入');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+waiting on you$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+waiting on you$/i, '$1 项正在等待你处理');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+questions?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+questions?$/i, '$1 个问题');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+chunks?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+chunks?$/i, '$1 个分块');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s*\/\s*(\d+)\s+rows$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s*\/\s*(\d+)\s+rows$/i, '$1 / $2 行');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+rows$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+rows$/i, '$1 行');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+left$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+left$/i, '剩余 $1');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+lines?\s+added,\s*(\d+)\s+lines?\s+removed$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+lines?\s+added,\s*(\d+)\s+lines?\s+removed$/i, '新增 $1 行，删除 $2 行');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+MCP servers?\s+failed to start$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+MCP servers?\s+failed to start$/i, '$1 个 MCP 服务器启动失败');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+(comments?|repl(?:y|ies)|turns?|added|failed|skipped|excluded|demoted)$/i.test(trimmed)) {
+        const mCnt = trimmed.match(/^(\d+)\s+(comments?|repl(?:y|ies)|turns?|added|failed|skipped|excluded|demoted)$/i);
+        const k = mCnt[2].toLowerCase();
+        let suffix = '';
+        if (k.startsWith('comment')) suffix = ' 条评论';
+        else if (k.startsWith('repl')) suffix = ' 条回复';
+        else if (k.startsWith('turn')) suffix = ' 轮';
+        else if (k === 'added') suffix = ' 项已添加';
+        else if (k === 'failed') suffix = ' 项失败';
+        else if (k === 'skipped') suffix = ' 项已跳过';
+        else if (k === 'excluded') suffix = ' 项已排除';
+        else suffix = ' 项已降级';
+        const fixed = mCnt[1] + suffix;
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^([0-9,]+)\s+cookies? for ([^\r\n]{1,80})$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^([0-9,]+)\s+cookies? for ([^\r\n]{1,80})$/, (_m, n, site) => padCjk('', site, '的 ' + n + ' 个 Cookie'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["__other__", "__digit__"], (trimmed, text) => {
+      if (/^\+(\d+)\s+attachments?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^\+(\d+)\s+attachments?$/i, '+$1 个附件');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^\+(\d+)\s+more\s+\(Show all\)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^\+(\d+)\s+more\s+\(Show all\)$/i, '另有 $1 项（显示全部）');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^\+(\d+)\s+more$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^\+(\d+)\s+more$/i, '另有 $1 项');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(-?\d+)px\s+(horizontally|vertically)(?:,(-?\d+)px\s+(horizontally|vertically))?$/.test(trimmed)) {
+        const mWh = trimmed.match(/^(-?\d+)px\s+(horizontally|vertically)(?:,(-?\d+)px\s+(horizontally|vertically))?$/);
+        const axisCn = (ax) => (ax === 'horizontally' ? '水平' : '垂直');
+        let fixed = axisCn(mWh[2]) + ' ' + mWh[1] + ' px';
+        if (mWh[3] && mWh[4]) fixed += '，' + axisCn(mWh[4]) + ' ' + mWh[3] + ' px';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["show", "showing"], (trimmed, text) => {
+      if (/^Show\s+(\d+)\s+more\s+subagents?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Show\s+(\d+)\s+more\s+subagents?$/i, '显示其余 $1 个子智能体');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Showing first\s+(\d+)\s+references?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Showing first\s+(\d+)\s+references?$/i, '仅显示前 $1 条引用');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Show\s+(\d+)\s+earlier steps?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Show\s+(\d+)\s+earlier steps?$/i, '显示更早的 $1 个步骤');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Show\s+([\d,]+)\s+more\s+\(([\d,]+)\s+remaining\)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Show\s+([\d,]+)\s+more\s+\(([\d,]+)\s+remaining\)$/i, '再显示 $1 项（剩余 $2 项）');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Show\s+([\d,]+)\s+more$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Show\s+([\d,]+)\s+more$/i, '再显示 $1 项');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Show in Sidebar\s*\((\d+)\/(\d+)\)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Show in Sidebar\s*\((\d+)\/(\d+)\)$/i, '在侧栏中显示（$1/$2）');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Show ([^\r\n]{1,80}) in folder$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Show ([^\r\n]{1,80}) in folder$/, (_m, s) => padCjk('在文件夹中显示', s, ''));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["unnamed", "automation", "ui", "rule", "source", "image", "user", "chunk"], (trimmed, text) => {
+      if (/^(Unnamed Agent|Unnamed skill|Automation|UI Plugin|Rule|Source|Image|User uploaded media|Chunk)\s+(\d+)$/.test(trimmed)) {
+        const mNamedNum = trimmed.match(/^(Unnamed Agent|Unnamed skill|Automation|UI Plugin|Rule|Source|Image|User uploaded media|Chunk)\s+(\d+)$/);
+        const prefixNumMap = {
+          'Unnamed Agent': '未命名智能体',
+          'Unnamed skill': '未命名技能',
+          Automation: '自动化',
+          'UI Plugin': 'UI 插件',
+          Rule: '规则',
+          Source: '来源',
+          Image: '图片',
+          'User uploaded media': '用户上传的媒体',
+          Chunk: '分块',
+        };
+        const fixed = prefixNumMap[mNamedNum[1]] + ' ' + mNamedNum[2];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["question", "cancel", "sending", "sent", "error", "rejected", "suggested", "clicking", "clicked", "typing", "typed", "checkpoint"], (trimmed, text) => {
+      if (/^Question\s+(\d+)\s+of\s+(\d+)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Question\s+(\d+)\s+of\s+(\d+)$/i, '第 $1 / $2 个问题');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Cancel Questionnaire and Stop the Agent\s*\(([^)]+)\)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Cancel Questionnaire and Stop the Agent\s*\(([^)]+)\)$/i, '取消问卷并停止智能体（$1）');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(Sending|Sent|Error sending|Rejected sending|Suggested sending)\s+(.+?)\s+to command$/.test(trimmed)) {
+        const mCmdIn = trimmed.match(/^(Sending|Sent|Error sending|Rejected sending|Suggested sending)\s+(.+?)\s+to command$/);
+        const act = mCmdIn[1];
+        const payload = mCmdIn[2];
+        let fixed = '';
+        if (act === 'Sending') fixed = padCjk('正在向命令发送', payload, '');
+        else if (act === 'Sent') fixed = padCjk('已向命令发送', payload, '');
+        else if (act === 'Error sending') fixed = padCjk('向命令发送', payload, '失败');
+        else if (act === 'Rejected sending') fixed = padCjk('已拒绝向命令发送', payload, '');
+        else fixed = padCjk('建议向命令发送', payload, '');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(Clicking|Clicked)\s+element\s+"(.+)"$/.test(trimmed)) {
+        const mClk = trimmed.match(/^(Clicking|Clicked)\s+element\s+"(.+)"$/);
+        const isIng = mClk[1] === 'Clicking';
+        const desc = mClk[2];
+        const fixed = desc === 'in Browser'
+          ? (isIng ? '正在点击浏览器中的元素' : '已点击浏览器中的元素')
+          : ((isIng ? '正在点击元素“' : '已点击元素“') + desc + '”');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(Typing|Typed)\s+'(.+)'\s+in Browser$/.test(trimmed)) {
+        const mTyp = trimmed.match(/^(Typing|Typed)\s+'(.+)'\s+in Browser$/);
+        const fixed = (mTyp[1] === 'Typing' ? '正在浏览器中输入“' : '已在浏览器中输入“') + mTyp[2] + '”';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Checkpoint(?:\s+#(\d+))?(?:\s+\(Steps\s+(\d+)[–-](\d+)\))?(?:\s+\(Intent Only\))?$/.test(trimmed)) {
+        const mCk = trimmed.match(/^Checkpoint(?:\s+#(\d+))?(?:\s+\(Steps\s+(\d+)[–-](\d+)\))?(?:\s+\(Intent Only\))?$/);
+        if (mCk[1] || mCk[2] || /\(Intent Only\)$/.test(trimmed)) {
+          let fixed = mCk[1] ? ('检查点 #' + mCk[1]) : '检查点';
+          if (mCk[2] && mCk[3]) fixed += '（步骤 ' + mCk[2] + '～' + mCk[3] + '）';
+          if (/\(Intent Only\)$/.test(trimmed)) fixed += '（仅意图）';
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
+    }],
+    [["turn", "step", "go", "plan", "open", "playback", "zoom", "downloads", "stop", "use", "reset", "unfold", "line"], (trimmed, text) => {
+      if (/^(Turn|Step)\s+(\d+)\s+of\s+(\d+)$/i.test(trimmed)) {
+        const mOf = trimmed.match(/^(Turn|Step)\s+(\d+)\s+of\s+(\d+)$/i);
+        const fixed = '第 ' + mOf[2] + ' / ' + mOf[3] + (mOf[1].toLowerCase() === 'turn' ? ' 轮' : ' 步');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Go to turn\s+(\d+)\s+of\s+(\d+)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Go to turn\s+(\d+)\s+of\s+(\d+)$/i, '跳转到第 $1 / $2 轮');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Plan,\s*(\d+)\s+of\s+(\d+)\s+steps?\s+done$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Plan,\s*(\d+)\s+of\s+(\d+)\s+steps?\s+done$/i, '计划，已完成 $1 / $2 步');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Open image\s+(\d+)\s+of\s+(\d+)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Open image\s+(\d+)\s+of\s+(\d+)$/i, '打开第 $1 / $2 张图片');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Open ([^\r\n]{1,60}) skill$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Open ([^\r\n]{1,60}) skill$/, (_m, s) => padCjk('打开', s, '技能'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Playback speed\s+([\d.]+)x$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Playback speed\s+([\d.]+)x$/i, '播放速度 $1x');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Zoom\s+(\d+)%,\s*reset to fit$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Zoom\s+(\d+)%,\s*reset to fit$/i, '缩放 $1%，点击恢复适配');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Downloads,\s*(\d+)%\s+complete$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Downloads,\s*(\d+)%\s+complete$/i, '下载，已完成 $1%');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Stop\s+(\d+)\s+selected$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Stop\s+(\d+)\s+selected$/i, '停止已选的 $1 项');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Use banked reset\s*\((.+?)\s+left\)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Use banked reset\s*\((.+?)\s+left\)$/i, '使用备用配额重置（剩余 $1）');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Reset\s+(\d+)\s+overrides?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Reset\s+(\d+)\s+overrides?$/i, '重置 $1 项覆盖设置');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Unfold lines\s+(\d+)-(\d+)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Unfold lines\s+(\d+)-(\d+)$/i, '展开第 $1-$2 行');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Line\s+(\d+)\s*→\s*(\d+)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Line\s+(\d+)\s*→\s*(\d+)$/i, '第 $1 → $2 行');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["nothing", "the", "no", "resume"], (trimmed, text) => {
+      if (/^Nothing is running on port\s+(\d+)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Nothing is running on port\s+(\d+)$/i, '端口 $1 上没有运行中的服务');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^The preview did not respond on port\s+(\d+)\.?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^The preview did not respond on port\s+(\d+)\.?$/i, '端口 $1 上的预览未响应。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^No server is listening on port\s+(\d+)\s+inside the\s+(.+?)\s+workspace\.\s*Start it, or ask the agent to, then retry\.?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(
+          /^No server is listening on port\s+(\d+)\s+inside the\s+(.+?)\s+workspace\.\s*Start it, or ask the agent to, then retry\.?$/i,
+          (_m, port, surf) => {
+            const sMap = { local: '本地', remote: '远程', cloud: '云端' };
+            const sCn = sMap[surf.toLowerCase()] || surf;
+            return padCjk('', sCn, '工作区内的端口 ' + port + ' 上没有正在监听的服务。请先启动它，或让智能体启动后再重试。');
+          }
+        );
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Resume the conversation to start its workspace again,\s*then start the server on port\s+(\d+)\s+and retry\.?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(
+          /^Resume the conversation to start its workspace again,\s*then start the server on port\s+(\d+)\s+and retry\.?$/i,
+          '请先恢复对话以重新启动其工作区，然后在端口 $1 上启动服务并重试。'
+        );
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^No messages in last\s+(\d+)\s+steps?\s*·\s*Load more$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^No messages in last\s+(\d+)\s+steps?\s*·\s*Load more$/i, '最近 $1 步内暂无消息 · 加载更多');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^No connectors match\s+[“"](.+)[”"]$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^No connectors match\s+[“"](.+)[”"]$/i, '未找到与“$1”匹配的连接器');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^No plugins found for\s+[“"](.+)[”"]\.?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^No plugins found for\s+[“"](.+)[”"]\.?$/i, '未找到与“$1”匹配的插件。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["add", "blocked", "cost", "delete", "environment", "fix", "plugin", "preview", "auth", "review", "more", "screenshot", "run", "retry", "retrying", "exceeded", "compare", "low", "file", "install", "enabled", "search", "switch", "select", "help", "welcome", "receive", "when", "uploading", "remove", "view", "build", "relaunch", "up", "and", "moved", "edit"], (trimmed, text) => {
+      if (/^(Add environment variable|Add network secret|Blocked|Cost summary|Delete side question|Environment|Fix with Agent|Plugin):\s*(.+)$/.test(trimmed)) {
+        const mCol = trimmed.match(/^(Add environment variable|Add network secret|Blocked|Cost summary|Delete side question|Environment|Fix with Agent|Plugin):\s*(.+)$/);
+        const colMap = {
+          'Add environment variable': '添加环境变量',
+          'Add network secret': '添加网络机密',
+          Blocked: '已阻止',
+          'Cost summary': '费用摘要',
+          'Delete side question': '删除侧边提问',
+          Environment: '环境',
+          'Fix with Agent': '让智能体修复',
+          Plugin: '插件',
+        };
+        const fixed = colMap[mCol[1]] + '：' + mCol[2];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Preview unavailable\s*—\s*(.+)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Preview unavailable\s*—\s*(.+)$/, '预览不可用 — $1');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(Auth code|Review permissions|More actions|Screenshot) for ([^\r\n]{1,80})$/.test(trimmed)) {
+        const mFor = trimmed.match(/^(Auth code|Review permissions|More actions|Screenshot) for ([^\r\n]{1,80})$/);
+        const who = mFor[2].trim();
+        let fixed = '';
+        if (mFor[1] === 'Auth code') fixed = padCjk('', who, '的验证码');
+        else if (mFor[1] === 'Review permissions') fixed = padCjk('审阅', who, '的权限');
+        else if (mFor[1] === 'More actions') fixed = padCjk('', who, '的更多操作');
+        else fixed = padCjk('', who, '的截图');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Review ([^\r\n]{1,80}) before installing$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Review ([^\r\n]{1,80}) before installing$/, (_m, x) => padCjk('安装前审阅', x, ''));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Run ([^\r\n]{1,80}) now$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Run ([^\r\n]{1,80}) now$/, (_m, x) => padCjk('立即运行', x, ''));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Retry loading ([^\r\n]{1,80}) configuration$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Retry loading ([^\r\n]{1,80}) configuration$/, (_m, x) => padCjk('重试加载', x, '配置'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Retrying transcription \(attempt (\d+)\)[….]*$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Retrying transcription \(attempt (\d+)\)[….]*$/i, '正在重试转录（第 $1 次尝试）……');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Exceeded the customization token budget \(([\d,]+) tokens\) and was excluded from context\.?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Exceeded the customization token budget \(([\d,]+) tokens\) and was excluded from context\.?$/i, '已超出自定义词元预算（$1 个词元），已从上下文中排除。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Compare responses from (\d+) models side-by-side to find the best result\.?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Compare responses from (\d+) models side-by-side to find the best result\.?$/i, '并排对比 $1 个模型的回复，以选出最佳结果。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Low contrast ratio \(([\d.]+:1)\)\.\s*Text may be hard to read\.?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Low contrast ratio \(([\d.]+:1)\)\.\s*Text may be hard to read\.?$/i, '对比度偏低（$1），文本可能较难辨认。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^File exceeds (\d+) bytes \((\d+) bytes\)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^File exceeds (\d+) bytes \((\d+) bytes\)$/i, '文件超过 $1 字节（当前 $2 字节）');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Install folder "([^"]+)" is already in use$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Install folder "([^"]+)" is already in use$/i, '安装文件夹“$1”已被占用');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Enabled "([^"]+)"\.?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Enabled "([^"]+)"\.?$/, '已启用“$1”。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Search Google for "([^"]+)"$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Search Google for "([^"]+)"$/i, '在 Google 中搜索“$1”');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Switch environment \(([^)]+)\)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Switch environment \(([^)]+)\)$/, '切换环境（$1）');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Select ([^\r\n]{1,40}) Theme$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Select ([^\r\n]{1,40}) Theme$/, (_m, th) => padCjk('选择', th, '主题'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Delete All (Antigravity|Gemini|Agents?) Data(\?)?$/.test(trimmed)) {
+        const fixed = trimmed.replace(
+          /^Delete All (Antigravity|Gemini|Agents?) Data(\?)?$/,
+          (_m, prod, qm) => {
+            const pCn = /^agents?$/i.test(prod) ? '智能体' : prod;
+            return padCjk('删除全部', pCn, '数据') + (qm ? '？' : '');
+          }
+        );
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Help us improve ([^\r\n]{1,40})\.$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Help us improve ([^\r\n]{1,40})\.$/, (_m, p) => padCjk('帮助我们改进', p, '。'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Welcome to ([^\r\n]{1,40})!$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Welcome to ([^\r\n]{1,40})!$/, (_m, p) => padCjk('欢迎使用', p, '！'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Receive product updates, tips, and promotions from Google ([^\r\n]{1,40}) via email\.?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Receive product updates, tips, and promotions from Google ([^\r\n]{1,40}) via email\.?$/, '通过电子邮件接收来自 Google $1 的产品更新、使用技巧与推广资讯。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^When toggled on, ([^\r\n]{1,40}) collects usage data to help Google enhance performance and features\.?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^When toggled on, ([^\r\n]{1,40}) collects usage data to help Google enhance performance and features\.?$/, (_m, p) => padCjk('开启后，', p, '会收集使用数据，帮助 Google 改进性能与功能。'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Uploading ([^\r\n]{1,80}?)(?:\.\.\.|…)?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Uploading ([^\r\n]{1,80}?)(?:\.\.\.|…)?$/, (_m, name) => padCjk('正在上传', name, '……'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Remove context from ([^\r\n]{1,80})$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Remove context from ([^\r\n]{1,80})$/, (_m, s) => padCjk('移除来自', s, '的上下文'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Remove ([^\r\n]{1,80}) from list$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Remove ([^\r\n]{1,80}) from list$/, (_m, s) => padCjk('从列表中移除', s, ''));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^View ([^\r\n]{1,80}) full screen$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^View ([^\r\n]{1,80}) full screen$/, (_m, s) => padCjk('全屏查看', s, ''));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Build with ([^\r\n]{1,40}) Plugins$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Build with ([^\r\n]{1,40}) Plugins$/, (_m, s) => padCjk('使用', s, '插件构建'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Relaunch ([^\r\n]{1,40}) for ([^\r\n]{1,40})$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Relaunch ([^\r\n]{1,40}) for ([^\r\n]{1,40})$/, (_m, app, perm) => padCjk('重新启动', app, '以启用') + padCjk('', perm, ''));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Up (\d+[dhms](?:\s+\d+[dhms])*)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Up (\d+[dhms](?:\s+\d+[dhms])*)$/, (_m, dur) => '已运行 ' + formatDurationCn(dur));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^and (\d+) others?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^and (\d+) others?$/i, '以及其他 $1 项');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Moved ([^\r\n]{1,80}) (up|down)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Moved ([^\r\n]{1,80}) (up|down)$/, (_m, name, dir) => padCjk('已将', name, dir === 'up' ? '上移' : '下移'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Edit (project|workspace) name$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^Edit (project|workspace) name$/i, (_m, k) => '编辑' + (k.toLowerCase() === 'project' ? '项目' : '工作区') + '名称');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [null, (trimmed, text) => {
+      if (/^(.+?)\s*\(write-in\)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^(.+?)\s*\(write-in\)$/, '$1（自行填写）');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^([^\r\n]{1,80})\s+\((Disabled|disabled by admin|excluded by current filter|incompatible with current filter)\)$/.test(trimmed)) {
+        const mSuf = trimmed.match(/^([^\r\n]{1,80})\s+\((Disabled|disabled by admin|excluded by current filter|incompatible with current filter)\)$/);
+        const sufMap = {
+          Disabled: '已禁用',
+          'disabled by admin': '已被管理员禁用',
+          'excluded by current filter': '已被当前筛选条件排除',
+          'incompatible with current filter': '与当前筛选条件不兼容',
+        };
+        const fixed = mSuf[1] + '（' + sufMap[mSuf[2]] + '）';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^([^\r\n,]{1,60}),\s*(Offline|error|setup required)$/.test(trimmed)) {
+        const mSt = trimmed.match(/^([^\r\n,]{1,60}),\s*(Offline|error|setup required)$/);
+        const stMap = { Offline: '离线', error: '出错', 'setup required': '需要配置' };
+        const fixed = mSt[1] + '，' + stMap[mSt[2]];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^([^\r\n]{1,80})\.\s*(Click to retry\.|Hide plan|Show plan|Switch mic(?:rophone)?\.?)$/.test(trimmed)) {
+        const mDot = trimmed.match(/^([^\r\n]{1,80})\.\s*(Click to retry\.|Hide plan|Show plan|Switch mic(?:rophone)?\.?)$/);
+        const tail = mDot[2];
+        const tailCn = tail.startsWith('Click')
+          ? '点击重试。'
+          : (tail === 'Hide plan' ? '隐藏计划' : (tail === 'Show plan' ? '显示计划' : '切换麦克风'));
+        const fixed = mDot[1] + '。' + tailCn;
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^([^\r\n]{1,80})\s+—\s+(Inserts|Toggles):\s*(.+)$/.test(trimmed)) {
+        const mIns = trimmed.match(/^([^\r\n]{1,80})\s+—\s+(Inserts|Toggles):\s*(.+)$/);
+        const fixed = mIns[1] + ' — ' + (mIns[2] === 'Inserts' ? '插入：' : '切换：') + mIns[3];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^([^\r\n]{1,40}) needs ([^\r\n]{1,40}) to use your computer\.?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^([^\r\n]{1,40}) needs ([^\r\n]{1,40}) to use your computer\.?$/, (_m, app, perm) => padCjk('', app, '需要') + padCjk('', perm, '权限才能操控你的电脑。'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^([^\r\n,]{1,40}),\s*voice (\d+) of (\d+)$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^([^\r\n,]{1,40}),\s*voice (\d+) of (\d+)$/i, '$1，第 $2 / $3 个语音');
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -13488,9 +14776,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       return text;
     }
 
-    // 1. O(1) FIFO 缓存命中
+    // 1. O(1) FIFO 缓存命中（写入缓存时已完成去空格归一化，命中直接跳过二次正则）
     if (stringCache.has(trimmed)) {
-      return replaceTrimmed(text, trimmed, stringCache.get(trimmed));
+      return replaceTrimmed(text, trimmed, stringCache.get(trimmed), true);
     }
     if (trimmed.length > MAX_INLINE_MISS_LEN && trimmed.length <= MAX_LONG_MISS_LEN && longMissCache.has(longMissKey(trimmed))) {
       return text;
@@ -13545,6 +14833,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       else if (matchPunc === '?') trailPunc = '？';
       else if (matchPunc === '!') trailPunc = '！';
       else if (matchPunc === ':') trailPunc = '：';
+      else if (matchPunc === '...' || matchPunc === '…') trailPunc = '……';
       else trailPunc = matchPunc;
     }
 
@@ -13642,13 +14931,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
   const MENTION_CATEGORIES = new Set([
     'Rules', '规则',
     'Conversation', '对话',
-    'PDF Document', 'PDF 文档',
-    'MCP Resource', 'MCP 资源',
+    'PDF Document', 'PDF 文档', 'PDF文档',
+    'MCP Resource', 'MCP 资源', 'MCP资源',
     'Browser Page', '浏览器页面',
     'Browser Text', '浏览器文本',
     'Directory', '目录',
-    'Git Commit', 'Git 提交',
-    'Git Diff', 'Git 差异'
+    'Git Commit', 'Git 提交', 'Git提交',
+    'Git Diff', 'Git 差异', 'Git差异'
   ]);
 
   const SWARM_PROTECTED_CLASSES = [
@@ -15044,10 +16333,13 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
 
   // 仅在值发生实际变化时才写入 TextNode.nodeValue，严格遵循 WHATWG DOM §4.10 规范避免同值写入触发无意义 characterData 死循环
   function setTextNodeValueIfChanged(node, val) {
-    if (node.nodeValue !== val) {
-      node.nodeValue = val;
+    const out = __AGY_PACK_AUTOSPACE_COMPACT__ && typeof val === 'string' && val.includes('·')
+      ? compactMiddotSpacing(val)
+      : val;
+    if (node.nodeValue !== out) {
+      node.nodeValue = out;
     }
-    translatedNodes.set(node, val);
+    translatedNodes.set(node, out);
   }
 
   // 首次启动引导页与「帮助改进 Antigravity」复选框（PR #132）：React 把整句切成多段文本与内联标签，
@@ -15093,14 +16385,17 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       return changed;
     }
 
+    // 打包期开启 text-autospace 后省略中英节点边界的手动空格，源码开发态保持上游测试兼容
+    const sp = __AGY_PACK_AUTOSPACE_COMPACT__ ? '' : ' ';
+
     // 2) 「为你优化」正文：… influence what {Antigravity} says.
     if (kids.length === 3 &&
         kids[0].nodeType === Node.TEXT_NODE && kids[1].nodeType === Node.TEXT_NODE && kids[2].nodeType === Node.TEXT_NODE &&
         /^Customize your experience across the agent/.test(kids[0].nodeValue || '') &&
         (kids[1].nodeValue || '').trim() === 'Antigravity') {
-      setTextNodeValueIfChanged(kids[0], '在设置与市场中按你的偏好定制智能体、插件与产品的体验。我们不会向你展示广告，也不会让广告主影响 ');
+      setTextNodeValueIfChanged(kids[0], '在设置与市场中按你的偏好定制智能体、插件与产品的体验。我们不会向你展示广告，也不会让广告主影响' + sp);
       translatedNodes.set(kids[1], kids[1].nodeValue);
-      setTextNodeValueIfChanged(kids[2], ' 的表述。');
+      setTextNodeValueIfChanged(kids[2], sp + '的表述。');
       return true;
     }
 
@@ -15109,7 +16404,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
         (kids[0].nodeValue || '').trim() === 'Antigravity' &&
         /^[\u2019']s agents are powerful/.test((kids[1].nodeValue || '').trim())) {
       translatedNodes.set(kids[0], kids[0].nodeValue);
-      setTextNodeValueIfChanged(kids[1], ' 的智能体能力强大，能帮你比以往更快更好地完成大量工作，但仍请务必核实智能体执行的操作。');
+      setTextNodeValueIfChanged(kids[1], sp + '的智能体能力强大，能帮你比以往更快更好地完成大量工作，但仍请务必核实智能体执行的操作。');
       return true;
     }
 
@@ -15123,9 +16418,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             let k = j + 1;
             while (k < texts.length && !(texts[k].nodeValue || '').trim()) k++;
             if (k < texts.length && (texts[k].nodeValue || '').trim() === '.') {
-              setTextNodeValueIfChanged(texts[i], '订阅新闻通讯、使用技巧以及其他关于 ');
+              setTextNodeValueIfChanged(texts[i], '订阅新闻通讯、使用技巧以及其他关于' + sp);
               translatedNodes.set(texts[j], texts[j].nodeValue);
-              setTextNodeValueIfChanged(texts[k], ' 的通知。');
+              setTextNodeValueIfChanged(texts[k], sp + '的通知。');
               return true;
             }
           }
@@ -15221,6 +16516,21 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     const children = Array.prototype.slice.call(element.childNodes);
     if (tryMcpSearchEmptyTranslation(element)) return true;
     if (trySettingsSearchEmptyTranslation(element)) return true;
+
+    // 个人特化：按键提示“Hold <kbd> to add to Agent”（中间为复合元素节点，无法走单叶文本锚点）
+    const spInline = __AGY_PACK_AUTOSPACE_COMPACT__ ? '' : ' ';
+    if (
+      children.length === 3 &&
+      children[0].nodeType === Node.TEXT_NODE &&
+      children[1].nodeType === Node.ELEMENT_NODE &&
+      children[2].nodeType === Node.TEXT_NODE &&
+      (children[0].nodeValue === 'Hold ' || children[0].nodeValue === '按住 ' || children[0].nodeValue === '按住') &&
+      (children[2].nodeValue === ' to add to Agent' || children[2].nodeValue === ' 以添加到智能体' || children[2].nodeValue === '以添加到智能体')
+    ) {
+      setTextNodeValueIfChanged(children[0], '按住' + spInline);
+      setTextNodeValueIfChanged(children[2], spInline + '以添加到智能体');
+      return true;
+    }
 
     const slots = [];
     for (const child of children) {
@@ -15344,48 +16654,129 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
           }
         }
       }
-      // 兼容 Feed 空态/侧栏按钮 React 三段文本节点：
-      // {"Show all ("}{count}{")"}、{"Show all ("}{count}{" hidden)"}、
-      // {"Reset ("}{count}{" cleared)"} 与 {"Restore "}{count}{" cleared"}
-      // 严格保留中间动态计数文本节点引用不动，仅改写前后固定文本节点
+      // 兼容 Feed 空态/侧栏按钮及折叠列表 React 三段文本节点：
+      // {"Show all (" / "See all (" / "Generation Steps (" / "Show submitted (" / "Show more (" / "Send all (" / "Hide non-admin ("}{count}{")"}、
+      // {"Show all ("}{count}{" hidden)"}、{"Reset ("}{count}{" cleared)"} 与 {"Restore "}{count}{" cleared"}
+      // 严格保留中间动态计数文本节点引用不动，仅改写前后固定文本节点；打包态成对统一为中文全角括号
       if (children.length === 3 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
         const preRaw = children[0].nodeValue || '';
         const midRaw = (children[1].nodeValue || '').trim();
         const postRaw = children[2].nodeValue || '';
         if (/^\d+$/.test(midRaw)) {
-          if ((preRaw === 'Show all (' || preRaw === '显示全部 (') && postRaw === ')') {
-            setTextNodeValueIfChanged(children[0], '显示全部 (');
+          const openP = __AGY_PACK_AUTOSPACE_COMPACT__ ? '（' : ' (';
+          const closeP = __AGY_PACK_AUTOSPACE_COMPACT__ ? '）' : ')';
+          const simpleCountPrefixMap = {
+            'Show all (': '显示全部',
+            '显示全部 (': '显示全部',
+            '显示全部（': '显示全部',
+            'See all (': '查看全部',
+            '查看全部 (': '查看全部',
+            '查看全部（': '查看全部',
+            'Generation Steps (': '生成步骤',
+            '生成步骤 (': '生成步骤',
+            '生成步骤（': '生成步骤',
+            'Show submitted (': '显示已提交',
+            '显示已提交 (': '显示已提交',
+            '显示已提交（': '显示已提交',
+            'Show more (': '显示更多',
+            '显示更多 (': '显示更多',
+            '显示更多（': '显示更多',
+            'Send all (': '全部发送',
+            '全部发送 (': '全部发送',
+            '全部发送（': '全部发送',
+            'Hide non-admin (': '隐藏非管理员',
+            '隐藏非管理员 (': '隐藏非管理员',
+            '隐藏非管理员（': '隐藏非管理员'
+          };
+          if (Object.prototype.hasOwnProperty.call(simpleCountPrefixMap, preRaw) && (postRaw === ')' || postRaw === '）')) {
+            setTextNodeValueIfChanged(children[0], simpleCountPrefixMap[preRaw] + openP);
             translatedNodes.set(children[1], children[1].nodeValue);
-            translatedNodes.set(children[2], ')');
+            setTextNodeValueIfChanged(children[2], closeP);
             return true;
           }
           if (
-            (preRaw === 'Show all (' || preRaw === '显示全部 (') &&
-            (postRaw === ' hidden)' || postRaw === ' 个已隐藏)')
+            (preRaw === 'Show all (' || preRaw === '显示全部 (' || preRaw === '显示全部（') &&
+            (postRaw === ' hidden)' || postRaw === ' 个已隐藏)' || postRaw === '个已隐藏）')
           ) {
-            setTextNodeValueIfChanged(children[0], '显示全部 (');
+            setTextNodeValueIfChanged(children[0], '显示全部' + openP);
             translatedNodes.set(children[1], children[1].nodeValue);
-            setTextNodeValueIfChanged(children[2], ' 个已隐藏)');
+            setTextNodeValueIfChanged(children[2], __AGY_PACK_AUTOSPACE_COMPACT__ ? '个已隐藏）' : ' 个已隐藏)');
             return true;
           }
           if (
-            (preRaw === 'Reset (' || preRaw === '重置 (') &&
-            (postRaw === ' cleared)' || postRaw === ' 项已清除)')
+            (preRaw === 'Reset (' || preRaw === '重置 (' || preRaw === '重置（') &&
+            (postRaw === ' cleared)' || postRaw === ' 项已清除)' || postRaw === '项已清除）')
           ) {
-            setTextNodeValueIfChanged(children[0], '重置 (');
+            setTextNodeValueIfChanged(children[0], '重置' + openP);
             translatedNodes.set(children[1], children[1].nodeValue);
-            setTextNodeValueIfChanged(children[2], ' 项已清除)');
+            setTextNodeValueIfChanged(children[2], __AGY_PACK_AUTOSPACE_COMPACT__ ? '项已清除）' : ' 项已清除)');
             return true;
           }
           if (
-            (preRaw === 'Restore ' || preRaw === '恢复已清除的 ') &&
-            (postRaw === ' cleared' || postRaw === ' 项')
+            (preRaw === 'Restore ' || preRaw === '恢复已清除的 ' || preRaw === '恢复已清除的') &&
+            (postRaw === ' cleared' || postRaw === ' 项' || postRaw === '项')
           ) {
-            setTextNodeValueIfChanged(children[0], '恢复已清除的 ');
+            setTextNodeValueIfChanged(children[0], __AGY_PACK_AUTOSPACE_COMPACT__ ? '恢复已清除的' : '恢复已清除的 ');
             translatedNodes.set(children[1], children[1].nodeValue);
-            setTextNodeValueIfChanged(children[2], ' 项');
+            setTextNodeValueIfChanged(children[2], __AGY_PACK_AUTOSPACE_COMPACT__ ? '项' : ' 项');
             return true;
           }
+        }
+        // 兼容 React 三段计数文本节点：{count}{" question"}{""|"s"}、{count}{" result"}{""|"s"}、{count}{" "}{"text resource(s)"}
+        const c0 = (children[0].nodeValue || '').trim();
+        const c1 = children[1].nodeValue || '';
+        const c2 = children[2].nodeValue || '';
+        if (/^\d+$/.test(c0)) {
+          if ((c1 === ' question' || c1 === ' 个问题' || c1 === '个问题') && (c2 === '' || c2 === 's')) {
+            translatedNodes.set(children[0], children[0].nodeValue);
+            setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '个问题' : ' 个问题');
+            setTextNodeValueIfChanged(children[2], '');
+            return true;
+          }
+          if ((c1 === ' result' || c1 === ' 条结果' || c1 === '条结果') && (c2 === '' || c2 === 's')) {
+            translatedNodes.set(children[0], children[0].nodeValue);
+            setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '条结果' : ' 条结果');
+            setTextNodeValueIfChanged(children[2], '');
+            return true;
+          }
+          if ((c1 === ' ' || c1 === '') && (c2 === 'text resource' || c2 === 'text resources' || c2 === '个文本资源')) {
+            translatedNodes.set(children[0], children[0].nodeValue);
+            setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '' : ' ');
+            setTextNodeValueIfChanged(children[2], '个文本资源');
+            return true;
+          }
+        }
+      }
+      // 兼容 React 两段计数文本节点：{count}{" subagents"}（子智能体调用步骤条）
+      if (children.length === 2 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const n0 = (children[0].nodeValue || '').trim();
+        const n1 = children[1].nodeValue || '';
+        if (/^\d+$/.test(n0) && (n1 === ' subagents' || n1 === ' subagent' || n1 === ' 个子智能体' || n1 === '个子智能体')) {
+          translatedNodes.set(children[0], children[0].nodeValue);
+          setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '个子智能体' : ' 个子智能体');
+          return true;
+        }
+      }
+      // 兼容侧栏子智能体计数五段文本节点：{"("}{count}{" subagent"}{""|"s"}{")"}
+      if (children.length === 5 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const s0 = children[0].nodeValue || '';
+        const s1 = (children[1].nodeValue || '').trim();
+        const s2 = children[2].nodeValue || '';
+        const s3 = children[3].nodeValue || '';
+        const s4 = children[4].nodeValue || '';
+        if (
+          (s0 === '(' || s0 === '（') &&
+          /^\d+$/.test(s1) &&
+          (s2 === ' subagent' || s2 === ' 个子智能体' || s2 === '个子智能体') &&
+          (s3 === '' || s3 === 's') &&
+          (s4 === ')' || s4 === '）')
+        ) {
+          setTextNodeValueIfChanged(children[0], '（');
+          translatedNodes.set(children[1], children[1].nodeValue);
+          setTextNodeValueIfChanged(children[2], __AGY_PACK_AUTOSPACE_COMPACT__ ? '个子智能体' : ' 个子智能体');
+          setTextNodeValueIfChanged(children[3], '');
+          setTextNodeValueIfChanged(children[4], '）');
+          return true;
         }
       }
       // 兼容远程会话搜索空态 React 四段文本节点：
@@ -15503,19 +16894,19 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
           (
             t2 === ': it can reach your messages, files or the web.' ||
             t2 === ': it can reach your messages, files, or the web.' ||
-            t2 === '——它可访问您的消息、文件或网络。'
+            t2 === '——它可访问你的消息、文件或网络。'
           )
         ) {
           setTextNodeValueIfChanged(children[0], '不支持设置“始终允许”：');
           translatedNodes.set(children[1], t1);
-          setTextNodeValueIfChanged(children[2], '——它可访问您的消息、文件或网络。');
+          setTextNodeValueIfChanged(children[2], '——它可访问你的消息、文件或网络。');
           return true;
         }
         if (
-          (t0 === "You're in control — the agent has stopped. Finish in " || t0 === '由您接管中——智能体已停止。请在以下应用中完成操作：') &&
+          (t0 === "You're in control — the agent has stopped. Finish in " || t0 === '由你接管中——智能体已停止。请在以下应用中完成操作：') &&
           (t2 === ', then message the agent if you want it to continue.' || t2 === '，如需智能体继续执行请再发消息。')
         ) {
-          setTextNodeValueIfChanged(children[0], '由您接管中——智能体已停止。请在以下应用中完成操作：');
+          setTextNodeValueIfChanged(children[0], '由你接管中——智能体已停止。请在以下应用中完成操作：');
           if (t1.trim() === 'the app') {
             setTextNodeValueIfChanged(children[1], '该应用');
           } else {
@@ -15547,12 +16938,12 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
           return true;
         }
         if (
-          (t0 === 'You have ' || t0 === '您拥有 ' || t0 === '您拥有') &&
+          (t0 === 'You have ' || t0 === '你拥有 ' || t0 === '你拥有') &&
           (t2.trim() === '— use it now to restore 100%.' || t2 === '——立即使用以恢复至 100%。')
         ) {
           const itemTrim = t1.trim();
           const itemCn = itemTrim === 'a banked reset' ? '1 次备用重置' : translateString(itemTrim);
-          setTextNodeValueIfChanged(children[0], /^[\u4e00-\u9fff]/.test(itemCn) ? '您拥有' : '您拥有 ');
+          setTextNodeValueIfChanged(children[0], /^[\u4e00-\u9fff]/.test(itemCn) ? '你拥有' : '你拥有 ');
           setTextNodeValueIfChanged(children[1], itemCn);
           setTextNodeValueIfChanged(children[2], '——立即使用以恢复至 100%。');
           return true;
@@ -15584,26 +16975,26 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
         const b2 = children[2].nodeValue || '';
         const b3 = children[3].nodeValue || '';
         if (
-          (b0 === 'You have ' || b0 === '您拥有 ' || b0 === '您拥有') &&
+          (b0 === 'You have ' || b0 === '你拥有 ' || b0 === '你拥有') &&
           (b3 === '— use it now to restore 100%.' || b3 === '——立即使用以恢复至 100%。')
         ) {
           const itemTrim = b1.trim();
           const itemCn = itemTrim === 'a banked reset' ? '1 次备用重置' : translateString(itemTrim);
-          setTextNodeValueIfChanged(children[0], /^[\u4e00-\u9fff]/.test(itemCn) ? '您拥有' : '您拥有 ');
+          setTextNodeValueIfChanged(children[0], /^[\u4e00-\u9fff]/.test(itemCn) ? '你拥有' : '你拥有 ');
           setTextNodeValueIfChanged(children[1], itemCn);
           setTextNodeValueIfChanged(children[2], '');
           setTextNodeValueIfChanged(children[3], '——立即使用以恢复至 100%。');
           return true;
         }
         if (
-          (b0 === "You're in control — the agent has stopped. Finish in" || b0 === 'You’re in control — the agent has stopped. Finish in' || b0 === '由您接管中——智能体已停止。请在' || b0 === '由您接管中——智能体已停止。请在 ') &&
+          (b0 === "You're in control — the agent has stopped. Finish in" || b0 === 'You’re in control — the agent has stopped. Finish in' || b0 === '由你接管中——智能体已停止。请在' || b0 === '由你接管中——智能体已停止。请在 ') &&
           (b1 === ' ' || b1 === '') &&
           b2.trim() &&
           (b3 === ', then message the agent if you want it to continue.' || b3 === '中完成操作，如需智能体继续执行请再发消息。' || b3 === ' 中完成操作，如需智能体继续执行请再发消息。')
         ) {
           const appTrim = b2.trim();
           const isGenericApp = appTrim === 'the app' || appTrim === '该应用';
-          setTextNodeValueIfChanged(children[0], isGenericApp ? '由您接管中——智能体已停止。请在' : '由您接管中——智能体已停止。请在 ');
+          setTextNodeValueIfChanged(children[0], isGenericApp ? '由你接管中——智能体已停止。请在' : '由你接管中——智能体已停止。请在 ');
           setTextNodeValueIfChanged(children[1], '');
           if (isGenericApp) {
             setTextNodeValueIfChanged(children[2], '该应用');
@@ -15676,6 +17067,41 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
           return true;
         }
       }
+      // 个人特化：双段与三段纯文本节点（MCP 应用加载 Loading <title>、附件压缩 Zipping <name>…、分组全选 Select all in <title>）
+      if (children.length === 2 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const z0 = children[0].nodeValue || '';
+        const z1 = (children[1].nodeValue || '').trim();
+        if (z1) {
+          if (
+            (z0 === 'Loading ' || z0 === '正在加载 ' || z0 === '正在加载') &&
+            element.closest && element.closest('[data-testid="mcp-app-pane-loading"]')
+          ) {
+            setTextNodeValueIfChanged(children[0], '正在加载' + spInline);
+            translatedNodes.set(children[1], children[1].nodeValue);
+            return true;
+          }
+          if (z0 === 'Select all in ' || z0 === '全选 ' || z0 === '全选') {
+            setTextNodeValueIfChanged(children[0], '全选' + spInline);
+            translatedNodes.set(children[1], children[1].nodeValue);
+            return true;
+          }
+        }
+      }
+      if (children.length === 3 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
+        const z0 = children[0].nodeValue || '';
+        const z1 = (children[1].nodeValue || '').trim();
+        const z2 = children[2].nodeValue || '';
+        if (
+          z1 &&
+          (z0 === 'Zipping ' || z0 === '正在打包 ' || z0 === '正在打包') &&
+          (z2 === '…' || z2 === '...' || z2 === '……')
+        ) {
+          setTextNodeValueIfChanged(children[0], '正在打包' + spInline);
+          translatedNodes.set(children[1], children[1].nodeValue);
+          setTextNodeValueIfChanged(children[2], '……');
+          return true;
+        }
+      }
       // 4) v2.38.0 七段 TextNode：Delete All {agents} Data? 确认弹窗正文
       if (children.length === 7 && children.every(c => c.nodeType === Node.TEXT_NODE)) {
         const d0 = children[0].nodeValue || '';
@@ -15683,9 +17109,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
         const d4 = children[4].nodeValue || '';
         const d6 = children[6].nodeValue || '';
         if (
-          (d0 === 'This permanently deletes all of your ' || d0 === '此操作将永久删除您的所有') &&
+          (d0 === 'This permanently deletes all of your ' || d0 === '此操作将永久删除你的所有') &&
           (d2.startsWith(' conversations, projects, scheduled tasks') || d2.startsWith('对话、项目、定时任务')) &&
-          (d4.includes('Data in the desktop app and your Google account') || d4.includes('桌面应用和您的 Google 账户中的数据'))
+          (d4.includes('Data in the desktop app and your Google account') || d4.includes('桌面应用和你的 Google 账号中的数据'))
         ) {
           const aMap = {
             'remote agents': '远程智能体',
@@ -15694,11 +17120,11 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             'cloud agents': '云端智能体',
           };
           const mapAgent = (raw) => aMap[raw.trim().toLowerCase()] || translateString(raw.trim());
-          setTextNodeValueIfChanged(children[0], '此操作将永久删除您的所有');
+          setTextNodeValueIfChanged(children[0], '此操作将永久删除你的所有');
           setTextNodeValueIfChanged(children[1], mapAgent(children[1].nodeValue || ''));
           setTextNodeValueIfChanged(children[2], '对话、项目、定时任务、已连接插件和设置，并停止所有正在运行的');
           setTextNodeValueIfChanged(children[3], mapAgent(children[3].nodeValue || ''));
-          setTextNodeValueIfChanged(children[4], '。此操作无法撤销。桌面应用和您的 Google 账户中的数据不受影响，之后您仍可继续使用');
+          setTextNodeValueIfChanged(children[4], '。此操作无法撤销。桌面应用和你的 Google 账号中的数据不受影响，之后你仍可继续使用');
           setTextNodeValueIfChanged(children[5], mapAgent(children[5].nodeValue || ''));
           setTextNodeValueIfChanged(children[6], d6.includes('afterwards') || d6 === '。' ? '。' : d6);
           return true;
@@ -15871,13 +17297,17 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     if (translatedNodes.get(node) === original) return;
     if (tryMcpSearchEmptyTranslation(node.parentElement)) return;
     const trimmed = original.trim();
-    const translated = (trimmed === 'New' && isSwarmUnreadDividerTextNode(node))
+    let translated = (trimmed === 'New' && isSwarmUnreadDividerTextNode(node))
       ? replaceTrimmed(original, trimmed, '新消息')
       : (trimmed === 'New' && isNewBadgeTextNode(node))
         ? replaceTrimmed(original, trimmed, '新')
         : (trimmed === 'Free' && isContextUsagePanelTextNode(node))
           ? replaceTrimmed(original, trimmed, '剩余')
           : translateString(original);
+    // 打包态统一清除非保护区 UI 文本节点中全角间隔号 · 两侧的半角空格（含独立 " · " 节点、首尾残留空格与未译 UI 标签）
+    if (__AGY_PACK_AUTOSPACE_COMPACT__ && translated && translated.includes('·')) {
+      translated = compactMiddotSpacing(translated);
+    }
     if (original !== translated) {
       node.nodeValue = translated;
       translatedNodes.set(node, translated);
@@ -16259,6 +17689,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     let translated = translateString(original);
     if (translated === original && attrName === 'aria-label') {
       translated = translateAriaActionLabel(original);
+    }
+    if (__AGY_PACK_AUTOSPACE_COMPACT__ && translated && translated.includes('·')) {
+      translated = compactMiddotSpacing(translated);
     }
     if (original !== translated) {
       el.setAttribute(attrName, translated);
