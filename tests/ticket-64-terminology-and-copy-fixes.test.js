@@ -40,13 +40,13 @@ function check(desc, actual, expected) {
 }
 
 // 1. 明确误译、品牌名与中文弯引号修正
-check('语音通话摘要 Summarizing call… 修正', translateString('Summarizing call…'), '正在总结通话内容…');
+check('语音通话摘要 Summarizing call… 修正', translateString('Summarizing call…'), '正在总结通话内容……');
 check('孤立“制品”修正为“产物”', translateString('Failed to upload HTML artifact to Drive'), '将 HTML 产物上传到云端硬盘失败');
 check('Google DeepMind 保持品牌原名', translateString('Google DeepMind'), 'Google DeepMind');
 check(
   '斜杠命令推荐示例改用中文弯引号',
   translateString('To recommend a slash command, suggest it clearly in your response (e.g., "You can use the `/goal` command to...").'),
-  '如需推荐斜杠命令，请在回复中明确建议（例如：“您可以使用 `/goal` 命令来...”）。'
+  '如需推荐斜杠命令，请在回复中明确建议（例如：“你可以使用 `/goal` 命令来……”）。'
 );
 
 // 2. Artifacts 统一为“产物”
@@ -64,19 +64,19 @@ check(
   '已编辑 3 个产物'
 );
 
-// 3. Account 统一为“账户”
-check('Account 主词条', translateString('Account'), '账户');
-check('Switch Account', translateString('Switch Account'), '切换账户');
-check('Sign in with Google', translateString('Sign in with Google'), '使用 Google 账户登录');
+// 3. Account 统一为“账号”
+check('Account 主词条', translateString('Account'), '账号');
+check('Switch Account', translateString('Switch Account'), '切换账号');
+check('Sign in with Google', translateString('Sign in with Google'), '使用 Google 账号登录');
 check(
-  '动态遥测说明（账户）',
+  '动态遥测说明（账号）',
   translateString('Telemetry is turned off for your account. This means Antigravity does not collect any of your prompts, content, or model responses, but will still collect general usage patterns (e.g., feature adoption, active user counts).'),
-  '您的账户已关闭遥测功能。这意味着 Antigravity 不会收集您的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用率、活跃用户数）。'
+  '你的账号已关闭遥测功能。这意味着 Antigravity 不会收集你的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用率、活跃用户数）。'
 );
 check(
-  'localize.js 组织登录弹窗前后统一为“账户”',
-  localizeSource.includes('仅当您刚刚在此窗口中选择使用组织账户登录时才继续。') &&
-    !localizeSource.includes('选择使用组织账号登录'),
+  'localize.js 组织登录弹窗前后统一为“账号”',
+  localizeSource.includes('仅当你刚刚在此窗口中选择使用组织账号登录时才继续。') &&
+    !localizeSource.includes('选择使用组织账户登录'),
   true
 );
 
@@ -84,7 +84,7 @@ check(
 check('Standard sandbox', translateString('Standard sandbox'), '标准沙盒');
 check('Run (unsandboxed)', translateString('Run (unsandboxed)'), '运行（非沙盒）');
 check('Sandbox Allow Network', translateString('Sandbox Allow Network'), '沙盒允许网络');
-check('Script Jail 保持原译', translateString('Script Jail'), '脚本安全沙箱');
+check('Script Jail 统一为脚本安全沙盒', translateString('Script Jail'), '脚本安全沙盒');
 
 // 5. 全库防回退守卫断言
 const entries = Object.entries(dictionary);
@@ -94,8 +94,8 @@ check(
   0
 );
 check(
-  '词典不再残留“账号”',
-  entries.filter(([, v]) => v.includes('账号')).length,
+  '词典不再残留“账户”',
+  entries.filter(([, v]) => v.includes('账户')).length,
   0
 );
 check(

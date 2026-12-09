@@ -91,10 +91,10 @@ for (const [src, expected] of curatedEntries) {
 }
 
 // 2. Connecting to language server 夹生修复 + 常规远端主机仍可匹配
-check('Connecting to language server... 不再夹生', translateString('Connecting to language server...'), '正在连接语言服务器...');
-check('Connecting to language server… 不再夹生', translateString('Connecting to language server…'), '正在连接语言服务器…');
-check('Connecting to Language Server... 大小写一致', translateString('Connecting to Language Server...'), '正在连接语言服务器...');
-check('Connecting to dev-box... 常规主机规则不受影响', translateString('Connecting to dev-box...'), '正在连接到 dev-box…');
+check('Connecting to language server... 不再夹生', translateString('Connecting to language server...'), '正在连接语言服务器……');
+check('Connecting to language server… 不再夹生', translateString('Connecting to language server…'), '正在连接语言服务器……');
+check('Connecting to Language Server... 大小写一致', translateString('Connecting to Language Server...'), '正在连接语言服务器……');
+check('Connecting to dev-box... 常规主机规则不受影响', translateString('Connecting to dev-box...'), '正在连接到 dev-box……');
 
 // 3. PR #103 Turbo 权限档位统一为“无限制 / 无限制模式”
 check('Turbo 权限短名', translateString('Turbo'), '无限制');
@@ -103,7 +103,7 @@ check('Learn more about Turbo mode', translateString('Learn more about Turbo mod
 check(
   'When Turbo mode is on 浏览器截图提示统一',
   translateString("When Turbo mode is on, the agent will automatically capture screenshots in the Browser without explicit user input. You can toggle this setting in Antigravity's settings."),
-  '开启无限制模式后，智能体无需显式确认即可在浏览器中自动截取屏幕截图。您可以在 Antigravity 设置中切换此选项。'
+  '开启无限制模式后，智能体无需显式确认即可在浏览器中自动截取屏幕截图。你可以在 Antigravity 设置中切换此选项。'
 );
 check(
   '权限选择器动态正则 current: Turbo',
@@ -125,12 +125,12 @@ check(
 check(
   'You have hit < 1 minute 无多余空格',
   translateString('You have hit your 5-hour limit, it refreshes in < 1 minute.'),
-  '您已达到 5 小时限额，将在不到 1 分钟后刷新。'
+  '你已达到 5 小时限额，将在不到 1 分钟后刷新。'
 );
 check(
   'You have used 逗号连接与多单位时长无逗号残留',
   translateString('You have used some of your weekly limit, it will fully refresh in 4 days, 12 hours.'),
-  '您已使用了部分每周限额。它将在以下时间后完全刷新：4 天 12 小时'
+  '你已使用了部分每周限额。它将在以下时间后完全刷新：4 天 12 小时'
 );
 
 // 5. 注入产物起止标记唯一性与纯 LF 校验

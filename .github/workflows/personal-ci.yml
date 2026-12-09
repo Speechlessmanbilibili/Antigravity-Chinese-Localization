@@ -1,0 +1,48 @@
+name: Personal Branch CI
+
+on:
+  push:
+    branches:
+      - personal/zh-polish
+  pull_request:
+    branches:
+      - personal/zh-polish
+  workflow_dispatch:
+
+concurrency:
+  group: personal-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-personal:
+    # 仅在个人 Fork 仓库运行，防止误推到上游仓库时触发
+    if: github.repository != 'antigravity-cn-community/Antigravity-Chinese-Localization'
+    name: Pack & Verify Personal (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      - name: Pack personal slim app.asar.ready
+        run: npm run pack:personal
+
+      - name: Check injection & localize syntax
+        run: node tests/check-injection-syntax.js
+
+      - name: Verify personal app.asar.ready parity & syntax
+        run: node tests/verify-ready-asar.js
+
+      - name: Run full TDD test suite
+        run: npm test
+
+      - name: Verify pure zh-CN i18n corpus export
+        run: npm run export:i18n

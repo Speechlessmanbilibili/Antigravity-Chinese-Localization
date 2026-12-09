@@ -47,7 +47,7 @@ const staticCases = [
   ['(tell the agent what to do instead)', '（告诉智能体改为执行什么操作）'],
   ['Allow the browser agent to download a file?', '是否允许浏览器智能体下载文件？'],
   ['Requires manual confirmation.', '需要人工确认。'],
-  ['Requesting a one-time administrator (UAC) elevation', '正在请求一次性管理员 (UAC) 权限提升'],
+  ['Requesting a one-time administrator (UAC) elevation', '正在请求一次性管理员（UAC）权限提升'],
 ];
 for (const [en, zh] of staticCases) {
   check(`静态权限选项: ${en}`, translateString(en), zh);
@@ -63,7 +63,7 @@ const dynamicCases = [
   ['Yes, always allow downloads from github.com', '是，始终允许从 github.com 下载'],
   ['Yes, allow example.com in this conversation', '是，在当前对话中允许 example.com'],
   ['Yes, always allow example.com', '是，始终允许 example.com'],
-  ['Conflicts with your configured Ask permission: command(rm)', '与您配置的询问权限冲突：command(rm)'],
+  ['Conflicts with your configured Ask permission: command(rm)', '与你配置的询问权限冲突：command(rm)'],
   ['Requires manual confirmation: destructive shell rule', '需要人工确认：destructive shell rule'],
   ['Save rule to always allow running this command?', '保存规则以始终允许运行此命令？'],
   ['Save rule to always allow running this command outside the sandbox?', '保存规则以始终允许在沙盒外运行此命令？'],
