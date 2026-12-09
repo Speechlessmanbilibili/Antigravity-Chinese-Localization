@@ -187,6 +187,9 @@ check('全前端补漏：终端与资源步骤前缀', [translatePacked('Reading
 check('全前端补漏：文件变更与行变更统计', [translatePacked('3 Files With Changes'), translatePacked('12 lines added, 4 lines removed')], ['3个已更改文件', '新增12行，删除4行']);
 check('全前端补漏：状态尾注 (disabled by admin)', translatePacked('GitHub MCP (disabled by admin)'), 'GitHub MCP（已被管理员禁用）');
 check('全前端补漏：高频按钮与加载提示', [translatePacked('Add env secret'), translatePacked('Browse Connectors'), translatePacked('Checking...')], ['添加环境变量机密', '浏览连接器', '正在检查……']);
+check('全前端补漏：智能体通信标题 Message from Parent Agent 与动态角色', [translatePacked('Message from Parent Agent'), translatePacked('Message from 本次改动全面审查员'), translatePacked('Message from @worker-1'), translatePacked('Message from Designer (image-generator)')], ['来自父智能体的消息', '来自本次改动全面审查员的消息', '来自 @worker-1的消息', '来自Designer（图像生成器）的消息']);
+check('全前端补漏：子智能体中断与拒绝步骤标题', [translatePacked('Interrupted 本次改动全面审查员'), translatePacked('Rejected Browser Use')], ['已中断 本次改动全面审查员', '已拒绝 浏览器操作']);
+check('全前端补漏：v2.39.0 新增文案与动态规则', [translatePacked('Available plans'), translatePacked('Enlarged media: demo.png'), translatePacked('No automations match “daily”.'), translatePacked('Generating with Gemini 🍌')], ['可用方案', '放大后的媒体：demo.png', '未找到与“daily”匹配的自动化。', '正在使用Gemini生成 🍌']);
 
 // 3b. 打包态 DOM 节点级全角间隔号去空格（独立 " · " / 首尾残留 / 未译 UI 标签，且跳过受保护代码区）
 const mkDomText = (v) => ({ nodeType: 3, nodeValue: v, parentElement: null });

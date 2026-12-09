@@ -6336,7 +6336,22 @@ const dictionary = {
     "Current parameter:": "当前参数：",
     "Current parameter: ": "当前参数：",
     "Invalid embed:": "无效的嵌入内容：",
-    "Invalid embed: ": "无效的嵌入内容："
+    "Invalid embed: ": "无效的嵌入内容：",
+    "Message from Parent Agent": "来自父智能体的消息",
+    "Message from System": "来自系统的消息",
+    "Message from Subagent": "来自子智能体的消息",
+    "Message from Coordinator": "来自协调器的消息",
+    "Message from Background Task": "来自后台任务的消息",
+    "Message from Timer": "来自定时器的消息",
+    "Message from Browser Use": "来自浏览器操作的消息",
+    "Message from (image-generator)": "来自图像生成器的消息",
+    "Available plans": "可用方案",
+    "Enlarged media": "放大后的媒体",
+    "Please verify your account to continue using Antigravity.": "请验证你的账号以继续使用 Antigravity。",
+    "Use enterprise SSO": "使用企业 SSO",
+    "Workforce Identity Federation URL": "员工身份联合 URL",
+    "Secondary action": "次要操作",
+    "not available, opens in your browser": "不可用，将在你的浏览器中打开"
 };
 
 const coreWords = {
