@@ -272,6 +272,124 @@ const splitTextResSpan = mkDomEl('SPAN', [mkDomText('2'), mkDomText(' '), mkDomT
 translatePackedNode(splitTextResSpan);
 check('打包态 DOM 三段计数：2 text resources', splitTextResSpan.childNodes.map((n) => n.nodeValue).join(''), '2个文本资源');
 
+// 3c-2. 用户消息气泡受保护区内的官方评论胶囊（Commented on: + 1 Comment）与审批继续气泡（Proceeded with + Learning Proposal）
+const mkRichEl = (tagName, kids = [], attrs = {}, classes = []) => {
+  const classSet = new Set(classes);
+  const el = {
+    nodeType: 1,
+    tagName,
+    childNodes: kids,
+    firstChild: kids[0] || null,
+    parentElement: null,
+    nextElementSibling: null,
+    previousElementSibling: null,
+    childElementCount: kids.filter((c) => c.nodeType === 1).length,
+    className: classes.join(' '),
+    classList: { contains: (c) => classSet.has(c) },
+    getAttribute: (k) => (Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null),
+    hasAttribute: (k) => Object.prototype.hasOwnProperty.call(attrs, k),
+    setAttribute: (k, v) => { attrs[k] = v; },
+    matches(sel) {
+      return sel.split(',').map((s) => s.trim()).some((part) => {
+        if (!part) return false;
+        let rest = part;
+        const tagM = rest.match(/^([a-zA-Z0-9_-]+)/);
+        if (tagM) {
+          if (el.tagName.toUpperCase() !== tagM[1].toUpperCase()) return false;
+          rest = rest.slice(tagM[1].length);
+        }
+        const clsMatches = [...rest.matchAll(/\.([a-zA-Z0-9_-]+)/g)];
+        for (const cm of clsMatches) {
+          if (!classSet.has(cm[1])) return false;
+        }
+        const attrMatches = [...rest.matchAll(/\[([^\]=]+)(?:="([^"]*)")?\]/g)];
+        for (const am of attrMatches) {
+          if (!el.hasAttribute(am[1])) return false;
+          if (am[2] !== undefined && el.getAttribute(am[1]) !== am[2]) return false;
+        }
+        return true;
+      });
+    },
+    closest(sel) {
+      let cur = el;
+      while (cur) {
+        if (cur.matches && cur.matches(sel)) return cur;
+        cur = cur.parentElement;
+      }
+      return null;
+    },
+    contains(target) {
+      let cur = target;
+      while (cur) {
+        if (cur === el) return true;
+        cur = cur.parentElement;
+      }
+      return false;
+    },
+  };
+  let prevEl = null;
+  kids.forEach((c) => {
+    c.parentElement = el;
+    if (c.nodeType === 1) {
+      c.previousElementSibling = prevEl;
+      if (prevEl) prevEl.nextElementSibling = c;
+      prevEl = c;
+    }
+  });
+  return el;
+};
+
+// 场景 A：user-message-content 内的 Commented on: + 1 Comment 胶囊（整体挂载穿透）与用户手打正文隔离
+const commentedOnT0 = mkDomText('Commented on:');
+const commentedOnT1 = mkDomText(' ');
+const commentedOnSpan = mkRichEl('SPAN', [commentedOnT0, commentedOnT1], {}, ['text-secondary-foreground']);
+const commentCountText = mkDomText('1 Comment');
+const commentCountSpan = mkRichEl('SPAN', [commentCountText], { 'data-testid': 'comment-pill-count', 'data-count': '1' });
+const commentPillBtn = mkRichEl('BUTTON', [commentCountSpan], { 'data-testid': 'comment-pill', 'data-count': '1', 'data-quotable-inline': 'true' });
+const commentRowDiv = mkRichEl('DIV', [commentedOnSpan, commentPillBtn], {}, ['flex', 'items-center', 'gap-2']);
+const userTypedFakeComment = mkDomText('Commented on: 1 Comment');
+const userTypedSpan = mkRichEl('SPAN', [userTypedFakeComment]);
+const userTypedAlone = mkDomText('Commented on:');
+const userTypedAloneSpan = mkRichEl('SPAN', [userTypedAlone]);
+const userMsgContentDiv = mkRichEl('DIV', [commentRowDiv, userTypedSpan, userTypedAloneSpan], { 'data-testid': 'user-message-content' });
+const userBubbleDiv = mkRichEl('DIV', [userMsgContentDiv], { 'data-testid': 'user-message-bubble' }, ['agy-user-bubble']);
+const userStepDiv = mkRichEl('DIV', [userBubbleDiv], { 'data-testid': 'user-input-step' }, ['group/user-input-step']);
+translatePackedNode(userStepDiv);
+check('用户消息气泡评论标签穿透：Commented on:', commentedOnT0.nodeValue, '已评论：');
+check('用户消息气泡评论胶囊穿透：1 Comment', commentCountText.nodeValue, '1条评论');
+check('用户手打正文严格隔离：Commented on: 1 Comment', userTypedFakeComment.nodeValue, 'Commented on: 1 Comment');
+check('用户手打孤立标签严格隔离：Commented on:', userTypedAlone.nodeValue, 'Commented on:');
+
+// 场景 B：审批继续气泡（Ctd）Proceeded with + 内置产物 Learning Proposal 与工作区普通文件 README.md 隔离
+const proceededText = mkDomText('Proceeded with');
+const proceededSpan = mkRichEl('SPAN', [proceededText]);
+const artifactTitleText = mkDomText('Learning Proposal');
+const artifactInnerSpan = mkRichEl('SPAN', [artifactTitleText]);
+const artifactWrapSpan = mkRichEl('SPAN', [artifactInnerSpan]);
+const artifactPillBtn = mkRichEl(
+  'BUTTON',
+  [artifactWrapSpan],
+  { 'data-uri': 'file:///C:/Users/speec/.gemini/antigravity/brain/027a5734/learning_proposal.md', 'data-quotable-inline': 'true' }
+);
+const normalFileText = mkDomText('Implementation Plan');
+const normalFileInnerSpan = mkRichEl('SPAN', [normalFileText]);
+const normalFilePillBtn = mkRichEl(
+  'BUTTON',
+  [normalFileInnerSpan],
+  { 'data-uri': 'file:///D:/Projects/demo/implementation_plan.md', 'data-quotable-inline': 'true' }
+);
+const ctdRowDiv = mkRichEl('DIV', [mkRichEl('SVG'), proceededSpan, artifactPillBtn, normalFilePillBtn], {}, ['flex']);
+const ctdBubbleDiv = mkRichEl('DIV', [ctdRowDiv], {}, ['agy-user-bubble']);
+const ctdStepDiv = mkRichEl('DIV', [ctdBubbleDiv], { 'data-testid': 'user-input-step' }, ['group/user-input-step']);
+translatePackedNode(ctdStepDiv);
+check('审批继续气泡穿透：Proceeded with', proceededText.nodeValue, '已继续处理');
+check('审批继续内置产物胶囊穿透：Learning Proposal', artifactTitleText.nodeValue, '学习提案');
+check('审批继续普通工作区文件严格隔离', normalFileText.nodeValue, 'Implementation Plan');
+check('评论弹窗新增词条：Edit comment', translatePacked('Edit comment'), '编辑评论');
+check('评论弹窗新增词条：Add Comment', translatePacked('Add Comment'), '添加评论');
+check('内置产物新增词条：Learning Proposal', translatePacked('Learning Proposal'), '学习提案');
+check('内置产物新增词条：Scratchpad', translatePacked('Scratchpad'), '草稿本');
+
 // 3d. 主进程 hudAgents 间隔号打包期去空格（Windows 本地包无此文件，直接对纯函数断言）
 const hudSample = "text: `${(0, overlay_1.overlayDisplayName)(label)} · ${app || '正在启动'} · ${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,";
 check(

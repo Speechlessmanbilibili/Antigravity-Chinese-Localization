@@ -1703,7 +1703,7 @@ const dictionary = {
     "Review tab": "评审标签页",
     "Terminal tab": "终端标签页",
     "Resolve Merge": "解决合并",
-    "Add comment": "添加注释",
+    "Add comment": "添加评论",
     "Open in Remote Control": "在远程控制中打开",
     "Continue your work from another device with Remote Control. Scan the QR code or open the link below.": "借助远程控制从另一台设备继续工作。请扫描下方二维码或打开下方链接。",
     "Continue your work from another device with Remote Control. Scan the QR code or open the link below": "借助远程控制从另一台设备继续工作。请扫描下方二维码或打开下方链接",
@@ -6351,7 +6351,11 @@ const dictionary = {
     "Use enterprise SSO": "使用企业 SSO",
     "Workforce Identity Federation URL": "员工身份联合 URL",
     "Secondary action": "次要操作",
-    "not available, opens in your browser": "不可用，将在你的浏览器中打开"
+    "not available, opens in your browser": "不可用，将在你的浏览器中打开",
+    "Edit comment": "编辑评论",
+    "Add Comment": "添加评论",
+    "Learning Proposal": "学习提案",
+    "Scratchpad": "草稿本"
 };
 
 const coreWords = {
