@@ -7710,7 +7710,22 @@ if (!isRemoteWindow) {
     "Current parameter:": "当前参数：",
     "Current parameter: ": "当前参数：",
     "Invalid embed:": "无效的嵌入内容：",
-    "Invalid embed: ": "无效的嵌入内容："
+    "Invalid embed: ": "无效的嵌入内容：",
+    "Message from Parent Agent": "来自父智能体的消息",
+    "Message from System": "来自系统的消息",
+    "Message from Subagent": "来自子智能体的消息",
+    "Message from Coordinator": "来自协调器的消息",
+    "Message from Background Task": "来自后台任务的消息",
+    "Message from Timer": "来自定时器的消息",
+    "Message from Browser Use": "来自浏览器操作的消息",
+    "Message from (image-generator)": "来自图像生成器的消息",
+    "Available plans": "可用方案",
+    "Enlarged media": "放大后的媒体",
+    "Please verify your account to continue using Antigravity.": "请验证你的账号以继续使用 Antigravity。",
+    "Use enterprise SSO": "使用企业 SSO",
+    "Workforce Identity Federation URL": "员工身份联合 URL",
+    "Secondary action": "次要操作",
+    "not available, opens in your browser": "不可用，将在你的浏览器中打开"
 };
 
   const coreWords = {
@@ -15361,9 +15376,39 @@ if (!isRemoteWindow) {
       }
     }],
     // ===== 个人全前端漏译审计补齐规则（按首词/特征分桶，紧随上游规则之后） =====
-    [["starting", "started", "messaging", "messaged"], (trimmed, text) => {
-      if (/^(Starting|Started|Messaging|Messaged)\s+([^\r\n.!?。！？,，]{1,60})$/.test(trimmed)) {
-        const mSubAct = trimmed.match(/^(Starting|Started|Messaging|Messaged)\s+([^\r\n.!?。！？,，]{1,60})$/);
+    [["message"], (trimmed, text) => {
+      if (/^Message from\s+([^\r\n]{1,80})$/.test(trimmed)) {
+        const mFrom = trimmed.match(/^Message from\s+([^\r\n]{1,80})$/);
+        const rawSender = mFrom[1].trim();
+        const senderMap = {
+          'parent agent': '父智能体',
+          system: '系统',
+          subagent: '子智能体',
+          coordinator: '协调器',
+          'background task': '后台任务',
+          timer: '定时器',
+          'browser use': '浏览器操作',
+          '(image-generator)': '图像生成器',
+          'image-generator': '图像生成器',
+        };
+        let senderCn = senderMap[rawSender.toLowerCase()];
+        if (!senderCn) {
+          const imgGenM = rawSender.match(/^(.+?)\s+\(image-generator\)$/i);
+          if (imgGenM) {
+            const rolePart = imgGenM[1].trim();
+            senderCn = (senderMap[rolePart.toLowerCase()] || rolePart) + '（图像生成器）';
+          } else {
+            senderCn = rawSender;
+          }
+        }
+        const fixed = padCjk('来自', senderCn, '的消息');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["starting", "started", "messaging", "messaged", "interrupted", "rejected"], (trimmed, text) => {
+      if (/^(Starting|Started|Messaging|Messaged|Interrupted|Rejected)\s+([^\r\n.!?。！？,，]{1,60})$/.test(trimmed)) {
+        const mSubAct = trimmed.match(/^(Starting|Started|Messaging|Messaged|Interrupted|Rejected)\s+([^\r\n.!?。！？,，]{1,60})$/);
         const verb = mSubAct[1];
         const target = mSubAct[2].trim();
         const targetWords = target.split(/\s+/);
@@ -15378,7 +15423,9 @@ if (!isRemoteWindow) {
           if (verb === 'Starting') fixed = '正在启动 ' + targetCn;
           else if (verb === 'Started') fixed = '已启动 ' + targetCn;
           else if (verb === 'Messaging') fixed = padCjk('正在向', targetCn, '发送消息');
-          else fixed = padCjk('已向', targetCn, '发送消息');
+          else if (verb === 'Messaged') fixed = padCjk('已向', targetCn, '发送消息');
+          else if (verb === 'Interrupted') fixed = '已中断 ' + targetCn;
+          else fixed = '已拒绝 ' + targetCn;
           cacheSet(trimmed, fixed);
           return replaceTrimmed(text, trimmed, fixed);
         }
@@ -15713,10 +15760,15 @@ if (!isRemoteWindow) {
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
+      if (/^No automations match\s+[“"](.+)[”"]\.?$/i.test(trimmed)) {
+        const fixed = trimmed.replace(/^No automations match\s+[“"](.+)[”"]\.?$/i, '未找到与“$1”匹配的自动化。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
     }],
-    [["add", "blocked", "cost", "delete", "environment", "fix", "plugin", "preview", "auth", "review", "more", "screenshot", "run", "retry", "retrying", "exceeded", "compare", "low", "file", "install", "enabled", "search", "switch", "select", "help", "welcome", "receive", "when", "uploading", "remove", "view", "build", "relaunch", "up", "and", "moved", "edit"], (trimmed, text) => {
-      if (/^(Add environment variable|Add network secret|Blocked|Cost summary|Delete side question|Environment|Fix with Agent|Plugin):\s*(.+)$/.test(trimmed)) {
-        const mCol = trimmed.match(/^(Add environment variable|Add network secret|Blocked|Cost summary|Delete side question|Environment|Fix with Agent|Plugin):\s*(.+)$/);
+    [["add", "blocked", "cost", "delete", "environment", "fix", "plugin", "preview", "auth", "review", "more", "screenshot", "run", "retry", "retrying", "exceeded", "compare", "low", "file", "install", "enabled", "search", "switch", "select", "help", "welcome", "receive", "when", "uploading", "remove", "view", "build", "relaunch", "up", "and", "moved", "edit", "error", "couldn", "replace", "enlarged", "copied", "could", "target", "generate", "generated", "generating"], (trimmed, text) => {
+      if (/^(Add environment variable|Add network secret|Blocked|Cost summary|Delete side question|Environment|Fix with Agent|Plugin|Error while running|Couldn['’]t load plugin configuration|Replace environment variable|Edit side question title|Enlarged media):\s*(.+)$/.test(trimmed)) {
+        const mCol = trimmed.match(/^(Add environment variable|Add network secret|Blocked|Cost summary|Delete side question|Environment|Fix with Agent|Plugin|Error while running|Couldn['’]t load plugin configuration|Replace environment variable|Edit side question title|Enlarged media):\s*(.+)$/);
         const colMap = {
           'Add environment variable': '添加环境变量',
           'Add network secret': '添加网络机密',
@@ -15726,8 +15778,39 @@ if (!isRemoteWindow) {
           Environment: '环境',
           'Fix with Agent': '让智能体修复',
           Plugin: '插件',
+          'Error while running': '运行时出错',
+          "Couldn't load plugin configuration": '无法加载插件配置',
+          'Couldn’t load plugin configuration': '无法加载插件配置',
+          'Replace environment variable': '替换环境变量',
+          'Edit side question title': '编辑侧边提问标题',
+          'Enlarged media': '放大后的媒体',
         };
         const fixed = colMap[mCol[1]] + '：' + mCol[2];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Copied link to ([^\r\n]{1,80})$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Copied link to ([^\r\n]{1,80})$/, (_m, s) => padCjk('已复制', s, '的链接'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Could not send to ([^\r\n]{1,80})$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Could not send to ([^\r\n]{1,80})$/, (_m, s) => padCjk('无法发送到', s, ''));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Retry downloading ([^\r\n]{1,80})$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Retry downloading ([^\r\n]{1,80})$/, (_m, s) => padCjk('重试下载', s, ''));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^More options for ([^\r\n]{1,80})$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^More options for ([^\r\n]{1,80})$/, (_m, s) => padCjk('', s, '的更多选项'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Target preview in ([^\r\n]{1,80})$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Target preview in ([^\r\n]{1,80})$/, (_m, s) => padCjk('在', s, '中预览目标'));
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
