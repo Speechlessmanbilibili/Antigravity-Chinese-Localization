@@ -6355,7 +6355,24 @@ const dictionary = {
     "Edit comment": "编辑评论",
     "Add Comment": "添加评论",
     "Learning Proposal": "学习提案",
-    "Scratchpad": "草稿本"
+    "Scratchpad": "草稿本",
+    "Click to load": "点击加载",
+    "(skipped)": "（已跳过）",
+    "No projects": "暂无项目",
+    "No workspaces": "暂无工作区",
+    "Failed to create workspace": "创建工作区失败",
+    "Using default workspace name": "使用默认工作区名称",
+    "Using default worktree name": "使用默认工作树名称",
+    "Design Doc": "设计文档",
+    "Project archived": "项目已归档",
+    "Workspace archived": "工作区已归档",
+    "Failed to archive project": "归档项目失败",
+    "Failed to archive workspace": "归档工作区失败",
+    "Open in tab": "在标签页中打开",
+    "1 image attachment": "1 张图片附件",
+    "1 video attachment": "1 个视频附件",
+    "1 audio attachment": "1 个音频附件",
+    "1 Side Question": "1 个侧边提问"
 };
 
 const coreWords = {

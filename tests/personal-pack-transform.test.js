@@ -390,6 +390,131 @@ check('评论弹窗新增词条：Add Comment', translatePacked('Add Comment'), 
 check('内置产物新增词条：Learning Proposal', translatePacked('Learning Proposal'), '学习提案');
 check('内置产物新增词条：Scratchpad', translatePacked('Scratchpad'), '草稿本');
 
+// 场景 C：用户消息媒体附件与音频按钮穿透（严格隔离自定义文件名）
+const clickToLoadText = mkDomText('Click to load');
+const clickToLoadSpan = mkRichEl('SPAN', [clickToLoadText]);
+const pausedMediaBtn = mkRichEl('BUTTON', [clickToLoadSpan], { 'aria-label': 'Click to load' });
+const viewImgBtn = mkRichEl('BUTTON', [], { 'aria-label': 'View image attachment 2' });
+const customFileBtn = mkRichEl('BUTTON', [mkRichEl('SPAN', [mkDomText('Done')])], { 'aria-label': 'Done.png' });
+const mediaScrollDiv = mkRichEl('DIV', [pausedMediaBtn, viewImgBtn, customFileBtn], { 'data-testid': 'user-message-media-scroll' });
+const audioPlayBtn = mkRichEl('BUTTON', [], { 'aria-label': 'Play' });
+const audioRemoveBtn = mkRichEl('BUTTON', [], { 'aria-label': 'Remove audio' });
+const audioDisplayDiv = mkRichEl('DIV', [audioPlayBtn, audioRemoveBtn], { 'data-testid': 'user-message-audio-display' });
+const mediaUserStepDiv = mkRichEl('DIV', [mediaScrollDiv, audioDisplayDiv], { 'data-testid': 'user-input-step' }, ['group/user-input-step']);
+translatePackedNode(mediaUserStepDiv);
+check('用户媒体暂停占位文案穿透：Click to load', clickToLoadText.nodeValue, '点击加载');
+check('用户媒体暂停按钮 aria-label 穿透：Click to load', pausedMediaBtn.getAttribute('aria-label'), '点击加载');
+check('用户媒体附件按钮 aria-label 穿透：View image attachment 2', viewImgBtn.getAttribute('aria-label'), '查看图片附件2');
+check('用户自定义附件文件名严格隔离', customFileBtn.getAttribute('aria-label'), 'Done.png');
+check('用户音频播放按钮 aria-label 穿透：Play', audioPlayBtn.getAttribute('aria-label'), '播放');
+check('用户音频移除按钮 aria-label 穿透：Remove audio', audioRemoveBtn.getAttribute('aria-label'), '移除音频');
+
+// 场景 D：AI 回复 [data-markdown-root] 内代码块顶栏、内联小部件与内嵌插件/凭据卡片穿透（正文严格隔离）
+const mdBodySettingsText = mkDomText('Settings');
+const mdBodyP = mkRichEl('P', [mdBodySettingsText]);
+const mdLangText = mkDomText('python');
+const mdLangDiv = mkRichEl('DIV', [mdLangText]);
+const mdPreviewText = mkDomText('Preview');
+const mdPreviewBtn = mkRichEl('BUTTON', [mdPreviewText], { 'data-testid': 'code-block-preview-button' });
+const mdRawText = mkDomText('Raw');
+const mdRawBtn = mkRichEl('BUTTON', [mdRawText], { 'data-testid': 'code-block-raw-button' });
+const mdToggleDiv = mkRichEl('DIV', [mdPreviewBtn, mdRawBtn], { 'data-testid': 'code-block-preview-toggle', 'aria-label': 'Markdown view mode' });
+const mdCopyBtn = mkRichEl('BUTTON', [], { 'aria-label': 'Copy code' });
+const mdTermBtn = mkRichEl('BUTTON', [], { 'aria-label': 'Insert in terminal' });
+const mdCodeSurface = mkRichEl('DIV', [mdLangDiv, mdToggleDiv, mdCopyBtn, mdTermBtn], {}, ['md-code-surface']);
+const mdEmbedOpenBtn = mkRichEl('BUTTON', [], { 'data-testid': 'agent-embed-open-button', 'aria-label': 'Open in tab' });
+const mdEmbedFileText = mkDomText('Settings');
+const mdEmbedDisabledText = mkDomText('Preview disabled (experiment off)');
+const mdEmbedSrcText = mkDomText('Open Source Code');
+const mdEmbedFallback = mkRichEl('DIV', [
+  mkRichEl('SPAN', [mdEmbedFileText]),
+  mkRichEl('SPAN', [mdEmbedDisabledText]),
+  mkRichEl('A', [mdEmbedSrcText]),
+], { 'data-testid': 'agent-embed-fallback' });
+const mdPluginFallbackPrefix = mkDomText('Suggested plugin:');
+const mdPluginFallbackCode = mkDomText('Settings');
+const mdPluginFallback = mkRichEl('SPAN', [
+  mdPluginFallbackPrefix,
+  mkDomText(' '),
+  mkRichEl('CODE', [mdPluginFallbackCode]),
+], { 'data-testid': 'plugin-card-fallback' });
+const mdCredActionText = mkDomText('Configure');
+const mdCredActionBtn = mkRichEl('BUTTON', [mdCredActionText], { 'data-testid': 'chat-credential-card-action' });
+const mdPluginCardBadge = mkDomText('Local only');
+const mdPluginCardUnavail = mkDomText("Couldn't load the suggested plugin.");
+const mdPluginCard = mkRichEl('DIV', [mkRichEl('SPAN', [mdPluginCardBadge])], { 'data-testid': 'plugin-suggestion-card' });
+const mdPluginUnavailDiv = mkRichEl('DIV', [mdPluginCardUnavail], { 'data-testid': 'plugin-suggestion-card-unavailable' });
+const mdRootDiv = mkRichEl('DIV', [
+  mdBodyP, mdCodeSurface, mdEmbedOpenBtn, mdEmbedFallback, mdPluginFallback, mdCredActionBtn, mdPluginCard, mdPluginUnavailDiv,
+], { 'data-markdown-root': '' });
+translatePackedNode(mdRootDiv);
+check('Markdown 正文段落严格隔离：Settings', mdBodySettingsText.nodeValue, 'Settings');
+check('Markdown 代码块语言名严格隔离：python', mdLangText.nodeValue, 'python');
+check('Markdown 代码块顶栏穿透：Preview', mdPreviewText.nodeValue, '预览');
+check('Markdown 代码块顶栏穿透：Raw -> 源码', mdRawText.nodeValue, '源码');
+check('Markdown 代码块视图模式 aria-label 穿透', mdToggleDiv.getAttribute('aria-label'), 'Markdown视图模式');
+check('Markdown 代码块复制按钮 aria-label 穿透', mdCopyBtn.getAttribute('aria-label'), '复制代码');
+check('Markdown 代码块终端按钮 aria-label 穿透', mdTermBtn.getAttribute('aria-label'), '插入到终端');
+check('Markdown 内联小部件打开按钮穿透', mdEmbedOpenBtn.getAttribute('aria-label'), '在标签页中打开');
+check('Markdown 内联小部件降级文件名严格隔离', mdEmbedFileText.nodeValue, 'Settings');
+check('Markdown 内联小部件降级提示穿透', mdEmbedDisabledText.nodeValue, '预览已禁用（实验开关未开启）');
+check('Markdown 内联小部件打开源代码穿透', mdEmbedSrcText.nodeValue, '打开源代码');
+check('Markdown 插件降级前缀穿透', mdPluginFallbackPrefix.nodeValue, '推荐插件：');
+check('Markdown 插件降级 code 严格隔离', mdPluginFallbackCode.nodeValue, 'Settings');
+check('Markdown 凭据卡片按钮穿透', mdCredActionText.nodeValue, '配置');
+check('Markdown 插件建议卡片徽章穿透', mdPluginCardBadge.nodeValue, '仅限本地');
+check('Markdown 插件建议卡片不可用提示穿透', mdPluginCardUnavail.nodeValue, '无法加载推荐的插件。');
+
+// 场景 E：拆段组合句（图像生成三段消息头 & Wait for 5s）
+const imgDelightPrefix = mkDomText('Message from (');
+const imgDelightTagText = mkDomText('image-generator');
+const imgDelightTagSpan = mkRichEl('SPAN', [imgDelightTagText], { 'data-testid': 'image-gen-delight-msg-tag' });
+const imgDelightSuffix = mkDomText(')');
+const imgDelightTitle = mkRichEl('SPAN', [imgDelightPrefix, imgDelightTagSpan, imgDelightSuffix]);
+translatePackedNode(imgDelightTitle);
+check('拆段图像生成消息头：Message from (image-generator)', imgDelightPrefix.nodeValue + imgDelightTagText.nodeValue + imgDelightSuffix.nodeValue, '来自图像生成器的消息');
+
+const imgDelightRolePrefix = mkDomText('Message from Designer (');
+const imgDelightRoleTag = mkDomText('image-generator');
+const imgDelightRoleSpan = mkRichEl('SPAN', [imgDelightRoleTag], { 'data-testid': 'image-gen-delight-msg-tag' });
+const imgDelightRoleSuffix = mkDomText(')');
+const imgDelightRoleTitle = mkRichEl('SPAN', [imgDelightRolePrefix, imgDelightRoleSpan, imgDelightRoleSuffix]);
+translatePackedNode(imgDelightRoleTitle);
+check('拆段具名角色图像生成消息头', imgDelightRolePrefix.nodeValue + imgDelightRoleTag.nodeValue + imgDelightRoleSuffix.nodeValue, '来自Designer（图像生成器）的消息');
+
+const waitPrefix = mkDomText('Wait for');
+const waitSpace = mkDomText(' ');
+const waitNum = mkDomText('5');
+const waitUnit = mkDomText('s');
+const waitTitle = mkRichEl('SPAN', [waitPrefix, waitSpace, mkRichEl('SPAN', [waitNum, waitUnit])]);
+translatePackedNode(waitTitle);
+check('拆段等待步骤标题：Wait for 5s', waitPrefix.nodeValue + waitSpace.nodeValue + waitNum.nodeValue + waitUnit.nodeValue, '等待5秒');
+
+// 场景 F：新增高频动态模板与静态词条
+check('侧边提问复合计数条：1 Help · 2 Side Questions', translatePacked('1 Help · 2 Side Questions'), '1条帮助·2个侧边提问');
+check('侧边提问计数：3 Side Questions', translatePacked('3 Side Questions'), '3个侧边提问');
+check('侧边提问提示：View 1 help and 2 side questions', translatePacked('View 1 help and 2 side questions'), '查看1条帮助和2个侧边提问');
+check('折叠步骤计数：(5 steps)', translatePacked('(5 steps)'), '（5步）');
+check('折叠跳过标记：(skipped)', translatePacked('(skipped)'), '（已跳过）');
+check('未解决计数：2 unresolved', translatePacked('2 unresolved'), '2条未解决');
+check('站点计数：3 sites', translatePacked('3 sites'), '3个站点');
+check('附件汇总：2 attachment(s)', translatePacked('2 attachment(s)'), '2个附件');
+check('图片附件复数：3 image attachments', translatePacked('3 image attachments'), '3张图片附件');
+check('附件上限：Maximum 10 attachments reached', translatePacked('Maximum 10 attachments reached'), '已达到最多10个附件的上限');
+check('评论所在文件：2 comments in app.js', translatePacked('2 comments in app.js'), 'app.js中有2条评论');
+check('归档分组标签：Conversations (Archived)', translatePacked('Conversations (Archived)'), '对话（已归档）');
+check('查看文件冒号行号：Viewed src/app.js:10-20', translatePacked('Viewed src/app.js:10-20'), '已查看src/app.js:10-20');
+check('等待批准运行命令', translatePacked('Waiting for approval to run command: npm test'), '正在等待批准运行命令：npm test');
+check('PDF 跳页提示：Go to page 3', translatePacked('Go to page 3'), '跳转到第3页');
+check('PDF 批注提示：Highlight annotation on page 3', translatePacked('Highlight annotation on page 3'), '第3页上的高亮批注');
+check('PDF 滚动定位：Scroll to: Highlight on page 3', translatePacked('Scroll to: Highlight on page 3'), '滚动到：第3页上的Highlight');
+check('停止任务提示：Stopping 2 tasks', translatePacked('Stopping 2 tasks'), '正在停止2个任务');
+check('智能体完成通知：Agent finished: Fix tests', translatePacked('Agent finished: Fix tests'), '智能体已完成：Fix tests');
+check('事件筛选匹配：Matches 3 of 5 event types', translatePacked('Matches 3 of 5 event types'), '匹配3 / 5种事件类型');
+check('上下文 Token 明细：System Prompt: 1,234 tokens', translatePacked('System Prompt: 1,234 tokens'), '系统提示词：1,234个Token');
+check('登录通用提示：Sign in to GitHub', translatePacked('Sign in to GitHub'), '登录GitHub');
+check('查看更多分类：See 5 more plugins', translatePacked('See 5 more plugins'), '再查看5个插件');
+
 // 3d. 主进程 hudAgents 间隔号打包期去空格（Windows 本地包无此文件，直接对纯函数断言）
 const hudSample = "text: `${(0, overlay_1.overlayDisplayName)(label)} · ${app || '正在启动'} · ${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,";
 check(

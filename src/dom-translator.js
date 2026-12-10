@@ -614,7 +614,7 @@
       }
     }],
     [["editing", "edited", "reading", "read", "viewing", "viewed", "writing", "wrote", "creating", "created", "deleting", "deleted", "updating"], (trimmed, text) => {
-      if (/^(?:Editing|Edited|Reading|Read|Viewing|Viewed|Writing|Wrote|Creating|Created|Deleting|Deleted|Updating)\s+[^\s<>:"|?*]+\.[A-Za-z0-9]{1,12}(?:#L\d+(?:-L?\d+)?)?$/.test(trimmed)) {
+      if (/^(?:Editing|Edited|Reading|Read|Viewing|Viewed|Writing|Wrote|Creating|Created|Deleting|Deleted|Updating)\s+[^\s<>:"|?*]+\.[A-Za-z0-9]{1,12}(?:(?:#L\d+(?:-L?\d+)?)|(?::\d+(?:-\d+)?))?$/.test(trimmed)) {
         const fileActMatch = trimmed.match(/^(Editing|Edited|Reading|Read|Viewing|Viewed|Writing|Wrote|Creating|Created|Deleting|Deleted|Updating)\s+(.+)$/);
         if (fileActMatch) {
           const fileVerbMap = {
@@ -4292,11 +4292,12 @@
           }
     }],
     [["waiting"], (trimmed, text) => {
-      if (/^Waiting for approval to (access|execute|run \(unsandboxed\)|run|read|write|edit|modify|delete|use|download from|download|grant administrator access for|grant administrator access|open|send|purchase|share|install|connect)(?::\s*(.+))?$/i.test(trimmed)) {
+      if (/^Waiting for approval to (access|execute|run \(unsandboxed\)|run command|run|read|write|edit|modify|delete|use|download from|download|grant administrator access for|grant administrator access|open|send|purchase|share|install|connect)(?::\s*(.+))?$/i.test(trimmed)) {
             const verbMap235 = {
               access: '访问',
               execute: '执行',
               'run (unsandboxed)': '运行（非沙盒）',
+              'run command': '运行命令',
               run: '运行',
               read: '读取',
               write: '写入',
@@ -4316,7 +4317,7 @@
               connect: '连接',
             };
             const fixed = trimmed.replace(
-              /^Waiting for approval to (access|execute|run \(unsandboxed\)|run|read|write|edit|modify|delete|use|download from|download|grant administrator access for|grant administrator access|open|send|purchase|share|install|connect)(?::\s*(.+))?$/i,
+              /^Waiting for approval to (access|execute|run \(unsandboxed\)|run command|run|read|write|edit|modify|delete|use|download from|download|grant administrator access for|grant administrator access|open|send|purchase|share|install|connect)(?::\s*(.+))?$/i,
               (_m, verb, target) => '正在等待批准' + (verbMap235[verb.toLowerCase()] || verb) + (target ? '：' + target : '')
             );
             cacheSet(trimmed, fixed);
@@ -7673,8 +7674,57 @@
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
+      // 侧边提问与帮助复合计数条、折叠计数与附件汇总（v2.39）
+      if (/^(\d+)\s+Help\s*·\s*(\d+)\s+Side Questions?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+Help\s*·\s*(\d+)\s+Side Questions?$/, '$1 条帮助 · $2 个侧边提问');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+Side Questions?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+Side Questions?$/, '$1 个侧边提问');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+(unresolved|sites)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+(unresolved|sites)$/, (_m, n, u) => n + (u === 'unresolved' ? ' 条未解决' : ' 个站点'));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+attachment\(s\)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+attachment\(s\)$/, '$1 个附件');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+(image|video|audio)\s+attachments?$/.test(trimmed)) {
+        const mAtt = trimmed.match(/^(\d+)\s+(image|video|audio)\s+attachments?$/);
+        const unitMap = { image: ' 张图片附件', video: ' 个视频附件', audio: ' 个音频附件' };
+        const fixed = mAtt[1] + unitMap[mAtt[2]];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+comments?\s+in\s+([^\r\n]{1,100})$/.test(trimmed)) {
+        const mIn = trimmed.match(/^(\d+)\s+comments?\s+in\s+([^\r\n]{1,100})$/);
+        const fixed = padCjk('', mIn[2].trim(), '中有 ' + mIn[1] + ' 条评论');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+could not be stopped:\s*([^\r\n]{1,160})$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+could not be stopped:\s*([^\r\n]{1,160})$/, '有 $1 项无法停止：$2');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^(\d+)\s+folders in this project could not be loaded because their locations are invalid\.$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^(\d+)\s+folders in this project could not be loaded because their locations are invalid\.$/, '此项目中有 $1 个文件夹因位置无效而无法加载。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
     }],
     [["__other__", "__digit__"], (trimmed, text) => {
+      if (/^\((\d+)\s+steps?\)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^\((\d+)\s+steps?\)$/, '（$1 步）');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
       if (/^\+(\d+)\s+attachments?$/i.test(trimmed)) {
         const fixed = trimmed.replace(/^\+(\d+)\s+attachments?$/i, '+$1 个附件');
         cacheSet(trimmed, fixed);
@@ -7732,6 +7782,199 @@
       }
       if (/^Show ([^\r\n]{1,80}) in folder$/.test(trimmed)) {
         const fixed = trimmed.replace(/^Show ([^\r\n]{1,80}) in folder$/, (_m, s) => padCjk('在文件夹中显示', s, ''));
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["view"], (trimmed, text) => {
+      if (/^View\s+(\d+)\s+help(?: items?)?\s+and\s+(\d+)\s+side questions?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^View\s+(\d+)\s+help(?: items?)?\s+and\s+(\d+)\s+side questions?$/, '查看 $1 条帮助和 $2 个侧边提问');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^View\s+(\d+)\s+help(?: items?)?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^View\s+(\d+)\s+help(?: items?)?$/, '查看 $1 条帮助');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^View\s+(\d+)\s+side questions?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^View\s+(\d+)\s+side questions?$/, '查看 $1 个侧边提问');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^View\s+(image|video)\s+attachment\s+(\d+)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^View\s+(image|video)\s+attachment\s+(\d+)$/, (_m, kind, n) => (kind === 'image' ? '查看图片附件 ' : '查看视频附件 ') + n);
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["maximum"], (trimmed, text) => {
+      if (/^Maximum\s+(\d+)\s+attachments reached$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Maximum\s+(\d+)\s+attachments reached$/, '已达到最多 $1 个附件的上限');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["go", "page", "comment", "search", "multiple", "bounding", "scroll"], (trimmed, text) => {
+      // PDF 查看器页面、批注与搜索标记提示
+      if (/^Go to page (\d+)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Go to page (\d+)$/, '跳转到第 $1 页');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Page (\d+) failed to load$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Page (\d+) failed to load$/, '第 $1 页加载失败');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Comment on page (\d+)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Comment on page (\d+)$/, '第 $1 页上的评论');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Search match on page (\d+)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Search match on page (\d+)$/, '第 $1 页上的搜索匹配项');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Multiple markers near page (\d+)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Multiple markers near page (\d+)$/, '第 $1 页附近有多个标记');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Multiple search matches near page (\d+)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Multiple search matches near page (\d+)$/, '第 $1 页附近有多个搜索匹配项');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Bounding box on page (\d+)$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Bounding box on page (\d+)$/, '第 $1 页上的选框');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Scroll to:\s*([^\r\n]{1,80})\s+on page (\d+)$/.test(trimmed)) {
+        const mScr = trimmed.match(/^Scroll to:\s*([^\r\n]{1,80})\s+on page (\d+)$/);
+        const label = mScr[1].trim();
+        const labelCn = (Object.prototype.hasOwnProperty.call(dictionary, label) && dictionary[label]) || label;
+        const fixed = padCjk('滚动到：第 ' + mScr[2] + ' 页上的', labelCn, '');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["stopping", "agent", "matches", "see", "sign"], (trimmed, text) => {
+      if (/^Stopping\s+(\d+)\s+tasks?$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Stopping\s+(\d+)\s+tasks?$/, '正在停止 $1 个任务');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Agent finished:\s*([^\r\n]{1,120})$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Agent finished:\s*([^\r\n]{1,120})$/, '智能体已完成：$1');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Matches\s+(\d+)\s+of\s+(\d+)\s+event types$/.test(trimmed)) {
+        const fixed = trimmed.replace(/^Matches\s+(\d+)\s+of\s+(\d+)\s+event types$/, '匹配 $1 / $2 种事件类型');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^See\s+(\d+)\s+more\s+([a-z][a-z\s-]{1,30})$/.test(trimmed)) {
+        const mSee = trimmed.match(/^See\s+(\d+)\s+more\s+([a-z][a-z\s-]{1,30})$/);
+        const nounMap = {
+          items: '项',
+          plugins: '个插件',
+          skills: '项技能',
+          rules: '条规则',
+          results: '条结果',
+          conversations: '个对话',
+          files: '个文件',
+          commands: '条命令',
+          servers: '个服务器',
+          tools: '个工具',
+          agents: '个智能体',
+          comments: '条评论',
+          steps: '个步骤',
+        };
+        const tail = nounMap[mSee[2].trim().toLowerCase()] || (' 项 ' + mSee[2].trim());
+        const fixed = '再查看 ' + mSee[1] + (tail.startsWith(' ') ? tail : ' ' + tail);
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^See more\s+([a-z][a-z\s-]{1,30})$/.test(trimmed)) {
+        const mSee2 = trimmed.match(/^See more\s+([a-z][a-z\s-]{1,30})$/);
+        const nounMap2 = {
+          items: '项目',
+          plugins: '插件',
+          skills: '技能',
+          rules: '规则',
+          results: '结果',
+          conversations: '对话',
+          files: '文件',
+          commands: '命令',
+          servers: '服务器',
+          tools: '工具',
+          agents: '智能体',
+          comments: '评论',
+          steps: '步骤',
+        };
+        const nounCn = nounMap2[mSee2[1].trim().toLowerCase()];
+        const fixed = nounCn ? '查看更多' + nounCn : '查看更多 ' + mSee2[1].trim();
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Sign in to\s+([^\r\n]{1,60})$/.test(trimmed)) {
+        const target = trimmed.slice('Sign in to'.length).trim();
+        if (target && !/\b(?:use|remotely)\b/i.test(target) && !/\([^)]*\)$/.test(target)) {
+          const fixed = '登录 ' + target;
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
+    }],
+    [null, (trimmed, text) => {
+      // 后缀固定型动态文案（归档分组、PDF 批注、上下文 Token 明细），严格锚定结尾防误译
+      if (/^([^\r\n]{1,60})\s+\(Archived\)$/.test(trimmed)) {
+        const mArch = trimmed.match(/^([^\r\n]{1,60})\s+\(Archived\)$/);
+        const head = mArch[1].trim();
+        const headCn = (Object.prototype.hasOwnProperty.call(dictionary, head) && dictionary[head]) || head;
+        const fixed = headCn + '（已归档）';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^([^\r\n]{1,40})\s+annotation on page (\d+)$/.test(trimmed)) {
+        const mAnn = trimmed.match(/^([^\r\n]{1,40})\s+annotation on page (\d+)$/);
+        const kind = mAnn[1].trim();
+        const kindMap = {
+          Highlight: '高亮',
+          Underline: '下划线',
+          Strikeout: '删除线',
+          Squiggly: '波浪线',
+          Note: '笔记',
+          Text: '文本',
+          FreeText: '自由文本',
+          Ink: '手绘',
+        };
+        const kindCn = kindMap[kind] || (Object.prototype.hasOwnProperty.call(dictionary, kind) && dictionary[kind]) || kind;
+        const fixed = padCjk('第 ' + mAnn[2] + ' 页上的', kindCn, '批注');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^([^\r\n:]{1,60}):\s*([0-9,]+)\s+tokens$/.test(trimmed)) {
+        const mTok = trimmed.match(/^([^\r\n:]{1,60}):\s*([0-9,]+)\s+tokens$/);
+        const label = mTok[1].trim();
+        const labelMap = {
+          'System Prompt': '系统提示词',
+          'System prompt': '系统提示词',
+          Tools: '工具',
+          Rules: '规则',
+          Skills: '技能',
+          Messages: '消息',
+          History: '历史记录',
+          Conversation: '对话',
+          Customizations: '自定义项',
+          MCP: 'MCP',
+        };
+        const labelCn = labelMap[label] || (Object.prototype.hasOwnProperty.call(dictionary, label) && dictionary[label]) || label;
+        const fixed = labelCn + '：' + mTok[2] + ' 个 Token';
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -9712,6 +9955,24 @@
     return txt === 'Proceeded with' || txt === 'Auto-proceeded with' || txt === '已继续处理' || txt === '已自动继续';
   }
 
+  const USER_MEDIA_FIXED_TEXTS = new Set([
+    'Click to load', '点击加载',
+    'Image attachment', '图片附件',
+    'Video attachment', '视频附件'
+  ]);
+  const USER_AUDIO_FIXED_ARIA = new Set(['Play', 'Pause', 'Remove audio']);
+  const MD_CODE_HEADER_FIXED_ARIA = new Set(['Copy code', 'Copied', 'Insert in terminal', 'At mention code block', 'Markdown view mode']);
+
+  // 用户消息媒体区（user-message-media-scroll）内官方固定占位按钮文本（严禁放行用户上传的自定义文件名）
+  function isUserMediaControlElement(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
+    if (el.closest && (el.closest(USER_UI_FORBIDDEN_ANCESTORS) || el.closest('[data-testid="user-message-content"]'))) return false;
+    if (!el.closest || !el.closest('[data-testid="user-message-media-scroll"]')) return false;
+    if ((el.tagName || '').toUpperCase() !== 'SPAN') return false;
+    const txt = readLeafTextTrimmed(el, 32);
+    return USER_MEDIA_FIXED_TEXTS.has(txt);
+  }
+
   function isSameOrDescendantOf(el, anc) {
     if (!el || !anc) return false;
     if (el === anc) return true;
@@ -9818,8 +10079,8 @@
       }
     }
 
-    // 用户消息区与输入栏官方评论胶囊、紧邻 "Commented on:" 标签、审批继续前缀及内置产物标题：精准放行汉化
-    if (isUserCommentUiElement(element) || isUserProceededLabelElement(element) || isUserProceededArtifactPillElement(element)) {
+    // 用户消息区与输入栏官方评论胶囊、紧邻 "Commented on:" 标签、审批继续前缀、内置产物标题与媒体占位标签：精准放行汉化
+    if (isUserCommentUiElement(element) || isUserProceededLabelElement(element) || isUserProceededArtifactPillElement(element) || isUserMediaControlElement(element)) {
       return false;
     }
 
@@ -10088,6 +10349,44 @@
       setTextNodeValueIfChanged(children[0], '按住' + spInline);
       setTextNodeValueIfChanged(children[2], spInline + '以添加到智能体');
       return true;
+    }
+
+    // 个人特化：wait 工具步骤拆段标题 <span>"Wait for" " " <span class="font-medium">"5""s"</span></span>
+    // 内层 span 含两段文本节点（数字与 "s"），需在 slots 单文本锚点前置筛选之前单独识别
+    if (
+      children.length === 3 &&
+      children[0].nodeType === Node.TEXT_NODE &&
+      children[1].nodeType === Node.TEXT_NODE &&
+      children[2].nodeType === Node.ELEMENT_NODE &&
+      (children[2].tagName || '').toUpperCase() === 'SPAN' &&
+      (children[0].nodeValue === 'Wait for' || children[0].nodeValue === '等待') &&
+      (children[1].nodeValue === ' ' || children[1].nodeValue === '')
+    ) {
+      const durKids = children[2].childNodes || [];
+      if (
+        durKids.length === 2 &&
+        durKids[0].nodeType === Node.TEXT_NODE &&
+        durKids[1].nodeType === Node.TEXT_NODE &&
+        /^\d+$/.test((durKids[0].nodeValue || '').trim()) &&
+        (durKids[1].nodeValue === 's' || durKids[1].nodeValue === ' 秒' || durKids[1].nodeValue === '秒')
+      ) {
+        setTextNodeValueIfChanged(children[0], '等待');
+        setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '' : ' ');
+        translatedNodes.set(durKids[0], durKids[0].nodeValue);
+        setTextNodeValueIfChanged(durKids[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '秒' : ' 秒');
+        return true;
+      }
+      if (
+        durKids.length === 1 &&
+        durKids[0].nodeType === Node.TEXT_NODE &&
+        /^\d+\s*(?:s|秒)$/.test((durKids[0].nodeValue || '').trim())
+      ) {
+        const secNum = (durKids[0].nodeValue || '').trim().match(/^(\d+)/)[1];
+        setTextNodeValueIfChanged(children[0], '等待');
+        setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '' : ' ');
+        setTextNodeValueIfChanged(durKids[0], secNum + (__AGY_PACK_AUTOSPACE_COMPACT__ ? '秒' : ' 秒'));
+        return true;
+      }
     }
 
     const slots = [];
@@ -10691,6 +10990,50 @@
       return false;
     }
 
+    // 个人特化含内联元素锚点的组合句：
+    // 1) system-message-row 中开启图像生成特效时拆成三段的 Message from [Role] (image-generator)
+    if (
+      children.length === 3 &&
+      children[0].nodeType === Node.TEXT_NODE &&
+      children[1].nodeType === Node.ELEMENT_NODE &&
+      children[2].nodeType === Node.TEXT_NODE &&
+      children[1].getAttribute &&
+      children[1].getAttribute('data-testid') === 'image-gen-delight-msg-tag'
+    ) {
+      const m0 = (children[0].nodeValue || '').match(/^Message from(?:\s+([^\r\n(]{1,60}))?\s*\($/);
+      const m2 = children[2].nodeValue || '';
+      if (m0 && (m2 === ')' || m2 === '）的消息' || m2 === '的消息')) {
+        const tagNode = children[1].childNodes && children[1].childNodes.length === 1 && children[1].childNodes[0].nodeType === Node.TEXT_NODE
+          ? children[1].childNodes[0]
+          : null;
+        if (tagNode && (tagNode.nodeValue === 'image-generator' || tagNode.nodeValue === '图像生成器')) {
+          const roleRaw = (m0[1] || '').trim();
+          const roleMap = {
+            'parent agent': '父智能体',
+            system: '系统',
+            subagent: '子智能体',
+            coordinator: '协调器',
+            'background task': '后台任务',
+            timer: '定时器',
+            'browser use': '浏览器操作',
+          };
+          if (!roleRaw) {
+            setTextNodeValueIfChanged(children[0], '来自');
+            setTextNodeValueIfChanged(tagNode, '图像生成器');
+            setTextNodeValueIfChanged(children[2], '的消息');
+          } else {
+            const roleCn = roleMap[roleRaw.toLowerCase()] || roleRaw;
+            const headCn = __AGY_PACK_AUTOSPACE_COMPACT__ ? '来自' + roleCn + '（' : padCjk('来自', roleCn, '（');
+            setTextNodeValueIfChanged(children[0], headCn);
+            setTextNodeValueIfChanged(tagNode, '图像生成器');
+            setTextNodeValueIfChanged(children[2], '）的消息');
+          }
+          return true;
+        }
+      }
+    }
+    // 2) （wait 工具步骤已前置至 slots 单节点筛选之前处理，此处保留扩展位）
+
     // 锚点拼句仅用于“非空文本节点 + 内联锚点元素”混排句；纯元素兄弟列表（如菜单分组 <div>Version 2.39.0</div><div role="menuitem">Check for Updates</div>
     // 或并排 <span> 堆栈）与块级/列表项容器绝不应无缝拼接走整句/前缀正则，避免将未命中的兄弟项写入 translatedNodes 导致永久漏翻
     if (!slots.some(s => s.type === 'text')) return false;
@@ -11231,6 +11574,18 @@
           translateLeafElementTexts(bubbleSpans[i]);
         }
       }
+
+      // 兼容用户消息图片/视频附件区（user-message-media-scroll）与音频区（user-message-audio-display）的官方固定按钮文案与 aria-label
+      const mediaBtns = root.querySelectorAll('[data-testid="user-message-media-scroll"] button, [data-testid="user-message-audio-display"] button');
+      for (let i = 0; i < mediaBtns.length; i++) {
+        translateProtectedUiAriaAttr(mediaBtns[i]);
+      }
+      const mediaSpans = root.querySelectorAll('[data-testid="user-message-media-scroll"] span');
+      for (let i = 0; i < mediaSpans.length; i++) {
+        if (isUserMediaControlElement(mediaSpans[i])) {
+          translateLeafElementTexts(mediaSpans[i]);
+        }
+      }
     } else if (root.childNodes && root.childNodes.length > 0) {
       const stack = [root];
       while (stack.length > 0) {
@@ -11245,9 +11600,201 @@
           if (!shouldSkipNode(cur)) translateNode(cur);
           continue;
         }
-        if (isUserProceededLabelElement(cur) || isUserProceededArtifactPillElement(cur)) {
+        if ((cur.tagName || '').toUpperCase() === 'BUTTON') {
+          translateProtectedUiAriaAttr(cur);
+        }
+        if (isUserProceededLabelElement(cur) || isUserProceededArtifactPillElement(cur) || isUserMediaControlElement(cur)) {
           translateLeafElementTexts(cur);
           continue;
+        }
+        const kids = cur.childNodes || [];
+        for (let i = kids.length - 1; i >= 0; i--) {
+          if (kids[i] && kids[i].nodeType === Node.ELEMENT_NODE) stack.push(kids[i]);
+        }
+      }
+    }
+  }
+
+  // 针对受保护容器内白名单官方按钮的 aria-label 属性（用户附件按钮、音频播放按钮、Markdown 代码块顶栏与内联小部件打开按钮），
+  // 严格校验固定白名单文案，绝不翻译用户自定义文件名或普通正文属性。
+  function translateProtectedUiAriaAttr(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE || !el.getAttribute) return;
+    if (el.isContentEditable || (el.closest && el.closest(USER_UI_FORBIDDEN_ANCESTORS))) return;
+    const label = el.getAttribute('aria-label');
+    if (!label) return;
+    const trimmed = label.trim();
+    if (!trimmed) return;
+    const tid = el.getAttribute('data-testid') || '';
+    let allowed = false;
+    if (tid === 'code-block-preview-toggle' && trimmed === 'Markdown view mode') {
+      allowed = true;
+    } else if (tid === 'agent-embed-open-button' && (trimmed === 'Open in tab' || trimmed === 'Open in Tab')) {
+      allowed = true;
+    } else if (MD_CODE_HEADER_FIXED_ARIA.has(trimmed) && el.closest && el.closest('.md-code-surface')) {
+      allowed = true;
+    } else if (USER_AUDIO_FIXED_ARIA.has(trimmed) && el.closest && el.closest('[data-testid="user-message-audio-display"]')) {
+      const audioAriaMap = { Play: '播放', Pause: '暂停', 'Remove audio': '移除音频' };
+      const fixedAudio = audioAriaMap[trimmed];
+      if (fixedAudio && fixedAudio !== label) {
+        el.setAttribute('aria-label', fixedAudio);
+        rememberAttrState(el, 'aria-label', fixedAudio);
+      }
+      return;
+    } else if (
+      (USER_MEDIA_FIXED_TEXTS.has(trimmed) || /^View (?:image|video) attachment \d+$/.test(trimmed)) &&
+      el.closest &&
+      el.closest('[data-testid="user-message-media-scroll"]')
+    ) {
+      allowed = true;
+    }
+    if (!allowed) return;
+    const translated = translateString(label);
+    if (translated && translated !== label) {
+      el.setAttribute('aria-label', translated);
+      rememberAttrState(el, 'aria-label', translated);
+    }
+  }
+
+  const MD_CHROME_UI_SELECTOR = [
+    '[data-testid="code-block-preview-toggle"]',
+    '[data-testid="code-block-preview-button"]',
+    '[data-testid="code-block-raw-button"]',
+    '.md-code-surface button[aria-label]',
+    '[data-testid="agent-embed-open-button"]',
+    '[data-testid="agent-embed-fallback"]',
+    '[data-testid="plugin-card-fallback"]',
+    '[data-testid="chat-credential-card-action"]',
+    '[data-testid="plugin-suggestion-card-unavailable"]',
+    '[data-testid="plugin-suggestion-card"]',
+  ].join(', ');
+
+  // AI 回复 [data-markdown-root] 保持 terminal 受保护性能与正文隔离，仅对自带官方 data-testid 的代码块顶栏、内联小部件与内嵌插件/凭据卡片控件精准汉化
+  function translateProtectedMarkdownUiInSubtree(root) {
+    if (!root || root.nodeType !== Node.ELEMENT_NODE || root.isContentEditable) return;
+    if (root.closest && root.closest(USER_UI_FORBIDDEN_ANCESTORS)) return;
+    const isInMd = Boolean(
+      hasAttr(root, 'data-markdown-root') ||
+      (root.closest && root.closest('[data-markdown-root]'))
+    );
+    if (!isInMd) return;
+
+    const handleMdChromeEl = (el) => {
+      if (!el || el.nodeType !== Node.ELEMENT_NODE) return;
+      if (el.closest && el.closest(USER_UI_FORBIDDEN_ANCESTORS)) return;
+      const tid = el.getAttribute ? (el.getAttribute('data-testid') || '') : '';
+      if (tid === 'code-block-preview-button') {
+        const kids = el.childNodes || [];
+        for (let i = 0; i < kids.length; i++) {
+          if (kids[i].nodeType === Node.TEXT_NODE && (kids[i].nodeValue || '').trim() === 'Preview') {
+            setTextNodeValueIfChanged(kids[i], '预览');
+          }
+        }
+        return;
+      }
+      if (tid === 'code-block-raw-button') {
+        // 代码块顶栏中的 Preview / Raw 对称译为“预览 / 源码”，不影响全局词典中 Raw 的常规译法
+        const kids = el.childNodes || [];
+        for (let i = 0; i < kids.length; i++) {
+          if (kids[i].nodeType === Node.TEXT_NODE && (kids[i].nodeValue || '').trim() === 'Raw') {
+            setTextNodeValueIfChanged(kids[i], '源码');
+          }
+        }
+        return;
+      }
+      if (tid === 'code-block-preview-toggle' || tid === 'agent-embed-open-button') {
+        translateProtectedUiAriaAttr(el);
+        return;
+      }
+      if (tid === 'plugin-card-fallback') {
+        // 仅翻译直接文本子节点 "Suggested plugin:"，跳过 <code> 内的插件 ID
+        translateLeafElementTexts(el);
+        return;
+      }
+      if (tid === 'agent-embed-fallback') {
+        // 仅翻译固定提示与“打开源代码”链接，严禁触碰首个文件名 <span>
+        const stack = [el];
+        while (stack.length > 0) {
+          const c = stack.pop();
+          if (!c || c.nodeType !== Node.ELEMENT_NODE) continue;
+          const tag = (c.tagName || '').toUpperCase();
+          if (tag === 'SPAN' || tag === 'A') {
+            const txt = readLeafTextTrimmed(c, 60);
+            if (txt === 'Preview disabled (experiment off)' || txt === 'Open Source Code') {
+              translateLeafElementTexts(c);
+              continue;
+            }
+          }
+          const kids = c.childNodes || [];
+          for (let i = kids.length - 1; i >= 0; i--) {
+            if (kids[i] && kids[i].nodeType === Node.ELEMENT_NODE) stack.push(kids[i]);
+          }
+        }
+        return;
+      }
+      if (tid === 'chat-credential-card-action' || tid === 'plugin-suggestion-card-unavailable') {
+        translateLeafElementTexts(el);
+        return;
+      }
+      if (tid === 'plugin-suggestion-card') {
+        // 内嵌插件卡片：翻译其中的按钮、徽章与已命中静态/动态词典的提示文本（绝不触碰 <code>/<pre>）
+        const stack = [el];
+        while (stack.length > 0) {
+          const c = stack.pop();
+          if (!c || c.nodeType !== Node.ELEMENT_NODE) continue;
+          const tag = (c.tagName || '').toUpperCase();
+          if (CODE_OR_LITERAL_TAGS.has(tag)) continue;
+          if (c.getAttribute && c.getAttribute('aria-label')) {
+            const aria = c.getAttribute('aria-label');
+            const ariaTr = translateString(aria);
+            if (ariaTr && ariaTr !== aria) {
+              c.setAttribute('aria-label', ariaTr);
+              rememberAttrState(c, 'aria-label', ariaTr);
+            }
+          }
+          const kids = c.childNodes || [];
+          for (let i = kids.length - 1; i >= 0; i--) {
+            const k = kids[i];
+            if (!k) continue;
+            if (k.nodeType === Node.TEXT_NODE) {
+              translateTextNode(k);
+            } else if (k.nodeType === Node.ELEMENT_NODE) {
+              stack.push(k);
+            }
+          }
+        }
+        return;
+      }
+      if ((el.tagName || '').toUpperCase() === 'BUTTON' && el.getAttribute && el.getAttribute('aria-label')) {
+        translateProtectedUiAriaAttr(el);
+      }
+    };
+
+    if (typeof root.querySelectorAll === 'function') {
+      if (root.matches && root.matches(MD_CHROME_UI_SELECTOR)) handleMdChromeEl(root);
+      const targets = root.querySelectorAll(MD_CHROME_UI_SELECTOR);
+      for (let i = 0; i < targets.length; i++) handleMdChromeEl(targets[i]);
+    } else if (root.childNodes && root.childNodes.length > 0) {
+      const MD_CHROME_TIDS = new Set([
+        'code-block-preview-toggle', 'code-block-preview-button', 'code-block-raw-button',
+        'agent-embed-open-button', 'agent-embed-fallback', 'plugin-card-fallback',
+        'chat-credential-card-action', 'plugin-suggestion-card-unavailable', 'plugin-suggestion-card'
+      ]);
+      const stack = [root];
+      while (stack.length > 0) {
+        const cur = stack.pop();
+        if (!cur || cur.nodeType !== Node.ELEMENT_NODE) continue;
+        const tag = (cur.tagName || '').toUpperCase();
+        if (CODE_OR_LITERAL_TAGS.has(tag)) continue;
+        const tid = cur.getAttribute ? (cur.getAttribute('data-testid') || '') : '';
+        if (tid && MD_CHROME_TIDS.has(tid)) {
+          handleMdChromeEl(cur);
+          // code-block-preview-toggle 为容器，内部仍嵌套 preview/raw 两个切换按钮，需继续压栈遍历
+          if (tid !== 'code-block-preview-toggle') {
+            continue;
+          }
+        }
+        if (tag === 'BUTTON' && cur.getAttribute && cur.getAttribute('aria-label')) {
+          translateProtectedUiAriaAttr(cur);
         }
         const kids = cur.childNodes || [];
         for (let i = kids.length - 1; i >= 0; i--) {
@@ -11377,6 +11924,7 @@
         }
         translateProtectedMediaInSubtree(node);
         translateProtectedUserStepUiInSubtree(node);
+        translateProtectedMarkdownUiInSubtree(node);
       }
       return;
     }
@@ -11495,6 +12043,7 @@
             if (attrs.has('aria-label')) {
               translateComposerLabel(target);
               translateProtectedMediaAttr(target, 'aria-label');
+              translateProtectedUiAriaAttr(target);
             }
             if (attrs.has('alt')) translateProtectedMediaAttr(target, 'alt');
             continue;
