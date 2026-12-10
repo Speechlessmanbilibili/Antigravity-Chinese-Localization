@@ -515,6 +515,97 @@ check('上下文 Token 明细：System Prompt: 1,234 tokens', translatePacked('S
 check('登录通用提示：Sign in to GitHub', translatePacked('Sign in to GitHub'), '登录GitHub');
 check('查看更多分类：See 5 more plugins', translatePacked('See 5 more plugins'), '再查看5个插件');
 
+// 场景 G：快捷键、远程 SSH、Cookie 导入与自动化启用动态模板
+check('快捷键冲突提示（多命令自动中文化）', translatePacked('Conflict: also assigned to Accept Step, Select Sidebar Item 2'), '冲突：也已分配给接受步骤、选择侧边栏第2项');
+check('重置快捷键提示', translatePacked('Reset Accept Step to default'), '将“接受步骤”重置为默认快捷键');
+check('远程 SSH 连接中', translatePacked('Connecting to devbox…'), '正在连接到devbox……');
+check('不抢占语言服务器连接提示', translatePacked('Connecting to language server...'), '正在连接语言服务器……');
+check('SSH 隐藏主机', translatePacked('Hide devbox from this list'), '从此列表中隐藏devbox');
+check('Cookie 未找到提示', translatePacked('No cookies found for github.com in Chrome.'), '在Chrome中未找到github.com的Cookie。');
+check('自动化启用提示', translatePacked('Enabled "Daily Digest".'), '已启用“Daily Digest”。');
+
+// 场景 H：全界面 13 种 React 拆段组合句（均验证保留节点引用与打包紧凑效果）
+const connDiv = mkRichEl('DIV', [mkDomText('3'), mkDomText(' on for this conversation')]);
+translatePackedNode(connDiv);
+check('拆段 Connectors 副标题', connDiv.childNodes.map((n) => n.nodeValue).join(''), '3个已在当前对话中启用');
+
+const setTitleDiv = mkRichEl('DIV', [mkDomText('Settings - '), mkDomText('General')]);
+translatePackedNode(setTitleDiv);
+check('拆段设置页标题栏', setTitleDiv.childNodes.map((n) => n.nodeValue).join(''), '设置 - 通用');
+
+const imgCntSpan = mkRichEl('SPAN', [mkDomText('2'), mkDomText(' '), mkDomText('images')]);
+translatePackedNode(imgCntSpan);
+check('拆段工具输出图片计数', imgCntSpan.childNodes.map((n) => n.nodeValue).join(''), '2张图片');
+
+const chunkCollapseP = mkRichEl('P', [mkDomText('In this case, '), mkDomText('4'), mkDomText(' chunks were collapsed into one. Chunks included in this read:')]);
+translatePackedNode(chunkCollapseP);
+check('拆段页面分块合并说明', chunkCollapseP.childNodes.map((n) => n.nodeValue).join(''), '本次已将4个分块合并为一个，本次读取包含的分块：');
+
+const diffInsDiv = mkRichEl('DIV', [mkDomText('5'), mkDomText(' insertion'), mkDomText('s'), mkDomText(' (+)')]);
+translatePackedNode(diffInsDiv);
+check('拆段 Diff 新增行提示', diffInsDiv.childNodes.map((n) => n.nodeValue).join(''), '5行新增（+）');
+
+const diffDelDiv = mkRichEl('DIV', [mkDomText('1'), mkDomText(' deletion'), mkDomText(''), mkDomText(' (-)')]);
+translatePackedNode(diffDelDiv);
+check('拆段 Diff 删除行提示', diffDelDiv.childNodes.map((n) => n.nodeValue).join(''), '1行删除（-）');
+
+const holdShiftKbd = mkRichEl('KBD', [mkDomText('Shift')]);
+const holdUploadSpan = mkRichEl('SPAN', [mkDomText('Hold '), holdShiftKbd, mkDomText(' to upload')]);
+translatePackedNode(holdUploadSpan);
+check('拆段拖拽上传提示', holdUploadSpan.childNodes[0].nodeValue + 'Shift' + holdUploadSpan.childNodes[2].nodeValue, '按住Shift以上传');
+
+const snapLi1B = mkDomText('Workspace > Restore to Snapshot');
+const snapLi1 = mkRichEl('LI', [mkDomText('Go to '), mkRichEl('B', [snapLi1B]), mkDomText(' in the top menu.')]);
+translatePackedNode(snapLi1);
+check('拆段恢复快照步骤 1', snapLi1.childNodes[0].nodeValue + snapLi1B.nodeValue + snapLi1.childNodes[2].nodeValue, '前往顶部菜单中的工作区 > 恢复到快照。');
+
+const snapLi2B = mkDomText('quick pick');
+const snapLi2 = mkRichEl('LI', [mkDomText('Select the latest snapshot from the '), mkRichEl('B', [snapLi2B]), mkDomText('.')]);
+translatePackedNode(snapLi2);
+check('拆段恢复快照步骤 2', snapLi2.childNodes[0].nodeValue + snapLi2B.nodeValue + snapLi2.childNodes[2].nodeValue, '从快速选择列表中选择最新快照。');
+
+const delStrongText = mkDomText('3 conversations');
+const delConfirmP = mkRichEl('P', [mkDomText('This will permanently delete '), mkRichEl('STRONG', [delStrongText]), mkDomText(' '), mkDomText('within it.')]);
+translatePackedNode(delConfirmP);
+check('拆段永久删除确认提示', delConfirmP.childNodes[0].nodeValue + delStrongText.nodeValue + delConfirmP.childNodes[2].nodeValue + delConfirmP.childNodes[3].nodeValue, '这将永久删除其中的3对话。');
+
+const pressKeySpan = mkRichEl('SPAN', [mkDomText('Pressed'), mkDomText(' '), mkRichEl('KBD', [mkDomText('Enter')]), mkDomText(' in Browser')]);
+translatePackedNode(pressKeySpan);
+check('拆段浏览器按键步骤', pressKeySpan.childNodes[0].nodeValue + pressKeySpan.childNodes[1].nodeValue + 'Enter' + pressKeySpan.childNodes[3].nodeValue, '已在浏览器中按下Enter');
+
+const dailySpanTxt = mkDomText('Daily');
+const dailyTimeTxt = mkDomText('9:00 AM');
+const dailyAroundSpan = mkRichEl('SPAN', [mkRichEl('SPAN', [dailySpanTxt]), mkDomText(' around'), mkDomText(' '), mkRichEl('SPAN', [dailyTimeTxt])]);
+translatePackedNode(dailyAroundSpan);
+check('拆段自动化日程：Daily around', dailySpanTxt.nodeValue + dailyAroundSpan.childNodes[1].nodeValue + dailyAroundSpan.childNodes[2].nodeValue + dailyTimeTxt.nodeValue, '每天约9:00 AM');
+
+const wkSpanTxt = mkDomText('Weekly');
+const wkDayTxt = mkDomText('Monday');
+const wkTimeTxt = mkDomText('8:30 AM');
+const wkAroundSpan = mkRichEl('SPAN', [mkRichEl('SPAN', [wkSpanTxt]), mkDomText(' on'), mkDomText(' '), mkRichEl('SPAN', [wkDayTxt]), mkDomText(' around'), mkDomText(' '), mkRichEl('SPAN', [wkTimeTxt])]);
+translatePackedNode(wkAroundSpan);
+check('拆段自动化日程：Weekly on Monday around', wkSpanTxt.nodeValue + wkAroundSpan.childNodes[1].nodeValue + wkAroundSpan.childNodes[2].nodeValue + wkDayTxt.nodeValue + wkAroundSpan.childNodes[4].nodeValue + wkAroundSpan.childNodes[5].nodeValue + wkTimeTxt.nodeValue, '每周一约8:30 AM');
+
+const spawnParentTxt = mkDomText('parent conversation');
+const spawnP = mkRichEl('P', [mkDomText('Worker'), mkDomText(' spawned from'), mkDomText(' '), mkRichEl('SPAN', [spawnParentTxt]), mkDomText('.')]);
+translatePackedNode(spawnP);
+check('拆段子智能体派生提示', spawnP.childNodes[0].nodeValue + spawnP.childNodes[1].nodeValue + spawnP.childNodes[2].nodeValue + spawnParentTxt.nodeValue + spawnP.childNodes[4].nodeValue, '工作者派生自父对话。');
+
+const managedAutoTxt = mkDomText('Nightly Sync');
+const managedSpan = mkRichEl('SPAN', [mkDomText('This '), mkDomText('project'), mkDomText(' is managed by the'), mkDomText(' '), mkRichEl('STRONG', [managedAutoTxt]), mkDomText(' automation and can only be deleted by deleting that automation.')]);
+translatePackedNode(managedSpan);
+check('拆段危险区自动化托管提示', managedSpan.childNodes[0].nodeValue + managedSpan.childNodes[1].nodeValue + managedSpan.childNodes[2].nodeValue + managedSpan.childNodes[3].nodeValue + managedAutoTxt.nodeValue + managedSpan.childNodes[5].nodeValue, '此项目由自动化Nightly Sync托管，只能通过删除该自动化来删除。');
+
+const switchLinkTxt = mkDomText('Plugins Manager');
+const switchAccDiv = mkRichEl('DIV', [mkDomText('To switch accounts, sign out in the '), mkRichEl('A', [switchLinkTxt]), mkDomText(' and sign in again.')]);
+translatePackedNode(switchAccDiv);
+check('拆段切换账号引导', switchAccDiv.childNodes[0].nodeValue + switchLinkTxt.nodeValue + switchAccDiv.childNodes[2].nodeValue, '如需切换账号，请先在插件管理器中退出登录，然后重新登录。');
+
+const signedLinkTxt = mkDomText('Plugins Manager');
+const signedAsDiv = mkRichEl('DIV', [mkDomText('Signed in as '), mkDomText('alice@example.com'), mkDomText('. To use another account, add it in the'), mkDomText(' '), mkRichEl('A', [signedLinkTxt]), mkDomText(' and make it the default.')]);
+translatePackedNode(signedAsDiv);
+check('拆段设为默认账号引导', signedAsDiv.childNodes[0].nodeValue + signedAsDiv.childNodes[1].nodeValue + signedAsDiv.childNodes[2].nodeValue + signedAsDiv.childNodes[3].nodeValue + signedLinkTxt.nodeValue + signedAsDiv.childNodes[5].nodeValue, '已登录为alice@example.com。如需使用其他账号，请在插件管理器中添加并设为默认账号。');
+
 // 3d. 主进程 hudAgents 间隔号打包期去空格（Windows 本地包无此文件，直接对纯函数断言）
 const hudSample = "text: `${(0, overlay_1.overlayDisplayName)(label)} · ${app || '正在启动'} · ${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,";
 check(

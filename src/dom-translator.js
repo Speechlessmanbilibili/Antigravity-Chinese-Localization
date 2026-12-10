@@ -7930,6 +7930,60 @@
         }
       }
     }],
+    [["conflict", "reset"], (trimmed, text) => {
+      // 快捷键设置页动态提示（冲突提示与重置提示；侧栏序号与添加提示上游已覆）
+      if (/^Conflict:\s*also assigned to\s+([^\r\n]{1,180})$/.test(trimmed)) {
+        const rawList = trimmed.match(/^Conflict:\s*also assigned to\s+([^\r\n]{1,180})$/)[1];
+        const itemsCn = rawList.split(',').map((part) => {
+          const item = part.trim();
+          if (!item) return '';
+          if (Object.prototype.hasOwnProperty.call(dictionary, item)) return dictionary[item];
+          const lowHit = lowerDictionary.get(item.toLowerCase());
+          if (lowHit) return lowHit;
+          if (/^Select Sidebar Item (\d+)$/.test(item)) return item.replace(/^Select Sidebar Item (\d+)$/, '选择侧边栏第 $1 项');
+          return item;
+        }).filter(Boolean).join('、');
+        const fixed = padCjk('冲突：也已分配给', itemsCn, '');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Reset\s+([^\r\n]{1,100})\s+to default$/.test(trimmed)) {
+        const act = trimmed.match(/^Reset\s+([^\r\n]{1,100})\s+to default$/)[1].trim();
+        const actCn = (Object.prototype.hasOwnProperty.call(dictionary, act) && dictionary[act]) || lowerDictionary.get(act.toLowerCase()) || act;
+        const fixed = '将“' + actCn + '”重置为默认快捷键';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["connecting", "hide", "no", "enabled"], (trimmed, text) => {
+      // 远程 SSH 连接与隐藏主机、Cookie 未找到与自动化启用提示（其余同类提示上游已覆）
+      if (/^Connecting to\s+([^\r\n]{1,100})(?:\u2026|\.{3})$/.test(trimmed)) {
+        const host = trimmed.match(/^Connecting to\s+([^\r\n]{1,100})(?:\u2026|\.{3})$/)[1].trim();
+        if (host && host.toLowerCase() !== 'language server') {
+          const fixed = '正在连接到 ' + host + '……';
+          cacheSet(trimmed, fixed);
+          return replaceTrimmed(text, trimmed, fixed);
+        }
+      }
+      if (/^Hide\s+([^\r\n]{1,100})\s+from this list$/.test(trimmed)) {
+        const host = trimmed.match(/^Hide\s+([^\r\n]{1,100})\s+from this list$/)[1].trim();
+        const fixed = '从此列表中隐藏 ' + host;
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^No cookies found for\s+([^\r\n]{1,100})\s+in Chrome\.$/.test(trimmed)) {
+        const site = trimmed.match(/^No cookies found for\s+([^\r\n]{1,100})\s+in Chrome\.$/)[1].trim();
+        const fixed = padCjk('在 Chrome 中未找到', site, '的 Cookie。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if (/^Enabled "([^\r\n"]{1,100})"\.$/.test(trimmed)) {
+        const name = trimmed.match(/^Enabled "([^\r\n"]{1,100})"\.$/)[1];
+        const fixed = '已启用“' + name + '”。';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
     [null, (trimmed, text) => {
       // 后缀固定型动态文案（归档分组、PDF 批注、上下文 Token 明细），严格锚定结尾防误译
       if (/^([^\r\n]{1,60})\s+\(Archived\)$/.test(trimmed)) {
@@ -10386,6 +10440,304 @@
         setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '' : ' ');
         setTextNodeValueIfChanged(durKids[0], secNum + (__AGY_PACK_AUTOSPACE_COMPACT__ ? '秒' : ' 秒'));
         return true;
+      }
+    }
+
+    // 个人特化：含内联元素或固定多段结构的 React 拆段组合句（置于 slots 单节点前置循环之前，兼容嵌套 <kbd>/<a>/<strong>/<span>）
+    // 1) Connectors 副标题：{n}{" on for this conversation"}
+    if (
+      children.length === 2 &&
+      children[0].nodeType === Node.TEXT_NODE &&
+      children[1].nodeType === Node.TEXT_NODE
+    ) {
+      const c0 = children[0].nodeValue || '';
+      const c1 = children[1].nodeValue || '';
+      if (/^\d+$/.test(c0.trim()) && (c1 === ' on for this conversation' || c1 === ' 个已在当前对话中启用' || c1 === '个已在当前对话中启用')) {
+        translatedNodes.set(children[0], c0);
+        setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '个已在当前对话中启用' : ' 个已在当前对话中启用');
+        return true;
+      }
+      // 2) 设置页标题栏：{"Settings - "}{sectionName}
+      if ((c0 === 'Settings - ' || c0 === '设置 - ') && c1.trim()) {
+        setTextNodeValueIfChanged(children[0], '设置 - ');
+        const secCn = translateString(c1);
+        setTextNodeValueIfChanged(children[1], secCn);
+        return true;
+      }
+    }
+    // 3) 工具输出图片计数：{n}{" "}{"image"|"images"} 与 分块合并说明：{"In this case, "}{n}{" chunks were collapsed..."}
+    if (
+      children.length === 3 &&
+      children[0].nodeType === Node.TEXT_NODE &&
+      children[1].nodeType === Node.TEXT_NODE &&
+      children[2].nodeType === Node.TEXT_NODE
+    ) {
+      const t0 = children[0].nodeValue || '';
+      const t1 = children[1].nodeValue || '';
+      const t2 = children[2].nodeValue || '';
+      if (/^\d+$/.test(t0.trim()) && (t1 === ' ' || t1 === '') && (t2 === 'image' || t2 === 'images' || t2 === '张图片')) {
+        translatedNodes.set(children[0], t0);
+        setTextNodeValueIfChanged(children[1], __AGY_PACK_AUTOSPACE_COMPACT__ ? '' : ' ');
+        setTextNodeValueIfChanged(children[2], '张图片');
+        return true;
+      }
+      if (
+        (t0 === 'In this case, ' || t0 === '本次已将 ' || t0 === '本次已将') &&
+        /^\d+$/.test(t1.trim()) &&
+        (t2 === ' chunks were collapsed into one. Chunks included in this read:' || t2 === ' 个分块合并为一个，本次读取包含的分块：' || t2 === '个分块合并为一个，本次读取包含的分块：')
+      ) {
+        setTextNodeValueIfChanged(children[0], '本次已将' + spInline);
+        translatedNodes.set(children[1], t1);
+        setTextNodeValueIfChanged(children[2], spInline + '个分块合并为一个，本次读取包含的分块：');
+        return true;
+      }
+    }
+    // 4) Diff 增删行悬浮提示：{n}{" insertion"|" deletion"}{""|"s"}{" (+)"|" (-)"}
+    if (
+      children.length === 4 &&
+      children[0].nodeType === Node.TEXT_NODE &&
+      children[1].nodeType === Node.TEXT_NODE &&
+      children[2].nodeType === Node.TEXT_NODE &&
+      children[3].nodeType === Node.TEXT_NODE
+    ) {
+      const d0 = children[0].nodeValue || '';
+      const d1 = children[1].nodeValue || '';
+      const d2 = children[2].nodeValue || '';
+      const d3 = children[3].nodeValue || '';
+      if (/^\d+$/.test(d0.trim()) && (d2 === '' || d2 === 's')) {
+        if ((d1 === ' insertion' || d1 === ' 行新增' || d1 === '行新增') && (d3 === ' (+)' || d3 === '（+）')) {
+          translatedNodes.set(children[0], d0);
+          setTextNodeValueIfChanged(children[1], spInline + '行新增');
+          setTextNodeValueIfChanged(children[2], '');
+          setTextNodeValueIfChanged(children[3], '（+）');
+          return true;
+        }
+        if ((d1 === ' deletion' || d1 === ' 行删除' || d1 === '行删除') && (d3 === ' (-)' || d3 === '（-）')) {
+          translatedNodes.set(children[0], d0);
+          setTextNodeValueIfChanged(children[1], spInline + '行删除');
+          setTextNodeValueIfChanged(children[2], '');
+          setTextNodeValueIfChanged(children[3], '（-）');
+          return true;
+        }
+      }
+    }
+    // 5) （Searching N loaded messages 由上游 ticket-63 原生规则处理，此处不重复拦截）
+    // 6) 三节点含内联元素组合句：拖拽上传、账号切换引导、快照恢复引导
+    if (
+      children.length === 3 &&
+      children[0].nodeType === Node.TEXT_NODE &&
+      children[1].nodeType === Node.ELEMENT_NODE &&
+      children[2].nodeType === Node.TEXT_NODE
+    ) {
+      const a0 = children[0].nodeValue || '';
+      const a2 = children[2].nodeValue || '';
+      if ((a0 === 'Hold ' || a0 === '按住 ' || a0 === '按住') && (a2 === ' to upload' || a2 === ' 以上传' || a2 === '以上传')) {
+        setTextNodeValueIfChanged(children[0], '按住' + spInline);
+        setTextNodeValueIfChanged(children[2], spInline + '以上传');
+        return true;
+      }
+      if (
+        (a0 === 'To switch accounts, sign out in the ' || a0 === '如需切换账号，请先在 ' || a0 === '如需切换账号，请先在') &&
+        (a2 === ' and sign in again.' || a2 === ' 中退出登录，然后重新登录。' || a2 === '中退出登录，然后重新登录。')
+      ) {
+        setTextNodeValueIfChanged(children[0], '如需切换账号，请先在' + spInline);
+        translateNode(children[1]);
+        setTextNodeValueIfChanged(children[2], spInline + '中退出登录，然后重新登录。');
+        return true;
+      }
+      if (
+        (a0 === 'Go to ' || a0 === '前往顶部菜单中的') &&
+        (a2 === ' in the top menu.' || a2 === '。')
+      ) {
+        const innerB = children[1].childNodes && children[1].childNodes.length === 1 && children[1].childNodes[0].nodeType === Node.TEXT_NODE
+          ? children[1].childNodes[0]
+          : null;
+        if (innerB && (innerB.nodeValue === 'Workspace > Restore to Snapshot' || innerB.nodeValue === '工作区 > 恢复到快照')) {
+          setTextNodeValueIfChanged(children[0], '前往顶部菜单中的');
+          setTextNodeValueIfChanged(innerB, '工作区 > 恢复到快照');
+          setTextNodeValueIfChanged(children[2], '。');
+          return true;
+        }
+      }
+      if (
+        (a0 === 'Select the latest snapshot from the ' || a0 === '从') &&
+        (a2 === '.' || a2 === '中选择最新快照。')
+      ) {
+        const innerB2 = children[1].childNodes && children[1].childNodes.length === 1 && children[1].childNodes[0].nodeType === Node.TEXT_NODE
+          ? children[1].childNodes[0]
+          : null;
+        if (innerB2 && (innerB2.nodeValue === 'quick pick' || innerB2.nodeValue === '快速选择列表')) {
+          setTextNodeValueIfChanged(children[0], '从');
+          setTextNodeValueIfChanged(innerB2, '快速选择列表');
+          setTextNodeValueIfChanged(children[2], '中选择最新快照。');
+          return true;
+        }
+      }
+    }
+    // 7) 四节点含内联元素组合句：永久删除确认、浏览器按键步骤、自动化日程（每天/工作日约……）
+    if (children.length === 4) {
+      if (
+        children[0].nodeType === Node.TEXT_NODE &&
+        children[1].nodeType === Node.ELEMENT_NODE &&
+        children[2].nodeType === Node.TEXT_NODE &&
+        children[3].nodeType === Node.TEXT_NODE
+      ) {
+        const p0 = children[0].nodeValue || '';
+        const p3 = children[3].nodeValue || '';
+        if (
+          (p0 === 'This will permanently delete ' || p0 === '这将永久删除其中的' || p0 === '这将永久删除其中的 ') &&
+          (p3 === 'within it.' || p3 === '。')
+        ) {
+          setTextNodeValueIfChanged(children[0], '这将永久删除其中的' + spInline);
+          translateNode(children[1]);
+          setTextNodeValueIfChanged(children[2], '');
+          setTextNodeValueIfChanged(children[3], '。');
+          return true;
+        }
+      }
+      if (
+        children[0].nodeType === Node.TEXT_NODE &&
+        children[1].nodeType === Node.TEXT_NODE &&
+        children[2].nodeType === Node.ELEMENT_NODE &&
+        children[3].nodeType === Node.TEXT_NODE
+      ) {
+        const k0 = children[0].nodeValue || '';
+        const k3 = children[3].nodeValue || '';
+        if (
+          (k0 === 'Pressing' || k0 === 'Pressed' || k0 === '正在在浏览器中按下' || k0 === '已在浏览器中按下') &&
+          (k3 === ' in Browser' || k3 === '')
+        ) {
+          const isPressing = k0 === 'Pressing' || k0 === '正在在浏览器中按下';
+          setTextNodeValueIfChanged(children[0], isPressing ? '正在在浏览器中按下' : '已在浏览器中按下');
+          setTextNodeValueIfChanged(children[1], spInline);
+          setTextNodeValueIfChanged(children[3], '');
+          return true;
+        }
+      }
+      if (
+        children[0].nodeType === Node.ELEMENT_NODE &&
+        children[1].nodeType === Node.TEXT_NODE &&
+        children[2].nodeType === Node.TEXT_NODE &&
+        children[3].nodeType === Node.ELEMENT_NODE
+      ) {
+        const r1 = children[1].nodeValue || '';
+        if (r1 === ' around' || r1 === '约' || r1 === ' 约 ') {
+          const freqNode = children[0].childNodes && children[0].childNodes.length === 1 && children[0].childNodes[0].nodeType === Node.TEXT_NODE
+            ? children[0].childNodes[0]
+            : null;
+          if (freqNode && /^(?:Daily|Weekdays|每天|工作日)$/.test((freqNode.nodeValue || '').trim())) {
+            const fTxt = (freqNode.nodeValue || '').trim();
+            setTextNodeValueIfChanged(freqNode, (fTxt === 'Daily' || fTxt === '每天') ? '每天' : '工作日');
+            setTextNodeValueIfChanged(children[1], '约');
+            setTextNodeValueIfChanged(children[2], spInline);
+            return true;
+          }
+        }
+      }
+    }
+    // 8) 五节点含内联元素组合句：子智能体派生自父对话
+    if (
+      children.length === 5 &&
+      children[0].nodeType === Node.TEXT_NODE &&
+      children[1].nodeType === Node.TEXT_NODE &&
+      children[2].nodeType === Node.TEXT_NODE &&
+      children[3].nodeType === Node.ELEMENT_NODE &&
+      children[4].nodeType === Node.TEXT_NODE
+    ) {
+      const w1 = children[1].nodeValue || '';
+      const w4 = children[4].nodeValue || '';
+      if ((w1 === ' spawned from' || w1 === ' 派生自' || w1 === '派生自') && (w4 === '.' || w4 === '。')) {
+        const role0 = (children[0].nodeValue || '').trim();
+        if (role0 === 'Worker') setTextNodeValueIfChanged(children[0], '工作者');
+        else translatedNodes.set(children[0], children[0].nodeValue);
+        setTextNodeValueIfChanged(children[1], spInline + '派生自');
+        setTextNodeValueIfChanged(children[2], spInline);
+        const parentSpanNode = children[3].childNodes && children[3].childNodes.length === 1 && children[3].childNodes[0].nodeType === Node.TEXT_NODE
+          ? children[3].childNodes[0]
+          : null;
+        if (parentSpanNode && (parentSpanNode.nodeValue || '').trim() === 'parent conversation') {
+          setTextNodeValueIfChanged(parentSpanNode, '父对话');
+        }
+        setTextNodeValueIfChanged(children[4], '。');
+        return true;
+      }
+    }
+    // 9) 六节点含内联元素组合句：危险区自动化托管提示 & 切换默认账号引导
+    if (children.length === 6) {
+      if (
+        children[0].nodeType === Node.TEXT_NODE &&
+        children[1].nodeType === Node.TEXT_NODE &&
+        children[2].nodeType === Node.TEXT_NODE &&
+        children[3].nodeType === Node.TEXT_NODE &&
+        children[4].nodeType === Node.ELEMENT_NODE &&
+        children[5].nodeType === Node.TEXT_NODE
+      ) {
+        const m0 = children[0].nodeValue || '';
+        const m1 = (children[1].nodeValue || '').trim().toLowerCase();
+        const m2 = children[2].nodeValue || '';
+        const m5 = children[5].nodeValue || '';
+        if (
+          (m0 === 'This ' || m0 === '此') &&
+          (m1 === 'project' || m1 === 'workspace' || m1 === '项目' || m1 === '工作区') &&
+          (m2 === ' is managed by the' || m2 === '由自动化' || m2 === '由自动化 ') &&
+          (m5 === ' automation and can only be deleted by deleting that automation.' || m5 === '托管，只能通过删除该自动化来删除。' || m5 === ' 托管，只能通过删除该自动化来删除。')
+        ) {
+          setTextNodeValueIfChanged(children[0], '此');
+          setTextNodeValueIfChanged(children[1], (m1 === 'workspace' || m1 === '工作区') ? '工作区' : '项目');
+          setTextNodeValueIfChanged(children[2], '由自动化');
+          setTextNodeValueIfChanged(children[3], spInline);
+          setTextNodeValueIfChanged(children[5], spInline + '托管，只能通过删除该自动化来删除。');
+          return true;
+        }
+        if (
+          (m0 === 'Signed in as ' || m0 === '已登录为' || m0 === '已登录为 ') &&
+          (m2 === '. To use another account, add it in the' || m2 === '。如需使用其他账号，请在') &&
+          (m5 === ' and make it the default.' || m5 === ' 中添加并设为默认账号。' || m5 === '中添加并设为默认账号。')
+        ) {
+          setTextNodeValueIfChanged(children[0], '已登录为' + spInline);
+          translatedNodes.set(children[1], children[1].nodeValue);
+          setTextNodeValueIfChanged(children[2], '。如需使用其他账号，请在');
+          setTextNodeValueIfChanged(children[3], spInline);
+          translateNode(children[4]);
+          setTextNodeValueIfChanged(children[5], spInline + '中添加并设为默认账号。');
+          return true;
+        }
+      }
+    }
+    // 10) 七节点含内联元素组合句：自动化日程（每周星期X约……）
+    if (
+      children.length === 7 &&
+      children[0].nodeType === Node.ELEMENT_NODE &&
+      children[1].nodeType === Node.TEXT_NODE &&
+      children[2].nodeType === Node.TEXT_NODE &&
+      children[3].nodeType === Node.ELEMENT_NODE &&
+      children[4].nodeType === Node.TEXT_NODE &&
+      children[5].nodeType === Node.TEXT_NODE &&
+      children[6].nodeType === Node.ELEMENT_NODE
+    ) {
+      const w1 = children[1].nodeValue || '';
+      const w4 = children[4].nodeValue || '';
+      if ((w1 === ' on' || w1 === '') && (w4 === ' around' || w4 === '约')) {
+        const wkNode = children[0].childNodes && children[0].childNodes.length === 1 && children[0].childNodes[0].nodeType === Node.TEXT_NODE
+          ? children[0].childNodes[0]
+          : null;
+        const dayNode = children[3].childNodes && children[3].childNodes.length === 1 && children[3].childNodes[0].nodeType === Node.TEXT_NODE
+          ? children[3].childNodes[0]
+          : null;
+        if (wkNode && (wkNode.nodeValue === 'Weekly' || wkNode.nodeValue === '每周') && dayNode) {
+          setTextNodeValueIfChanged(wkNode, '每周');
+          setTextNodeValueIfChanged(children[1], '');
+          setTextNodeValueIfChanged(children[2], '');
+          const dayMap = {
+            Monday: '一', Tuesday: '二', Wednesday: '三', Thursday: '四',
+            Friday: '五', Saturday: '六', Sunday: '日',
+          };
+          const dayRaw = (dayNode.nodeValue || '').trim();
+          setTextNodeValueIfChanged(dayNode, dayMap[dayRaw] || translateString(dayRaw));
+          setTextNodeValueIfChanged(children[4], '约');
+          setTextNodeValueIfChanged(children[5], spInline);
+          return true;
+        }
       }
     }
 

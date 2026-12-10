@@ -6372,7 +6372,10 @@ const dictionary = {
     "1 image attachment": "1 张图片附件",
     "1 video attachment": "1 个视频附件",
     "1 audio attachment": "1 个音频附件",
-    "1 Side Question": "1 个侧边提问"
+    "1 Side Question": "1 个侧边提问",
+    "Stop SSH Server...": "停止 SSH 服务器……",
+    "quick pick": "快速选择列表",
+    "Plugins Manager": "插件管理器"
 };
 
 const coreWords = {
