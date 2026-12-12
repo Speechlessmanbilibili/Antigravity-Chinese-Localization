@@ -166,17 +166,17 @@ check('context-usage-panel 单节点 N% used 翻译', translateString('42% used'
 check('短窗口限额 7d limit / 24h limit 泛化翻译', [translateString('7d limit'), translateString('24h limit')], ['7 天限额', '24 小时限额']);
 check('API Key after relaunching 提示翻译', translateString('Changes take effect after relaunching Antigravity.'), '重启 Antigravity 后更改生效。');
 check('API Key Failed to relaunch 提示翻译', translateString('Failed to relaunch Antigravity. Please relaunch manually.'), '重启 Antigravity 失败，请手动重新启动。');
-check('5 小时滚动限流独立提示', translateString('Your 5-hour usage limit has been reached.'), '您的 5 小时用量上限已达。');
-check('5 小时滚动限流带刷新时间提示', translateString('Your 5-hour usage limit has been reached. It will refresh on Dec 8, 2026, 6:00 PM.'), '您的 5 小时用量上限已达，将于 Dec 8, 2026, 6:00 PM 刷新。');
+check('5 小时滚动限流独立提示', translateString('Your 5-hour usage limit has been reached.'), '你的 5 小时用量上限已达。');
+check('5 小时滚动限流带刷新时间提示', translateString('Your 5-hour usage limit has been reached. It will refresh on Dec 8, 2026, 6:00 PM.'), '你的 5 小时用量上限已达，将于 Dec 8, 2026, 6:00 PM 刷新。');
 check(
   '5 小时滚动限流与超额启用组合提示',
   translateString('Your 5-hour usage limit has been reached. It will refresh on 6:00 PM. To continue using this model now, enable AI Credit overages.'),
-  '您的 5 小时用量上限已达，将于 6:00 PM 刷新。若要立即继续使用此模型，请开启 AI 点数超限使用。'
+  '你的 5 小时用量上限已达，将于 6:00 PM 刷新。若要立即继续使用此模型，请开启 AI 点数超额使用。'
 );
 check(
   'Always 禁用说明单节点牛津逗号形态',
   translateString("Always isn't offered for Chrome: it can reach your messages, files, or the web."),
-  '不支持设置“始终允许”：Chrome——它可访问您的消息、文件或网络。'
+  '不支持设置“始终允许”：Chrome——它可访问你的消息、文件或网络。'
 );
 check(
   '桌面审批新文案 Open {app} to review and allow this action.',
@@ -273,7 +273,7 @@ const staticCases = [
   ['Get more access', '获取更多额度'],
   ['Guided model selection', '引导式模型选择'],
   ['Agent emotes', '智能体动态表情'],
-  ['Your MCP servers', '您的 MCP 服务器'],
+  ['Your MCP servers', '你的 MCP 服务器'],
   ['Sign in with OAuth', '使用 OAuth 登录'],
   ['Computer Use', '桌面控制'],
   ['Window hidden for privacy', '为保护隐私已隐藏窗口'],
@@ -282,7 +282,7 @@ const staticCases = [
   ['Route to this thread', '路由到此话题'],
   ['Executing notebook cells', '正在执行 Notebook 单元格'],
   ['Type a message or attach a file to send', '输入消息或附加文件后发送'],
-  ['Cancel (⌃C)', '取消 (⌃C)'],
+  ['Cancel (⌃C)', '取消（⌃C）'],
 ];
 for (const [en, zh] of staticCases) {
   check(`静态词条: ${en}`, translateString(en), zh);
@@ -295,7 +295,7 @@ const dynamicCases = [
   ['prod-box.internal is not responding.', 'prod-box.internal 无响应。'],
   ['Update Antigravity on dev-vm to continue here.', '请更新 dev-vm 上的 Antigravity 以在此继续。'],
   ['Disable Word Wrap (Alt+Z)', '关闭自动换行（Alt+Z）'],
-  ['Running for 2m 15s', '已运行 2 分钟 15 秒'],
+  ['Running for 2m 15s', '已运行 2 分 15 秒'],
   ['Automation backlog (4)', '自动化待办队列（4）'],
   ['Started "Daily Sync".', '已启动“Daily Sync”。'],
   ['Handler #3', '处理程序 #3'],
@@ -306,7 +306,7 @@ const dynamicCases = [
   ['Enter credentials directly in Slack, then reply in chat.', '请直接在 Slack 中输入凭据，然后回到对话回复。'],
   ['Snoozed "Fix $& bug"', '已为“Fix $& bug”设置稍后提醒'],
   ['Model unavailable, retrying in 5s (attempt 2)', '模型暂不可用，5 秒后重试（第 2 次尝试）'],
-  ['Project demo-app already exists for this folder. Would you like to continue using it or make a new one?', '此文件夹已存在项目 demo-app。您想继续使用该项目还是新建一个？'],
+  ['Project demo-app already exists for this folder. Would you like to continue using it or make a new one?', '此文件夹已存在项目 demo-app。你想继续使用该项目还是新建一个？'],
   ['Committed to feat/v2.39.0', '已提交到分支 feat/v2.39.0'],
   ['Delete all Personal Agents data', '删除全部个人智能体数据'],
   ['Delete all temp data', 'Delete all temp data'],
@@ -351,7 +351,7 @@ for (const [en, zh] of dynamicCases) {
   check('Your Plan 兄弟 div 堆栈不触发组合句误拼', tryCombinedSentenceTranslation(planStack), false);
   translateNode(planStack);
   check('Your Plan 兄弟 div 堆栈首项翻译', planStack.childNodes[0].textContent, '当前方案：Pro');
-  check('Your Plan 兄弟 div 堆栈次项 Manage Subscription 正常翻译', planStack.childNodes[1].textContent, '管理订阅计划');
+  check('Your Plan 兄弟 div 堆栈次项 Manage Subscription 正常翻译', planStack.childNodes[1].textContent, '管理订阅方案');
 
   const spanPair = mockEl('div', [
     mockEl('span', [mockText('Project: Demo')]),

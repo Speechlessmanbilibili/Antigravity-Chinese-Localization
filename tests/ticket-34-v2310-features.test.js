@@ -73,7 +73,7 @@ check('deviceChooser.js 包含 取消 按钮汉化', deviceChooserSource.include
 check('webviewPopupSecurity.js 包含 不安全 状态汉化', webviewSecuritySource.includes("insecure: '不安全'"), true);
 check('webviewPopupSecurity.js 包含 ⚠ 不安全 状态汉化', webviewSecuritySource.includes("dangerous: '⚠ 不安全'"), true);
 check('webviewPopupSecurity.js 包含 连接安全 描述汉化', webviewSecuritySource.includes("'连接安全'"), true);
-check('webviewPopupSecurity.js 包含 连接信息… 菜单汉化', webviewSecuritySource.includes("label: '连接信息…'"), true);
+check('webviewPopupSecurity.js 包含 连接信息…… 菜单汉化', webviewSecuritySource.includes("label: '连接信息……'"), true);
 check('webviewPopupSecurity.js 包含 连接信息 弹窗标题汉化', webviewSecuritySource.includes("title: '连接信息'"), true);
 check('webviewPopupSecurity.js 包含 确定 按钮汉化', webviewSecuritySource.includes("buttons: ['确定']"), true);
 
@@ -89,7 +89,7 @@ const preloadSource = fs.readFileSync(path.join(distDir, 'preload.js'), 'utf-8')
 check('preload.js 包含 自动置顶 (Auto Pin) 汉化', preloadSource.includes('自动置顶'), true);
 check('preload.js 包含 选择 Antigravity 的声音 汉化', preloadSource.includes('选择 Antigravity 的声音'), true);
 check('preload.js 包含 清晰友好 声音特性描述汉化', preloadSource.includes('清晰友好'), true);
-check('preload.js 包含 搜索快捷键... 汉化', preloadSource.includes('搜索快捷键...'), true);
+check('preload.js 包含 搜索快捷键…… 汉化', preloadSource.includes('搜索快捷键……'), true);
 check('preload.js 包含 界面布局 汉化', preloadSource.includes('界面布局'), true);
 check('preload.js 包含 对话布局 汉化', preloadSource.includes('对话布局'), true);
 check('preload.js 包含 铺满 汉化', preloadSource.includes('铺满'), true);
@@ -100,11 +100,11 @@ console.log('\n--- 4. app.asar.ready 打包产物全面验证 ---');
 const asarSource = fs.readFileSync(readyAsarPath).toString('utf-8');
 
 check('app.asar.ready 包含 连接设备', asarSource.includes('连接设备'), true);
-check('app.asar.ready 包含 连接信息…', asarSource.includes('连接信息…'), true);
+check('app.asar.ready 包含 连接信息……', asarSource.includes('连接信息……'), true);
 check('app.asar.ready 包含 自动置顶', asarSource.includes('自动置顶'), true);
 check('app.asar.ready 包含 选择 Antigravity 的声音', asarSource.includes('选择 Antigravity 的声音'), true);
 check('app.asar.ready 包含 清晰友好', asarSource.includes('清晰友好'), true);
-check('app.asar.ready 包含 搜索快捷键...', asarSource.includes('搜索快捷键...'), true);
+check('app.asar.ready 包含 搜索快捷键……', asarSource.includes('搜索快捷键……'), true);
 check('app.asar.ready 包含 界面布局', asarSource.includes('界面布局'), true);
 check('app.asar.ready 包含 对话布局', asarSource.includes('对话布局'), true);
 check('app.asar.ready 包含 铺满', asarSource.includes('铺满'), true);

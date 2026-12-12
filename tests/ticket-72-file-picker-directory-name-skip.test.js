@@ -607,7 +607,7 @@ for (const [idx, node] of sidebarVcsNodes.entries()) {
   assert.equal(node.vcsDot.getAttribute('aria-label'), node.vcsDot.getAttribute('title'));
 }
 assert.equal(sidebarHeaderTitle.nodeValue, '工作区');
-assert.equal(sidebarFilterInput.getAttribute('placeholder'), '筛选文件...');
+assert.equal(sidebarFilterInput.getAttribute('placeholder'), '筛选文件……');
 assert.equal(sidebarFilterEmptyText.nodeValue, '无匹配文件');
 assert.equal(sidebarEmptyDirText.nodeValue, '空目录');
 
@@ -663,7 +663,7 @@ assert.equal(fpFileSubText.nodeValue, 'docs/tools');
 assert.equal(fpFolderPickerItemText.nodeValue, 'docs');
 assert.equal(fpArtifactLabelText.nodeValue, '实施计划');
 assert.equal(fpCommandLabelText.nodeValue, '打开项目选择器');
-assert.equal(fpShowMoreText.nodeValue, '显示 3 更多...');
+assert.equal(fpShowMoreText.nodeValue, '显示 3 更多……');
 
 assert.equal(pillDirText.nodeValue, 'docs');
 assert.equal(pillWrapFileText.nodeValue, 'tools');

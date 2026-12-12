@@ -6,7 +6,7 @@ const vm = require('vm');
 const assert = require('assert');
 const { readAsarPackageVersion } = require('../asar-version');
 const { isLocalizedAsar } = require('../auto-restore');
-const { buildDomTranslatorInjection } = require('../src/build-injection');
+const { buildPackedDomTranslatorInjection, transformExtractedFileForPack } = require('../src/personal-pack-transform');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const readyAsarPath = path.join(ROOT_DIR, 'app.asar.ready');
@@ -104,7 +104,7 @@ const localized = isLocalizedAsar(readyAsarPath);
 console.log(`3. isLocalizedAsar 指纹识别: ${localized}`);
 assert.strictEqual(localized, true, 'isLocalizedAsar(app.asar.ready) 必须返回 true');
 
-const expectedInjection = buildDomTranslatorInjection();
+const expectedInjection = buildPackedDomTranslatorInjection();
 const preloadStr = extractFileFromAsar(readyAsarPath, 'dist/preload.js');
 const wizardPreloadStr = extractFileFromAsar(readyAsarPath, 'dist/ideInstall/wizardPreload.js');
 const menuStr = extractFileFromAsar(readyAsarPath, 'dist/menu.js');
@@ -123,9 +123,9 @@ assert.ok(ipcStr.includes('const contextMenuTranslationMap = {'), 'dist/ipcHandl
 assert.ok(trayStr.includes('退出'), 'dist/tray.js 缺少系统托盘汉化文案');
 assert.ok(updaterStr.includes('检查更新') && updaterStr.includes('重启以应用更新'), 'dist/updater.js 缺少更新菜单状态机汉化映射');
 assert.ok(windowControlsStr.includes('最小化') && windowControlsStr.includes('关闭'), '自定义窗口控制按钮模块 (customWindowControls.js / loadingOverlay.js) 缺少汉化');
-console.log('4. 注入一致性核验: preload.js 与 wizardPreload.js 内嵌引擎与 src/build-injection.js 逐字节一致且纯 LF');
+console.log('4. 注入一致性核验: preload.js 与 wizardPreload.js 内嵌引擎与打包期变换结果逐字节一致且纯 LF');
 
-// 5. 全量校验 app.asar.ready 内所有 dist/*.js 语法合法性，以及与 extracted/ 的一致性
+// 5. 全量校验 app.asar.ready 内所有 dist/*.js 语法合法性，以及与 extracted/ 经打包期变换后的一致性
 const distJsFiles = listAsarDistJsFiles(readyAsarPath);
 assert.ok(distJsFiles.length >= 20, `ASAR dist/*.js 数量异常 (${distJsFiles.length})`);
 let parityChecked = 0;
@@ -135,7 +135,8 @@ for (const rel of distJsFiles) {
   const extPath = path.join(extractedDir, rel);
   if (fs.existsSync(extPath)) {
     const extCode = fs.readFileSync(extPath, 'utf-8');
-    assert.strictEqual(code, extCode, `app.asar.ready/${rel} 与 extracted/${rel} 内容不一致`);
+    const expectedCode = transformExtractedFileForPack(rel, extCode, expectedInjection);
+    assert.strictEqual(code, expectedCode, `app.asar.ready/${rel} 与 extracted/${rel} 打包期预期产物不一致`);
     parityChecked++;
   }
 }

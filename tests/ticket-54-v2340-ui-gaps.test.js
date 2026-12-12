@@ -8,13 +8,13 @@ const { translateString, translateNode } = loadTranslatorSandbox();
 const staticCases = [
   // 组合包折叠与通用加载状态
   ['See more', '展开更多'],
-  ['Loading...', '加载中...'],
-  ['Loading…', '加载中…'],
-  ['Loading logs...', '正在加载日志...'],
-  ['Loading Browser recording...', '正在加载浏览器录制...'],
+  ['Loading...', '加载中……'],
+  ['Loading…', '加载中……'],
+  ['Loading logs...', '正在加载日志……'],
+  ['Loading Browser recording...', '正在加载浏览器录制……'],
   ['Error loading Browser recording', '加载浏览器录制出错'],
-  ['Launching the browser...', '正在启动浏览器...'],
-  ['Resolving permissions...', '正在解析权限...'],
+  ['Launching the browser...', '正在启动浏览器……'],
+  ['Resolving permissions...', '正在解析权限……'],
   ['This may take a few minutes', '这可能需要几分钟'],
 
   // 语音重登拆分节点、Windows 麦克风隐私设置与认证登录
@@ -27,7 +27,7 @@ const staticCases = [
   ['Other sign-in options', '其他登录选项'],
   ['Finish signing in in your browser.', '请在浏览器中完成登录。'],
   ['Enable the plugin to sign in.', '请先启用此插件再登录。'],
-  ['Business Account Sign In', '企业账户登录'],
+  ['Business Account Sign In', '企业账号登录'],
   ['Use Advanced SSO Config', '使用高级 SSO 配置'],
 
   // 凭据安全与账户隐私声明（含同一 <p> 相邻兄弟句与下方方位修正）
@@ -35,8 +35,8 @@ const staticCases = [
   ['Other credentials stay on this machine.', '其他凭据仅保存在本机。'],
   ['Credentials are only sent to the domains listed.', '凭据只会发送到下方列出的域名。'],
   ['Services this plugin connects to on your behalf.', '此插件将代表你连接以下服务。'],
-  ['If you add multiple accounts, MCP servers use the one marked Default.', '如果你添加了多个账户，MCP 服务器将使用标有“默认”的账户。'],
-  ['Enable this plugin to manage its accounts.', '启用此插件以管理其账户。'],
+  ['If you add multiple accounts, MCP servers use the one marked Default.', '如果你添加了多个账号，MCP 服务器将使用标有“默认”的账号。'],
+  ['Enable this plugin to manage its accounts.', '启用此插件以管理其账号。'],
   ['API key', 'API 密钥'],
   ['Basic auth', '基本认证'],
 
@@ -86,19 +86,19 @@ const dynamicCases = [
   // JXb 单句、两句、三句真实 .join(" ") 拼接与 $ 特殊字符安全
   [
     'Sign-ins to GitHub, Slack are kept in the cloud with your account.',
-    '登录到 GitHub, Slack 的凭据将随你的账户保存在云端。',
+    '登录到 GitHub, Slack 的凭据将随你的账号保存在云端。',
   ],
   [
     'Sign-ins to GitHub, Slack are kept in the cloud with your account. Credentials are only sent to the domains listed.',
-    '登录到 GitHub, Slack 的凭据将随你的账户保存在云端。凭据只会发送到下方列出的域名。',
+    '登录到 GitHub, Slack 的凭据将随你的账号保存在云端。凭据只会发送到下方列出的域名。',
   ],
   [
     'Sign-ins to GitHub, Slack are kept in the cloud with your account. Other credentials stay on this machine. Credentials are only sent to the domains listed.',
-    '登录到 GitHub, Slack 的凭据将随你的账户保存在云端。其他凭据仅保存在本机。凭据只会发送到下方列出的域名。',
+    '登录到 GitHub, Slack 的凭据将随你的账号保存在云端。其他凭据仅保存在本机。凭据只会发送到下方列出的域名。',
   ],
   [
     'Sign-ins to $1 & $& Service are kept in the cloud with your account. Credentials are only sent to the domains listed.',
-    '登录到 $1 & $& Service 的凭据将随你的账户保存在云端。凭据只会发送到下方列出的域名。',
+    '登录到 $1 & $& Service 的凭据将随你的账号保存在云端。凭据只会发送到下方列出的域名。',
   ],
   // 站点数据清除（成功态 + 失败态 + $ 字符安全）
   [

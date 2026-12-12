@@ -146,11 +146,11 @@ check(
   '订阅新闻通讯、使用技巧以及其他关于 Antigravity 的通知。'
 );
 check(
-  '账户停用页整句（沿用「账户」术语）',
+  '账号停用页整句（个人分支统一为“账号”术语）',
   translateString(
     'This service has been disabled in this account for violation of Terms of Service. Please submit an appeal to continue using this product.'
   ),
-  '此账户因违反服务条款已被停用该服务。请提交申诉以继续使用本产品。'
+  '此账号因违反服务条款已被停用该服务。请提交申诉以继续使用本产品。'
 );
 
 // 7. 边界回归守卫：单节点整句不截断、已译兄弟场景的 and 补译、<code> 子节点防穿透、characterData 批处理不屏蔽兄弟文本节点

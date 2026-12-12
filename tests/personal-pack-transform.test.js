@@ -1,0 +1,727 @@
+'use strict';
+
+/**
+ * 个人分支打包期去空格与全域内联 HTML 排版增强回归测试
+ *
+ * 验证内容：
+ * 1. stripCjkAsciiSpacing 精准移除汉字与拉丁字母或数字间的单个半角空格，严格保留 4 类符号/单位/中中分隔空格；
+ * 2. 打包态注入脚本在静态词典与动态规则输出中均生效，且未翻译原句原样透传不被误改；
+ * 3. app.asar.ready 内 preload、8 个独立内联 HTML 均完成 lang="zh-CN" 与 text-autospace 注入及去空格；
+ * 4. app.asar.ready 内 Windows 原生菜单与系统弹窗脚本仍保留手动中西文空格，不发挤。
+ */
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const assert = require('assert');
+const {
+  INLINE_HTML_TARGETS,
+  PACK_COMPACT_FLAG_ON,
+  stripCjkAsciiSpacing,
+  buildPackedDomTranslatorInjection,
+  normalizeMainProcessPunctuation,
+} = require('../src/personal-pack-transform');
+
+const ROOT_DIR = path.resolve(__dirname, '..');
+const readyAsarPath = path.join(ROOT_DIR, 'app.asar.ready');
+
+console.log('=== 开始 personal-pack-transform 打包期去空格与全域排版增强测试 ===\n');
+
+let passed = 0;
+let total = 0;
+
+function check(desc, actual, expected) {
+  total++;
+  try {
+    assert.deepStrictEqual(actual, expected);
+    console.log(`PASS [${total}]: ${desc}`);
+    passed++;
+  } catch (err) {
+    console.error(`FAIL [${total}]: ${desc}`);
+    console.error('   期望:', expected);
+    console.error('   实际:', actual);
+  }
+}
+
+function extractFileFromAsar(asarPath, relPath) {
+  const fd = fs.openSync(asarPath, 'r');
+  try {
+    const pre = Buffer.alloc(16);
+    fs.readSync(fd, pre, 0, 16, 0);
+    const headerSize = pre.readUInt32LE(4);
+    const jsonLen = pre.readUInt32LE(12);
+    const headerBuf = Buffer.alloc(jsonLen);
+    fs.readSync(fd, headerBuf, 0, jsonLen, 16);
+    const header = JSON.parse(headerBuf.toString('utf-8'));
+    const baseOffset = 8 + headerSize;
+    let node = header;
+    for (const seg of relPath.split('/').filter(Boolean)) {
+      node = node.files[seg];
+    }
+    const size = Number(node.size);
+    const offset = baseOffset + Number(node.offset);
+    const out = Buffer.alloc(size);
+    fs.readSync(fd, out, 0, size, offset);
+    return out.toString('utf-8');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+// 1. 纯函数边界测试：应移除汉字与字母或数字间的单个半角空格
+check('去空格：中文与英文产品名', stripCjkAsciiSpacing('连接到 WSL'), '连接到WSL');
+check('去空格：英文夹在中文中间', stripCjkAsciiSpacing('使用 Google AI Ultra 方案'), '使用Google AI Ultra方案');
+check('去空格：中文与数字', stripCjkAsciiSpacing('最近 7 天'), '最近7天');
+check('去空格：多段中文与数字交替', stripCjkAsciiSpacing('更新于 12 月 3 日'), '更新于12月3日');
+check('去空格：复合耗时', stripCjkAsciiSpacing('工作了 2 分 47 秒'), '工作了2分47秒');
+check('去空格：步骤计数', stripCjkAsciiSpacing('第 1 步，共 2 步'), '第1步，共2步');
+
+// 2. 纯函数边界测试：必须保留的 4 类空格
+check('保留：斜杠命令前缀空格', stripCjkAsciiSpacing('输入 /browser 来调用'), '输入 /browser来调用');
+check('保留：点文件前缀空格', stripCjkAsciiSpacing('允许智能体访问 .gitignore 忽略的文件'), '允许智能体访问 .gitignore忽略的文件');
+check('保留：艾特与冒号后缀空格', stripCjkAsciiSpacing('即可使用 @drive: 搜索文件'), '即可使用 @drive: 搜索文件');
+check('保留：百分号后接汉字', stripCjkAsciiSpacing('100.0% 的自定义额度可用。'), '100.0% 的自定义额度可用。');
+check('保留：加号后缀接汉字', stripCjkAsciiSpacing('配备 600,000+ 真实应用与 325+ 个连接器'), '配备600,000+ 真实应用与325+ 个连接器');
+check('保留：反引号行内代码两侧空格', stripCjkAsciiSpacing('你可以使用 `/goal` 命令来……'), '你可以使用 `/goal` 命令来……');
+check('保留：半角分隔符、破折号与运算符空格', stripCjkAsciiSpacing('远程 - SSH / 工作区 + 工作树 / 等待批准 — 点击重试'), '远程 - SSH / 工作区 + 工作树 / 等待批准 — 点击重试');
+check('去空格：全角间隔号两侧空格', stripCjkAsciiSpacing('旁白视图 · AI 生成 / 由 Gemini Live 提供支持 · / · 已验证'), '旁白视图·AI生成 / 由Gemini Live提供支持·/·已验证');
+check('保留：数字与西文单位间空格', stripCjkAsciiSpacing('图片超过 20 MB 上限，且 view.json 超过 64 KB'), '图片超过20 MB上限，且view.json超过64 KB');
+check('保留：中文动作前缀与中文任务名间的空格', stripCjkAsciiSpacing('正在运行 采集 Gemini、账号'), '正在运行 采集Gemini、账号');
+
+// 3. 打包态注入引擎沙箱运行测试（静态词典 + 动态规则 + 缓存幂等 + 原文保护）
+const packedInjection = buildPackedDomTranslatorInjection();
+check('打包态注入脚本开启打包紧凑开关', packedInjection.includes(PACK_COMPACT_FLAG_ON), true);
+
+const sandbox = {
+  globalThis: {},
+  console,
+  setTimeout: () => 0,
+  clearTimeout: () => {},
+  queueMicrotask: (fn) => fn(),
+  requestAnimationFrame: (fn) => fn(),
+  Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_FRAGMENT_NODE: 11 },
+  Element: { prototype: {} },
+  HTMLElement: function HTMLElement() {},
+  ShadowRoot: function ShadowRoot() {},
+  MutationObserver: class {
+    observe() {}
+    disconnect() {}
+  },
+  document: {
+    readyState: 'complete',
+    body: null,
+    documentElement: { lang: 'en' },
+    addEventListener: () => {},
+    querySelectorAll: () => [],
+  },
+  window: {
+    addEventListener: () => {},
+    getComputedStyle: () => ({ position: 'static', display: 'block', visibility: 'visible' }),
+  },
+  history: { pushState: () => {}, replaceState: () => {} },
+};
+sandbox.globalThis = sandbox;
+const exportSnippet = packedInjection.replace(
+  /(\}\)\(\);\s*\/\/ Antigravity 2\.0 Chinese Localization Engine End\s*)$/,
+  'globalThis.__packedTranslateString = translateString;\nglobalThis.__packedTranslateNode = translateNode;\n$1'
+);
+vm.createContext(sandbox);
+vm.runInContext(exportSnippet, sandbox);
+const translatePacked = sandbox.__packedTranslateString;
+const translatePackedNode = sandbox.__packedTranslateNode;
+
+check('打包态静态词典：Connect to WSL', translatePacked('Connect to WSL'), '连接到WSL');
+check('打包态静态词典：Sign in with Google', translatePacked('Sign in with Google'), '使用Google账号登录');
+check('打包态静态词典：Image exceeds the 20 MB maximum size', translatePacked('Image exceeds the 20 MB maximum size'), '图片超过20 MB上限');
+check('打包态动态规则：Worked for 2m 47s', translatePacked('Worked for 2m 47s'), '工作了2分47秒');
+check('打包态动态规则：Waiting for 30s timer, 9s left', translatePacked('Waiting for 30s timer, 9s left'), '正在等待30秒定时器，剩余9秒');
+check('打包态动态规则：Waiting for 2 timers, 3 subagents/tasks running, 1 blocked', translatePacked('Waiting for 2 timers, 3 subagents/tasks running, 1 blocked'), '正在等待2个定时器，3个子智能体与任务正在运行，1项等待处理');
+check('打包态动态规则：Running for 12m 30s', translatePacked('Running for 12m 30s'), '已运行12分30秒');
+check('打包态动态规则：Thinking for 12s…', translatePacked('Thinking for 12s…'), '正在思考12秒……');
+check('打包态动态规则：Started 3 subagents', translatePacked('Started 3 subagents'), '已启动3个子智能体');
+check('打包态动态规则：2 tools disabled', translatePacked('2 tools disabled'), '已禁用2个工具');
+check('打包态动态规则：Flash · This computer · Same conversation', translatePacked('Flash · This computer · Same conversation'), 'Flash·本机·同一对话');
+check('打包态静态词典：全角间隔号两侧去空格', translatePacked('Signed in here · Available in Chrome'), '已在此处登录·Chrome中可用');
+check('打包态静态词典：前置间隔号去空格', translatePacked('· verified'), '·已验证');
+check('打包态动态规则：破折号 — 保留两侧空格', translatePacked('Working — restore split view'), '正在工作 — 恢复分屏视图');
+check('打包态动态规则：Next run on December 10 around 9:00 AM GMT+8', translatePacked('Next run on December 10 around 9:00 AM GMT+8'), '下次运行：12月10日9:00 AM GMT+8左右');
+
+// 3a. 打包态中文全角标点规范化（半角冒号、成对括号、弯引号与命令参数保护）
+check('打包态标点：Ran command 半角冒号转全角且保留命令内直引号', translatePacked('Ran command: echo "a: b"'), '已运行命令：echo "a: b"');
+check('打包态标点：Running command 半角冒号转全角', translatePacked('Running command: npm test'), '正在运行命令：npm test');
+check('打包态标点：Ran 命令: 半角冒号转全角', translatePacked('Ran 命令: git status'), '已运行命令：git status');
+check('打包态标点：Used MCP tool 半角冒号转全角', translatePacked('Used MCP tool: read_file'), '调用MCP工具：read_file');
+check('打包态标点：Used tool 半角冒号转全角', translatePacked('Used tool: grep'), '调用工具：grep');
+check('打包态标点：Generated image 半角冒号转全角', translatePacked('Generated image: banner.png'), '生成图像：banner.png');
+check('打包态标点：Browser task 半角冒号转全角', translatePacked('Browser task: check status'), '浏览器任务：check status');
+check('打包态标点：Opened browser 半角冒号转全角', translatePacked('Opened browser: https://example.com'), '已打开浏览器：https://example.com');
+check('打包态标点：Read URL 半角冒号转全角', translatePacked('Read URL: https://example.com/a:b'), '读取URL：https://example.com/a:b');
+check('打包态标点：Searched web 半角冒号转全角', translatePacked('Searched web: antigravity'), '网页搜索：antigravity');
+check('打包态标点：Invoked subagent 半角冒号转全角', translatePacked('Invoked subagent: research'), '调用子智能体：research');
+check('打包态标点：Searched for files 半角冒号转全角', translatePacked('Searched for files: *.js'), '搜索文件：*.js');
+check('打包态标点：Searched for 冒号与直引号均转全角', translatePacked('Searched for "foo"'), '搜索：“foo”');
+check('打包态标点：Code search 半角冒号转全角', translatePacked('Code search: translateString'), '代码搜索：translateString');
+check('打包态标点：Internal search 半角冒号转全角', translatePacked('Internal search: quota'), '内部搜索：quota');
+check('打包态标点：Listed directory 半角冒号转全角', translatePacked('Listed directory src/'), '列出目录：src/');
+check('打包态标点：Select model current 半角冒号转全角', translatePacked('Select model, current: Gemini 4'), '选择模型，当前为：Gemini 4');
+check('打包态标点：Opens external link 半角冒号转全角', translatePacked('Opens external link: https://example.com'), '打开外部链接：https://example.com');
+check('打包态标点：Setting up WSL 半角冒号转全角', translatePacked('Setting up WSL: Ubuntu (Not running)'), '正在配置WSL：Ubuntu（未运行）');
+check('打包态标点：Edited 文件增删统计转全角括号', translatePacked('Edited app.js +10 -2'), '编辑app.js（+10 -2）');
+check('打包态标点：表情回应计数转全角括号', translatePacked('👍 (3), click to remove your reaction'), '👍（3），点击移除你的回应');
+check('打包态标点：单节点 Send all (3) 转全角括号', translatePacked('Send all (3)'), '全部发送（3）');
+check('打包态标点：单节点 Generation Steps (5) 转全角括号', translatePacked('Generation Steps (5)'), '生成步骤（5）');
+
+// 3a2. 全前端审计补漏（子智能体步骤条、工具渲染器、上下文窗口、状态尾注与防误译）
+check('全前端补漏：独立 Started', translatePacked('Started'), '已启动');
+check('全前端补漏：子智能体单行 Started + 中文角色名', translatePacked('Started 本次改动全面审查员'), '已启动 本次改动全面审查员');
+check('全前端补漏：子智能体单行 Starting Browser Use', translatePacked('Starting Browser Use'), '正在启动 浏览器操作');
+check('全前端补漏：子智能体发消息 Messaged', translatePacked('Messaged 代码审查员'), '已向代码审查员发送消息');
+check('全前端补漏：防止 Started 误译英文长句', translatePacked('Started the server on port 3000.'), 'Started the server on port 3000.');
+check('全前端补漏：侧边提问来源 Started during', translatePacked('Started during “代码审查”. Show in main conversation'), '发起于以下对话进行期间：“代码审查”。在主对话中显示');
+check('全前端补漏：后台静默工作横幅', translatePacked('2 agents are working quietly in the background. Anything that needs your input will show up here.'), '2个智能体正在后台静默运行。任何需要你确认的内容都会显示在这里。');
+check('全前端补漏：提问卡片 Asking / Asked / Question X of Y', [translatePacked('Asking'), translatePacked('Asked'), translatePacked('Question 2 of 5')], ['正在提问', '已提问', '第2 / 5个问题']);
+check('全前端补漏：检查点范围与意图', translatePacked('Checkpoint #2 (Steps 3–8) (Intent Only)'), '检查点 #2（步骤3～8）（仅意图）');
+check('全前端补漏：上下文窗口占用百分比', translatePacked('Context window 68% full'), '上下文窗口已使用68%');
+check('全前端补漏：浏览器按键与点击步骤', [translatePacked('Clicked element "Submit"'), translatePacked("Typed 'hello' in Browser")], ['已点击元素“Submit”', '已在浏览器中输入“hello”']);
+check('全前端补漏：终端与资源步骤前缀', [translatePacked('Reading terminal:'), translatePacked('Read resource: '), translatePacked('List resources: ')], ['正在读取终端：', '读取资源：', '列出资源：']);
+check('全前端补漏：文件变更与行变更统计', [translatePacked('3 Files With Changes'), translatePacked('12 lines added, 4 lines removed')], ['3个已更改文件', '新增12行，删除4行']);
+check('全前端补漏：状态尾注 (disabled by admin)', translatePacked('GitHub MCP (disabled by admin)'), 'GitHub MCP（已被管理员禁用）');
+check('全前端补漏：高频按钮与加载提示', [translatePacked('Add env secret'), translatePacked('Browse Connectors'), translatePacked('Checking...')], ['添加环境变量机密', '浏览连接器', '正在检查……']);
+check('全前端补漏：智能体通信标题 Message from Parent Agent 与动态角色', [translatePacked('Message from Parent Agent'), translatePacked('Message from 本次改动全面审查员'), translatePacked('Message from @worker-1'), translatePacked('Message from Designer (image-generator)')], ['来自父智能体的消息', '来自本次改动全面审查员的消息', '来自 @worker-1的消息', '来自Designer（图像生成器）的消息']);
+check('全前端补漏：子智能体中断与拒绝步骤标题', [translatePacked('Interrupted 本次改动全面审查员'), translatePacked('Rejected Browser Use')], ['已中断 本次改动全面审查员', '已拒绝 浏览器操作']);
+check('全前端补漏：v2.39.0 新增文案与动态规则', [translatePacked('Available plans'), translatePacked('Enlarged media: demo.png'), translatePacked('No automations match “daily”.'), translatePacked('Generating with Gemini 🍌')], ['可用方案', '放大后的媒体：demo.png', '未找到与“daily”匹配的自动化任务。', '正在使用Gemini生成 🍌']);
+check('v2.40.0 审查修复：Extra 统一译为极高且支持三段/连字符 IANA 时区', [translatePacked('Low–Extra'), translatePacked('Gemini 3.1 Pro · Extra'), translatePacked('No connectors match “drive”'), translatePacked('Daily at 9:00 AM America/Argentina/Buenos_Aires')], ['低–极高', 'Gemini 3.1 Pro·极高', '未找到与“drive”匹配的连接器', '每天09:00 America/Argentina/Buenos_Aires']);
+
+// 3b. 打包态 DOM 节点级全角间隔号去空格（独立 " · " / 首尾残留 / 未译 UI 标签，且跳过受保护代码区）
+const mkDomText = (v) => ({ nodeType: 3, nodeValue: v, parentElement: null });
+const mkDomEl = (tag, kids, attrs = {}) => {
+  const el = {
+    nodeType: 1,
+    tagName: tag,
+    childNodes: kids,
+    firstChild: kids[0] || null,
+    parentElement: null,
+    classList: { contains: () => false },
+    className: '',
+    getAttribute: (k) => (Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null),
+    hasAttribute: (k) => Object.prototype.hasOwnProperty.call(attrs, k),
+    setAttribute: (k, v) => { attrs[k] = v; },
+    closest: () => null,
+  };
+  kids.forEach((c) => { c.parentElement = el; });
+  return el;
+};
+const sepNode = mkDomText(' · ');
+const leadSepNode = mkDomText('· ');
+const tailSpNode = mkDomText('Powered by Gemini Live · ');
+const rawModelNode = mkDomText('Orchestrator · Gemini 4 Neon High');
+const uiSpan = mkDomEl('SPAN', [sepNode, leadSepNode, tailSpNode, rawModelNode], { title: 'v2.38.0 · stable' });
+translatePackedNode(uiSpan);
+check('打包态 DOM：独立 " · " 分隔符节点去空格', sepNode.nodeValue, '·');
+check('打包态 DOM：独立 "· " 分隔符节点去空格', leadSepNode.nodeValue, '·');
+check('打包态 DOM：首尾残留空格的间隔号译文去空格', tailSpNode.nodeValue, '由Gemini Live提供支持·');
+check('打包态 DOM：未译纯英文 UI 标签间隔号去空格', rawModelNode.nodeValue, 'Orchestrator·Gemini 4 Neon High');
+check('打包态 DOM：元素属性 title 间隔号去空格', uiSpan.getAttribute('title'), 'v2.38.0·stable');
+
+const codeNode = mkDomText('A · B');
+const codeEl = mkDomEl('CODE', [codeNode]);
+translatePackedNode(codeEl);
+check('打包态 DOM：受保护 <code> 内 " · " 原样保留不被改动', codeNode.nodeValue, 'A · B');
+
+// 3c. 打包态三段文本节点拆分括号成对转为中文全角括号
+const splitShowAllBtn = mkDomEl('BUTTON', [mkDomText('Show all ('), mkDomText('12'), mkDomText(')')]);
+translatePackedNode(splitShowAllBtn);
+check('打包态 DOM 三段括号：Show all (12)', splitShowAllBtn.childNodes.map((n) => n.nodeValue).join(''), '显示全部（12）');
+
+const splitGenSteps = mkDomEl('DIV', [mkDomText('Generation Steps ('), mkDomText('4'), mkDomText(')')]);
+translatePackedNode(splitGenSteps);
+check('打包态 DOM 三段括号：Generation Steps (4)', splitGenSteps.childNodes.map((n) => n.nodeValue).join(''), '生成步骤（4）');
+
+const splitHiddenBtn = mkDomEl('BUTTON', [mkDomText('Show all ('), mkDomText('3'), mkDomText(' hidden)')]);
+translatePackedNode(splitHiddenBtn);
+check('打包态 DOM 三段括号：Show all (3 hidden)', splitHiddenBtn.childNodes.map((n) => n.nodeValue).join(''), '显示全部（3个已隐藏）');
+
+const splitResetBtn = mkDomEl('BUTTON', [mkDomText('Reset ('), mkDomText('5'), mkDomText(' cleared)')]);
+translatePackedNode(splitResetBtn);
+check('打包态 DOM 三段括号：Reset (5 cleared)', splitResetBtn.childNodes.map((n) => n.nodeValue).join(''), '重置（5项已清除）');
+
+const splitRestoreBtn = mkDomEl('BUTTON', [mkDomText('Restore '), mkDomText('5'), mkDomText(' cleared')]);
+translatePackedNode(splitRestoreBtn);
+check('打包态 DOM 三段文本：Restore 5 cleared', splitRestoreBtn.childNodes.map((n) => n.nodeValue).join(''), '恢复已清除的5项');
+
+const splitHideNonAdmin = mkDomEl('BUTTON', [mkDomText('Hide non-admin ('), mkDomText('4'), mkDomText(')')]);
+translatePackedNode(splitHideNonAdmin);
+check('打包态 DOM 三段括号：Hide non-admin (4)', splitHideNonAdmin.childNodes.map((n) => n.nodeValue).join(''), '隐藏非管理员（4）');
+
+const splitSubagentsSpan = mkDomEl('SPAN', [mkDomText('3'), mkDomText(' subagents')]);
+translatePackedNode(splitSubagentsSpan);
+check('打包态 DOM 两段计数：3 subagents', splitSubagentsSpan.childNodes.map((n) => n.nodeValue).join(''), '3个子智能体');
+
+const splitSubagentParen = mkDomEl('SPAN', [mkDomText('('), mkDomText('2'), mkDomText(' subagent'), mkDomText('s'), mkDomText(')')]);
+translatePackedNode(splitSubagentParen);
+check('打包态 DOM 五段计数：(2 subagents)', splitSubagentParen.childNodes.map((n) => n.nodeValue).join(''), '（2个子智能体）');
+
+const splitQuestionsSpan = mkDomEl('SPAN', [mkDomText('3'), mkDomText(' question'), mkDomText('s')]);
+translatePackedNode(splitQuestionsSpan);
+check('打包态 DOM 三段计数：3 questions', splitQuestionsSpan.childNodes.map((n) => n.nodeValue).join(''), '3个问题');
+
+const splitResultsDiv = mkDomEl('DIV', [mkDomText('4'), mkDomText(' result'), mkDomText('s')]);
+translatePackedNode(splitResultsDiv);
+check('打包态 DOM 三段计数：4 results', splitResultsDiv.childNodes.map((n) => n.nodeValue).join(''), '4条结果');
+
+const splitTextResSpan = mkDomEl('SPAN', [mkDomText('2'), mkDomText(' '), mkDomText('text resources')]);
+translatePackedNode(splitTextResSpan);
+check('打包态 DOM 三段计数：2 text resources', splitTextResSpan.childNodes.map((n) => n.nodeValue).join(''), '2个文本资源');
+
+// 3c-2. 用户消息气泡受保护区内的官方评论胶囊（Commented on: + 1 Comment）与审批继续气泡（Proceeded with + Learning Proposal）
+const mkRichEl = (tagName, kids = [], attrs = {}, classes = []) => {
+  const classSet = new Set(classes);
+  const el = {
+    nodeType: 1,
+    tagName,
+    childNodes: kids,
+    firstChild: kids[0] || null,
+    parentElement: null,
+    nextElementSibling: null,
+    previousElementSibling: null,
+    childElementCount: kids.filter((c) => c.nodeType === 1).length,
+    className: classes.join(' '),
+    classList: { contains: (c) => classSet.has(c) },
+    getAttribute: (k) => (Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null),
+    hasAttribute: (k) => Object.prototype.hasOwnProperty.call(attrs, k),
+    setAttribute: (k, v) => { attrs[k] = v; },
+    matches(sel) {
+      return sel.split(',').map((s) => s.trim()).some((part) => {
+        if (!part) return false;
+        let rest = part;
+        const tagM = rest.match(/^([a-zA-Z0-9_-]+)/);
+        if (tagM) {
+          if (el.tagName.toUpperCase() !== tagM[1].toUpperCase()) return false;
+          rest = rest.slice(tagM[1].length);
+        }
+        const clsMatches = [...rest.matchAll(/\.([a-zA-Z0-9_-]+)/g)];
+        for (const cm of clsMatches) {
+          if (!classSet.has(cm[1])) return false;
+        }
+        const attrMatches = [...rest.matchAll(/\[([^\]=]+)(?:="([^"]*)")?\]/g)];
+        for (const am of attrMatches) {
+          if (!el.hasAttribute(am[1])) return false;
+          if (am[2] !== undefined && el.getAttribute(am[1]) !== am[2]) return false;
+        }
+        return true;
+      });
+    },
+    closest(sel) {
+      let cur = el;
+      while (cur) {
+        if (cur.matches && cur.matches(sel)) return cur;
+        cur = cur.parentElement;
+      }
+      return null;
+    },
+    contains(target) {
+      let cur = target;
+      while (cur) {
+        if (cur === el) return true;
+        cur = cur.parentElement;
+      }
+      return false;
+    },
+  };
+  let prevEl = null;
+  kids.forEach((c) => {
+    c.parentElement = el;
+    if (c.nodeType === 1) {
+      c.previousElementSibling = prevEl;
+      if (prevEl) prevEl.nextElementSibling = c;
+      prevEl = c;
+    }
+  });
+  return el;
+};
+
+// 场景 A：user-message-content 内的 Commented on: + 1 Comment 胶囊（整体挂载穿透）与用户手打正文隔离
+const commentedOnT0 = mkDomText('Commented on:');
+const commentedOnT1 = mkDomText(' ');
+const commentedOnSpan = mkRichEl('SPAN', [commentedOnT0, commentedOnT1], {}, ['text-secondary-foreground']);
+const commentCountText = mkDomText('1 Comment');
+const commentCountSpan = mkRichEl('SPAN', [commentCountText], { 'data-testid': 'comment-pill-count', 'data-count': '1' });
+const commentPillBtn = mkRichEl('BUTTON', [commentCountSpan], { 'data-testid': 'comment-pill', 'data-count': '1', 'data-quotable-inline': 'true' });
+const commentRowDiv = mkRichEl('DIV', [commentedOnSpan, commentPillBtn], {}, ['flex', 'items-center', 'gap-2']);
+const userTypedFakeComment = mkDomText('Commented on: 1 Comment');
+const userTypedSpan = mkRichEl('SPAN', [userTypedFakeComment]);
+const userTypedAlone = mkDomText('Commented on:');
+const userTypedAloneSpan = mkRichEl('SPAN', [userTypedAlone]);
+const userMsgContentDiv = mkRichEl('DIV', [commentRowDiv, userTypedSpan, userTypedAloneSpan], { 'data-testid': 'user-message-content' });
+const userBubbleDiv = mkRichEl('DIV', [userMsgContentDiv], { 'data-testid': 'user-message-bubble' }, ['agy-user-bubble']);
+const userStepDiv = mkRichEl('DIV', [userBubbleDiv], { 'data-testid': 'user-input-step' }, ['group/user-input-step']);
+translatePackedNode(userStepDiv);
+check('用户消息气泡评论标签穿透：Commented on:', commentedOnT0.nodeValue, '已评论：');
+check('用户消息气泡评论胶囊穿透：1 Comment', commentCountText.nodeValue, '1条评论');
+check('用户手打正文严格隔离：Commented on: 1 Comment', userTypedFakeComment.nodeValue, 'Commented on: 1 Comment');
+check('用户手打孤立标签严格隔离：Commented on:', userTypedAlone.nodeValue, 'Commented on:');
+
+// 场景 B：审批继续气泡（Ctd）Proceeded with + 内置产物 Learning Proposal 与工作区普通文件 README.md 隔离
+const proceededText = mkDomText('Proceeded with');
+const proceededSpan = mkRichEl('SPAN', [proceededText]);
+const artifactTitleText = mkDomText('Learning Proposal');
+const artifactInnerSpan = mkRichEl('SPAN', [artifactTitleText]);
+const artifactWrapSpan = mkRichEl('SPAN', [artifactInnerSpan]);
+const artifactPillBtn = mkRichEl(
+  'BUTTON',
+  [artifactWrapSpan],
+  { 'data-uri': 'file:///C:/Users/speec/.gemini/antigravity/brain/027a5734/learning_proposal.md', 'data-quotable-inline': 'true' }
+);
+const normalFileText = mkDomText('Implementation Plan');
+const normalFileInnerSpan = mkRichEl('SPAN', [normalFileText]);
+const normalFilePillBtn = mkRichEl(
+  'BUTTON',
+  [normalFileInnerSpan],
+  { 'data-uri': 'file:///D:/Projects/demo/implementation_plan.md', 'data-quotable-inline': 'true' }
+);
+const ctdRowDiv = mkRichEl('DIV', [mkRichEl('SVG'), proceededSpan, artifactPillBtn, normalFilePillBtn], {}, ['flex']);
+const ctdBubbleDiv = mkRichEl('DIV', [ctdRowDiv], {}, ['agy-user-bubble']);
+const ctdStepDiv = mkRichEl('DIV', [ctdBubbleDiv], { 'data-testid': 'user-input-step' }, ['group/user-input-step']);
+translatePackedNode(ctdStepDiv);
+check('审批继续气泡穿透：Proceeded with', proceededText.nodeValue, '已继续处理');
+check('审批继续内置产物胶囊穿透：Learning Proposal', artifactTitleText.nodeValue, '学习提案');
+check('审批继续普通工作区文件严格隔离', normalFileText.nodeValue, 'Implementation Plan');
+check('评论弹窗新增词条：Edit comment', translatePacked('Edit comment'), '编辑评论');
+check('评论弹窗新增词条：Add Comment', translatePacked('Add Comment'), '添加评论');
+check('内置产物新增词条：Learning Proposal', translatePacked('Learning Proposal'), '学习提案');
+check('内置产物新增词条：Scratchpad', translatePacked('Scratchpad'), '草稿本');
+
+// 场景 C：用户消息媒体附件与音频按钮穿透（严格隔离自定义文件名）
+const clickToLoadText = mkDomText('Click to load');
+const clickToLoadSpan = mkRichEl('SPAN', [clickToLoadText]);
+const pausedMediaBtn = mkRichEl('BUTTON', [clickToLoadSpan], { 'aria-label': 'Click to load' });
+const viewImgBtn = mkRichEl('BUTTON', [], { 'aria-label': 'View image attachment 2' });
+const customFileBtn = mkRichEl('BUTTON', [mkRichEl('SPAN', [mkDomText('Done')])], { 'aria-label': 'Done.png' });
+const mediaScrollDiv = mkRichEl('DIV', [pausedMediaBtn, viewImgBtn, customFileBtn], { 'data-testid': 'user-message-media-scroll' });
+const audioPlayBtn = mkRichEl('BUTTON', [], { 'aria-label': 'Play' });
+const audioRemoveBtn = mkRichEl('BUTTON', [], { 'aria-label': 'Remove audio' });
+const audioDisplayDiv = mkRichEl('DIV', [audioPlayBtn, audioRemoveBtn], { 'data-testid': 'user-message-audio-display' });
+const mediaUserStepDiv = mkRichEl('DIV', [mediaScrollDiv, audioDisplayDiv], { 'data-testid': 'user-input-step' }, ['group/user-input-step']);
+translatePackedNode(mediaUserStepDiv);
+check('用户媒体暂停占位文案穿透：Click to load', clickToLoadText.nodeValue, '点击加载');
+check('用户媒体暂停按钮 aria-label 穿透：Click to load', pausedMediaBtn.getAttribute('aria-label'), '点击加载');
+check('用户媒体附件按钮 aria-label 穿透：View image attachment 2', viewImgBtn.getAttribute('aria-label'), '查看图片附件2');
+check('用户自定义附件文件名严格隔离', customFileBtn.getAttribute('aria-label'), 'Done.png');
+check('用户音频播放按钮 aria-label 穿透：Play', audioPlayBtn.getAttribute('aria-label'), '播放');
+check('用户音频移除按钮 aria-label 穿透：Remove audio', audioRemoveBtn.getAttribute('aria-label'), '移除音频');
+
+// 场景 D：AI 回复 [data-markdown-root] 内代码块顶栏、内联小部件与内嵌插件/凭据卡片穿透（正文严格隔离）
+const mdBodySettingsText = mkDomText('Settings');
+const mdBodyP = mkRichEl('P', [mdBodySettingsText]);
+const mdLangText = mkDomText('python');
+const mdLangDiv = mkRichEl('DIV', [mdLangText]);
+const mdPreviewText = mkDomText('Preview');
+const mdPreviewBtn = mkRichEl('BUTTON', [mdPreviewText], { 'data-testid': 'code-block-preview-button' });
+const mdRawText = mkDomText('Raw');
+const mdRawBtn = mkRichEl('BUTTON', [mdRawText], { 'data-testid': 'code-block-raw-button' });
+const mdToggleDiv = mkRichEl('DIV', [mdPreviewBtn, mdRawBtn], { 'data-testid': 'code-block-preview-toggle', 'aria-label': 'Markdown view mode' });
+const mdCopyBtn = mkRichEl('BUTTON', [], { 'aria-label': 'Copy code' });
+const mdTermBtn = mkRichEl('BUTTON', [], { 'aria-label': 'Insert in terminal' });
+const mdCodeSurface = mkRichEl('DIV', [mdLangDiv, mdToggleDiv, mdCopyBtn, mdTermBtn], {}, ['md-code-surface']);
+const mdEmbedOpenBtn = mkRichEl('BUTTON', [], { 'data-testid': 'agent-embed-open-button', 'aria-label': 'Open in tab' });
+const mdEmbedFileText = mkDomText('Settings');
+const mdEmbedDisabledText = mkDomText('Preview disabled (experiment off)');
+const mdEmbedSrcText = mkDomText('Open Source Code');
+const mdEmbedFallback = mkRichEl('DIV', [
+  mkRichEl('SPAN', [mdEmbedFileText]),
+  mkRichEl('SPAN', [mdEmbedDisabledText]),
+  mkRichEl('A', [mdEmbedSrcText]),
+], { 'data-testid': 'agent-embed-fallback' });
+const mdPluginFallbackPrefix = mkDomText('Suggested plugin:');
+const mdPluginFallbackCode = mkDomText('Settings');
+const mdPluginFallback = mkRichEl('SPAN', [
+  mdPluginFallbackPrefix,
+  mkDomText(' '),
+  mkRichEl('CODE', [mdPluginFallbackCode]),
+], { 'data-testid': 'plugin-card-fallback' });
+const mdCredActionText = mkDomText('Configure');
+const mdCredActionBtn = mkRichEl('BUTTON', [mdCredActionText], { 'data-testid': 'chat-credential-card-action' });
+const mdPluginCardBadge = mkDomText('Local only');
+const mdPluginCardUnavail = mkDomText("Couldn't load the suggested plugin.");
+const mdPluginCard = mkRichEl('DIV', [mkRichEl('SPAN', [mdPluginCardBadge])], { 'data-testid': 'plugin-suggestion-card' });
+const mdPluginUnavailDiv = mkRichEl('DIV', [mdPluginCardUnavail], { 'data-testid': 'plugin-suggestion-card-unavailable' });
+const mdRootDiv = mkRichEl('DIV', [
+  mdBodyP, mdCodeSurface, mdEmbedOpenBtn, mdEmbedFallback, mdPluginFallback, mdCredActionBtn, mdPluginCard, mdPluginUnavailDiv,
+], { 'data-markdown-root': '' });
+translatePackedNode(mdRootDiv);
+check('Markdown 正文段落严格隔离：Settings', mdBodySettingsText.nodeValue, 'Settings');
+check('Markdown 代码块语言名严格隔离：python', mdLangText.nodeValue, 'python');
+check('Markdown 代码块顶栏穿透：Preview', mdPreviewText.nodeValue, '预览');
+check('Markdown 代码块顶栏穿透：Raw -> 源码', mdRawText.nodeValue, '源码');
+check('Markdown 代码块视图模式 aria-label 穿透', mdToggleDiv.getAttribute('aria-label'), 'Markdown视图模式');
+check('Markdown 代码块复制按钮 aria-label 穿透', mdCopyBtn.getAttribute('aria-label'), '复制代码');
+check('Markdown 代码块终端按钮 aria-label 穿透', mdTermBtn.getAttribute('aria-label'), '插入到终端');
+check('Markdown 内联小部件打开按钮穿透', mdEmbedOpenBtn.getAttribute('aria-label'), '在标签页中打开');
+check('Markdown 内联小部件降级文件名严格隔离', mdEmbedFileText.nodeValue, 'Settings');
+check('Markdown 内联小部件降级提示穿透', mdEmbedDisabledText.nodeValue, '预览已禁用（实验开关未开启）');
+check('Markdown 内联小部件打开源代码穿透', mdEmbedSrcText.nodeValue, '打开源代码');
+check('Markdown 插件降级前缀穿透', mdPluginFallbackPrefix.nodeValue, '推荐插件：');
+check('Markdown 插件降级 code 严格隔离', mdPluginFallbackCode.nodeValue, 'Settings');
+check('Markdown 凭据卡片按钮穿透', mdCredActionText.nodeValue, '配置');
+check('Markdown 插件建议卡片徽章穿透', mdPluginCardBadge.nodeValue, '仅限本地');
+check('Markdown 插件建议卡片不可用提示穿透', mdPluginCardUnavail.nodeValue, '无法加载推荐的插件。');
+
+// 场景 E：拆段组合句（图像生成三段消息头 & Wait for 5s）
+const imgDelightPrefix = mkDomText('Message from (');
+const imgDelightTagText = mkDomText('image-generator');
+const imgDelightTagSpan = mkRichEl('SPAN', [imgDelightTagText], { 'data-testid': 'image-gen-delight-msg-tag' });
+const imgDelightSuffix = mkDomText(')');
+const imgDelightTitle = mkRichEl('SPAN', [imgDelightPrefix, imgDelightTagSpan, imgDelightSuffix]);
+translatePackedNode(imgDelightTitle);
+check('拆段图像生成消息头：Message from (image-generator)', imgDelightPrefix.nodeValue + imgDelightTagText.nodeValue + imgDelightSuffix.nodeValue, '来自图像生成器的消息');
+
+const imgDelightRolePrefix = mkDomText('Message from Designer (');
+const imgDelightRoleTag = mkDomText('image-generator');
+const imgDelightRoleSpan = mkRichEl('SPAN', [imgDelightRoleTag], { 'data-testid': 'image-gen-delight-msg-tag' });
+const imgDelightRoleSuffix = mkDomText(')');
+const imgDelightRoleTitle = mkRichEl('SPAN', [imgDelightRolePrefix, imgDelightRoleSpan, imgDelightRoleSuffix]);
+translatePackedNode(imgDelightRoleTitle);
+check('拆段具名角色图像生成消息头', imgDelightRolePrefix.nodeValue + imgDelightRoleTag.nodeValue + imgDelightRoleSuffix.nodeValue, '来自Designer（图像生成器）的消息');
+
+const waitPrefix = mkDomText('Wait for');
+const waitSpace = mkDomText(' ');
+const waitNum = mkDomText('5');
+const waitUnit = mkDomText('s');
+const waitTitle = mkRichEl('SPAN', [waitPrefix, waitSpace, mkRichEl('SPAN', [waitNum, waitUnit])]);
+translatePackedNode(waitTitle);
+check('拆段等待步骤标题：Wait for 5s', waitPrefix.nodeValue + waitSpace.nodeValue + waitNum.nodeValue + waitUnit.nodeValue, '等待5秒');
+
+// 场景 F：新增高频动态模板与静态词条
+check('侧边提问复合计数条：1 Help · 2 Side Questions', translatePacked('1 Help · 2 Side Questions'), '1条帮助·2个侧边提问');
+check('侧边提问计数：3 Side Questions', translatePacked('3 Side Questions'), '3个侧边提问');
+check('侧边提问提示：View 1 help and 2 side questions', translatePacked('View 1 help and 2 side questions'), '查看1条帮助和2个侧边提问');
+check('折叠步骤计数：(5 steps)', translatePacked('(5 steps)'), '（5步）');
+check('折叠跳过标记：(skipped)', translatePacked('(skipped)'), '（已跳过）');
+check('未解决计数：2 unresolved', translatePacked('2 unresolved'), '2条未解决');
+check('站点计数：3 sites', translatePacked('3 sites'), '3个站点');
+check('附件汇总：2 attachment(s)', translatePacked('2 attachment(s)'), '2个附件');
+check('图片附件复数：3 image attachments', translatePacked('3 image attachments'), '3张图片附件');
+check('附件上限：Maximum 10 attachments reached', translatePacked('Maximum 10 attachments reached'), '已达最大附件数量上限（10个）');
+check('评论所在文件：2 comments in app.js', translatePacked('2 comments in app.js'), 'app.js中有2条评论');
+check('归档分组标签：Conversations (Archived)', translatePacked('Conversations (Archived)'), '对话（已归档）');
+check('查看文件冒号行号：Viewed src/app.js:10-20', translatePacked('Viewed src/app.js:10-20'), '已查看src/app.js:10-20');
+check('等待批准运行命令', translatePacked('Waiting for approval to run command: npm test'), '正在等待批准运行命令：npm test');
+check('PDF 跳页提示：Go to page 3', translatePacked('Go to page 3'), '跳转到第3页');
+check('PDF 批注提示：Highlight annotation on page 3', translatePacked('Highlight annotation on page 3'), '第3页上的高亮批注');
+check('PDF 滚动定位：Scroll to: Highlight on page 3', translatePacked('Scroll to: Highlight on page 3'), '滚动到：第3页上的Highlight');
+check('停止任务提示：Stopping 2 tasks', translatePacked('Stopping 2 tasks'), '正在停止2个任务');
+check('智能体完成通知：Agent finished: Fix tests', translatePacked('Agent finished: Fix tests'), '智能体已完成：Fix tests');
+check('事件筛选匹配：Matches 3 of 5 event types', translatePacked('Matches 3 of 5 event types'), '匹配3 / 5种事件类型');
+check('上下文 Token 明细：System Prompt: 1,234 tokens', translatePacked('System Prompt: 1,234 tokens'), '系统提示词：1,234个Token');
+check('登录通用提示：Sign in to GitHub', translatePacked('Sign in to GitHub'), '登录GitHub');
+check('查看更多分类：See 5 more plugins', translatePacked('See 5 more plugins'), '再查看5个插件');
+
+// 场景 G：快捷键、远程 SSH、Cookie 导入与自动化启用动态模板
+check('快捷键冲突提示（多命令自动中文化）', translatePacked('Conflict: also assigned to Accept Step, Select Sidebar Item 2'), '冲突：也已分配给接受步骤、选择侧边栏第2项');
+check('重置快捷键提示', translatePacked('Reset Accept Step to default'), '将“接受步骤”重置为默认快捷键');
+check('远程 SSH 连接中', translatePacked('Connecting to devbox…'), '正在连接到devbox……');
+check('不抢占语言服务器连接提示', translatePacked('Connecting to language server...'), '正在连接语言服务器……');
+check('SSH 隐藏主机', translatePacked('Hide devbox from this list'), '从此列表中隐藏devbox');
+check('Cookie 未找到提示', translatePacked('No cookies found for github.com in Chrome.'), '在Chrome中未找到github.com的Cookie。');
+check('自动化启用提示', translatePacked('Enabled "Daily Digest".'), '已启用“Daily Digest”。');
+
+// 场景 H：全界面 13 种 React 拆段组合句（均验证保留节点引用与打包紧凑效果）
+const connDiv = mkRichEl('DIV', [mkDomText('3'), mkDomText(' on for this conversation')]);
+translatePackedNode(connDiv);
+check('拆段 Connectors 副标题', connDiv.childNodes.map((n) => n.nodeValue).join(''), '3个已在当前对话中启用');
+
+const setTitleDiv = mkRichEl('DIV', [mkDomText('Settings - '), mkDomText('General')]);
+translatePackedNode(setTitleDiv);
+check('拆段设置页标题栏', setTitleDiv.childNodes.map((n) => n.nodeValue).join(''), '设置 - 通用');
+
+const imgCntSpan = mkRichEl('SPAN', [mkDomText('2'), mkDomText(' '), mkDomText('images')]);
+translatePackedNode(imgCntSpan);
+check('拆段工具输出图片计数', imgCntSpan.childNodes.map((n) => n.nodeValue).join(''), '2张图片');
+
+const chunkCollapseP = mkRichEl('P', [mkDomText('In this case, '), mkDomText('4'), mkDomText(' chunks were collapsed into one. Chunks included in this read:')]);
+translatePackedNode(chunkCollapseP);
+check('拆段页面分块合并说明', chunkCollapseP.childNodes.map((n) => n.nodeValue).join(''), '本次已将4个分块合并为一个，本次读取包含的分块：');
+
+const diffInsDiv = mkRichEl('DIV', [mkDomText('5'), mkDomText(' insertion'), mkDomText('s'), mkDomText(' (+)')]);
+translatePackedNode(diffInsDiv);
+check('拆段 Diff 新增行提示', diffInsDiv.childNodes.map((n) => n.nodeValue).join(''), '5行新增（+）');
+
+const diffDelDiv = mkRichEl('DIV', [mkDomText('1'), mkDomText(' deletion'), mkDomText(''), mkDomText(' (-)')]);
+translatePackedNode(diffDelDiv);
+check('拆段 Diff 删除行提示', diffDelDiv.childNodes.map((n) => n.nodeValue).join(''), '1行删除（-）');
+
+const holdShiftKbd = mkRichEl('KBD', [mkDomText('Shift')]);
+const holdUploadSpan = mkRichEl('SPAN', [mkDomText('Hold '), holdShiftKbd, mkDomText(' to upload')]);
+translatePackedNode(holdUploadSpan);
+check('拆段拖拽上传提示', holdUploadSpan.childNodes[0].nodeValue + 'Shift' + holdUploadSpan.childNodes[2].nodeValue, '按住Shift以上传');
+
+const snapLi1B = mkDomText('Workspace > Restore to Snapshot');
+const snapLi1 = mkRichEl('LI', [mkDomText('Go to '), mkRichEl('B', [snapLi1B]), mkDomText(' in the top menu.')]);
+translatePackedNode(snapLi1);
+check('拆段恢复快照步骤 1', snapLi1.childNodes[0].nodeValue + snapLi1B.nodeValue + snapLi1.childNodes[2].nodeValue, '前往顶部菜单中的工作区 > 恢复到快照。');
+
+const snapLi2B = mkDomText('quick pick');
+const snapLi2 = mkRichEl('LI', [mkDomText('Select the latest snapshot from the '), mkRichEl('B', [snapLi2B]), mkDomText('.')]);
+translatePackedNode(snapLi2);
+check('拆段恢复快照步骤 2', snapLi2.childNodes[0].nodeValue + snapLi2B.nodeValue + snapLi2.childNodes[2].nodeValue, '从快速选择列表中选择最新快照。');
+
+const delStrongText = mkDomText('3 conversations');
+const delConfirmP = mkRichEl('P', [mkDomText('This will permanently delete '), mkRichEl('STRONG', [delStrongText]), mkDomText(' '), mkDomText('within it.')]);
+translatePackedNode(delConfirmP);
+check('拆段永久删除确认提示', delConfirmP.childNodes[0].nodeValue + delStrongText.nodeValue + delConfirmP.childNodes[2].nodeValue + delConfirmP.childNodes[3].nodeValue, '这将永久删除其中的3对话。');
+
+const pressKeySpan = mkRichEl('SPAN', [mkDomText('Pressed'), mkDomText(' '), mkRichEl('KBD', [mkDomText('Enter')]), mkDomText(' in Browser')]);
+translatePackedNode(pressKeySpan);
+check('拆段浏览器按键步骤', pressKeySpan.childNodes[0].nodeValue + pressKeySpan.childNodes[1].nodeValue + 'Enter' + pressKeySpan.childNodes[3].nodeValue, '已在浏览器中按下Enter');
+
+const dailySpanTxt = mkDomText('Daily');
+const dailyTimeTxt = mkDomText('9:00 AM');
+const dailyAroundSpan = mkRichEl('SPAN', [mkRichEl('SPAN', [dailySpanTxt]), mkDomText(' around'), mkDomText(' '), mkRichEl('SPAN', [dailyTimeTxt])]);
+translatePackedNode(dailyAroundSpan);
+check('拆段自动化日程：Daily around', dailySpanTxt.nodeValue + dailyAroundSpan.childNodes[1].nodeValue + dailyAroundSpan.childNodes[2].nodeValue + dailyTimeTxt.nodeValue, '每天约9:00 AM');
+
+const wkSpanTxt = mkDomText('Weekly');
+const wkDayTxt = mkDomText('Monday');
+const wkTimeTxt = mkDomText('8:30 AM');
+const wkAroundSpan = mkRichEl('SPAN', [mkRichEl('SPAN', [wkSpanTxt]), mkDomText(' on'), mkDomText(' '), mkRichEl('SPAN', [wkDayTxt]), mkDomText(' around'), mkDomText(' '), mkRichEl('SPAN', [wkTimeTxt])]);
+translatePackedNode(wkAroundSpan);
+check('拆段自动化日程：Weekly on Monday around', wkSpanTxt.nodeValue + wkAroundSpan.childNodes[1].nodeValue + wkAroundSpan.childNodes[2].nodeValue + wkDayTxt.nodeValue + wkAroundSpan.childNodes[4].nodeValue + wkAroundSpan.childNodes[5].nodeValue + wkTimeTxt.nodeValue, '每周一约8:30 AM');
+
+const spawnParentTxt = mkDomText('parent conversation');
+const spawnP = mkRichEl('P', [mkDomText('Worker'), mkDomText(' spawned from'), mkDomText(' '), mkRichEl('SPAN', [spawnParentTxt]), mkDomText('.')]);
+translatePackedNode(spawnP);
+check('拆段子智能体派生提示', spawnP.childNodes[0].nodeValue + spawnP.childNodes[1].nodeValue + spawnP.childNodes[2].nodeValue + spawnParentTxt.nodeValue + spawnP.childNodes[4].nodeValue, '工作者派生自父对话。');
+
+const managedAutoTxt = mkDomText('Nightly Sync');
+const managedSpan = mkRichEl('SPAN', [mkDomText('This '), mkDomText('project'), mkDomText(' is managed by the'), mkDomText(' '), mkRichEl('STRONG', [managedAutoTxt]), mkDomText(' automation and can only be deleted by deleting that automation.')]);
+translatePackedNode(managedSpan);
+check('拆段危险区自动化托管提示', managedSpan.childNodes[0].nodeValue + managedSpan.childNodes[1].nodeValue + managedSpan.childNodes[2].nodeValue + managedSpan.childNodes[3].nodeValue + managedAutoTxt.nodeValue + managedSpan.childNodes[5].nodeValue, '此项目由自动化Nightly Sync托管，只能通过删除该自动化来删除。');
+
+const switchLinkTxt = mkDomText('Plugins Manager');
+const switchAccDiv = mkRichEl('DIV', [mkDomText('To switch accounts, sign out in the '), mkRichEl('A', [switchLinkTxt]), mkDomText(' and sign in again.')]);
+translatePackedNode(switchAccDiv);
+check('拆段切换账号引导', switchAccDiv.childNodes[0].nodeValue + switchLinkTxt.nodeValue + switchAccDiv.childNodes[2].nodeValue, '如需切换账号，请先在插件管理器中退出登录，然后重新登录。');
+
+const signedLinkTxt = mkDomText('Plugins Manager');
+const signedAsDiv = mkRichEl('DIV', [mkDomText('Signed in as '), mkDomText('alice@example.com'), mkDomText('. To use another account, add it in the'), mkDomText(' '), mkRichEl('A', [signedLinkTxt]), mkDomText(' and make it the default.')]);
+translatePackedNode(signedAsDiv);
+check('拆段设为默认账号引导', signedAsDiv.childNodes[0].nodeValue + signedAsDiv.childNodes[1].nodeValue + signedAsDiv.childNodes[2].nodeValue + signedAsDiv.childNodes[3].nodeValue + signedLinkTxt.nodeValue + signedAsDiv.childNodes[5].nodeValue, '已登录为alice@example.com。如需使用其他账号，请在插件管理器中添加并设为默认账号。');
+
+const reviewCommentsSpan = mkRichEl('SPAN', [mkDomText('Review '), mkDomText('3'), mkDomText(' comment'), mkDomText('s')]);
+translatePackedNode(reviewCommentsSpan);
+check('v2.40.0 拆段评论审查紧凑模式：Review 3 comments', reviewCommentsSpan.childNodes.map((n) => n.nodeValue).join(''), '审查3条评论');
+
+// 3d. 主进程 hudAgents 间隔号打包期去空格（Windows 本地包无此文件，直接对纯函数断言）
+const hudSample = "text: `${(0, overlay_1.overlayDisplayName)(label)} · ${app || '正在启动'} · ${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,";
+check(
+  '主进程标点规范：hudAgents.js 间隔号去空格',
+  normalizeMainProcessPunctuation('dist/computer/hudAgents.js', hudSample),
+  "text: `${(0, overlay_1.overlayDisplayName)(label)}·${app || '正在启动'}·${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,"
+);
+check('打包态动态规则：Thought for 12s', translatePacked('Thought for 12s'), '思考了12秒');
+check('打包态动态规则：Updated Dec 3', translatePacked('Updated Dec 3'), '更新于12月3日');
+check('打包态动态规则：20h ago', translatePacked('20h ago'), '20小时前');
+check('打包态动态规则：Editing webviewPopupSecurity.js', translatePacked('Editing webviewPopupSecurity.js'), '正在编辑webviewPopupSecurity.js');
+check('打包态动态规则：Running 中文任务名保留中中空格并去除中西空格', translatePacked('Running 采集 Gemini、账号'), '正在运行 采集Gemini、账号');
+check('打包态动态规则：Explored 3 files, ran 5 commands', translatePacked('Explored 3 files, ran 5 commands'), '已探索3个文件，已执行5条命令');
+check('打包态动态规则：50% left 保留百分号后空格', translatePacked('50% left'), '50% 可用');
+check('打包态缓存命中幂等：Worked for 2m 47s 二次调用', translatePacked('Worked for 2m 47s'), '工作了2分47秒');
+check('打包态保护未命中译文的混合原句不被改动', translatePacked('未匹配 Foo Bar 自定义原句'), '未匹配 Foo Bar 自定义原句');
+
+// 4. 核验 app.asar.ready 实际打包结果
+if (fs.existsSync(readyAsarPath)) {
+  const preloadPacked = extractFileFromAsar(readyAsarPath, 'dist/preload.js');
+  check('app.asar.ready preload.js 启用打包期紧凑开关', preloadPacked.includes(PACK_COMPACT_FLAG_ON), true);
+  check('app.asar.ready preload.js 静态词典已预去空格', preloadPacked.includes('"Connect to WSL": "连接到WSL"'), true);
+
+  for (const rel of INLINE_HTML_TARGETS) {
+    const htmlJs = extractFileFromAsar(readyAsarPath, rel);
+    check(
+      `app.asar.ready ${rel} 已注入 lang="zh-CN" 与 text-autospace`,
+      htmlJs.includes('lang="zh-CN"') &&
+        htmlJs.includes('text-autospace:normal') &&
+        htmlJs.includes('text-spacing-trim:trim-start') &&
+        htmlJs.includes('font-kerning:normal'),
+      true
+    );
+  }
+
+  const splashJs = extractFileFromAsar(readyAsarPath, 'dist/provisionSplash.js');
+  check('app.asar.ready provisionSplash.js 中文与英文间手动空格已移除', splashJs.includes('正在下载Antigravity二进制组件……'), true);
+
+  // 原生菜单、系统弹窗与错误提示保持手动中西文空格，同时完成标点规范化与间隔号去空格
+  const sshArgsJs = extractFileFromAsar(readyAsarPath, 'dist/remote/sshArgs.js');
+  check('app.asar.ready 原生弹窗 sshArgs.js 保留手动中西文空格', sshArgsJs.includes('SSH 端口转发失败'), true);
+  check('app.asar.ready 原生弹窗 sshArgs.js 全角括号规范化', sshArgsJs.includes('无法连接到 SSH 主机（${String(code)}）。'), true);
+
+  const trayCtrlJs = extractFileFromAsar(readyAsarPath, 'dist/computer/desktopTrayController.js');
+  check('app.asar.ready 托盘 desktopTrayController.js 间隔号去空格', trayCtrlJs.includes('return `${r.label}${app}·${STATUS_TEXT[r.status]}`;'), true);
+
+  const mainJs = extractFileFromAsar(readyAsarPath, 'dist/main.js');
+  check('app.asar.ready main.js 中文弯引号规范化', mainJs.includes('WSL 发行版“${WSL_DISTRO}”已不再安装。'), true);
+
+  const wslJs = extractFileFromAsar(readyAsarPath, 'dist/wsl.js');
+  check(
+    'app.asar.ready wsl.js 全角冒号、弯引号与六点省略号规范化',
+    wslJs.includes('无法在 WSL 中打开此位置：${winPath}') &&
+      wslJs.includes('此文件夹属于 WSL 发行版“${unc[1]}”，但当前窗口连接到“${distro}”。') &&
+      wslJs.includes("'正在下载 Antigravity 二进制组件……'") &&
+      wslJs.includes('`正在安装到 ${distro}……`'),
+    true
+  );
+
+  const signInCbJs = extractFileFromAsar(readyAsarPath, 'dist/remote/signInCallback.js');
+  check('app.asar.ready signInCallback.js 全角括号规范化', signInCbJs.includes('无法完成登录（HTTP ${status}）。'), true);
+
+  const sshBridgeJs = extractFileFromAsar(readyAsarPath, 'dist/remote/sshBridge.js');
+  check('app.asar.ready sshBridge.js 中文弯引号规范化', sshBridgeJs.includes('请输入 SSH 主机，例如“devbox”或“user@host”。'), true);
+
+  const sshConfigJs = extractFileFromAsar(readyAsarPath, 'dist/remote/sshConfigHosts.js');
+  check(
+    'app.asar.ready sshConfigHosts.js 全角括号规范化',
+    sshConfigJs.includes('文件开头包含字节顺序标记（BOM）') && sshConfigJs.includes('不能位于网络共享路径上（${shown}）。'),
+    true
+  );
+
+  const sshConnJs = extractFileFromAsar(readyAsarPath, 'dist/remote/sshConnection.js');
+  check(
+    'app.asar.ready sshConnection.js 全角括号与弯引号规范化',
+    sshConnJs.includes('拒绝停止（HTTP ${status}）。') &&
+      sshConnJs.includes('提供登录令牌（${why}）。') &&
+      sshConnJs.includes('无法运行“${sshBin}”。') &&
+      sshConnJs.includes('通过 SSH 隧道响应（${(0, types_1.sanitizeRemoteText)(lastErr, 200)}）。') &&
+      sshConnJs.includes('重新登录（${errorMessage(err)}）。'),
+    true
+  );
+
+  const sshDestJs = extractFileFromAsar(readyAsarPath, 'dist/remote/sshDestination.js');
+  check(
+    'app.asar.ready sshDestination.js 全部直引号转中文弯引号',
+    !sshDestJs.includes('缺少 "@" 之前的用户名。') &&
+      sshDestJs.includes('缺少“@”之前的用户名。') &&
+      sshDestJs.includes('“]”后存在意外字符“${rest}”。') &&
+      sshDestJs.includes('例如“devbox”或“user@host:2222”。'),
+    true
+  );
+
+  const menuJs = extractFileFromAsar(readyAsarPath, 'dist/menu.js');
+  check(
+    'app.asar.ready 原生菜单 menu.js 保留手动中西文空格',
+    menuJs.includes("'Connect to WSL': '连接到 WSL'") && menuJs.includes("'About Antigravity': '关于 Antigravity'"),
+    true
+  );
+
+  const remoteMgrJs = extractFileFromAsar(readyAsarPath, 'dist/remote/remoteManager.js');
+  check(
+    'app.asar.ready remoteManager.js SERVER_TOO_OLD 使用中文全角括号',
+    remoteMgrJs.includes('仍在运行旧版 Antigravity 服务端（${(0, types_1.sanitizeRemoteText)(running.version, 64)}），未能更新至'),
+    true
+  );
+}
+
+console.log(`\n=== personal-pack-transform 结果: ${passed}/${total} 通过 ===`);
+if (passed !== total) {
+  console.error('❌ personal-pack-transform 存在失败用例');
+  process.exit(1);
+}
+console.log('✅ personal-pack-transform 全部通过');

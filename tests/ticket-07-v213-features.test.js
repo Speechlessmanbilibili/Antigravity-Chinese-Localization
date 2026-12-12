@@ -73,7 +73,7 @@ check('Cancel questionnaire and stop the agent 汉化', translateString('Cancel 
 // 3. Git Amend 追加提交操作
 console.log('\n--- Git Amend 追加提交测试 ---');
 check('Amend 独立词条汉化', translateString('Amend'), '追加提交');
-check('Amending... 动态操作态汉化', translateString('Amending...'), '正在追加提交...');
+check('Amending... 动态操作态汉化', translateString('Amending...'), '正在追加提交……');
 check('Amend staged changes into the current commit 汉化', translateString('Amend staged changes into the current commit'), '将已暂存改动追加合并至当前提交');
 check('Stage and amend all changes into the current commit 汉化', translateString('Stage and amend all changes into the current commit'), '暂存并将所有改动追加合并至当前提交');
 check('Amend succeeded 汉化', translateString('Amend succeeded'), '追加提交成功');
@@ -104,10 +104,10 @@ check('Fit to width 汉化', translateString('Fit to width'), '适应宽度');
 
 // 6. Windows 管理员权限 (UAC Elevation)
 console.log('\n--- Windows 管理员权限 UAC 提升测试 ---');
-check('Administrator access (UAC) 汉化', translateString('Administrator access (UAC)'), '管理员权限 (UAC)');
+check('Administrator access (UAC) 汉化', translateString('Administrator access (UAC)'), '管理员权限（UAC）');
 check('Grant administrator access for 汉化', translateString('Grant administrator access for'), '授予管理员权限至');
 check('Grant one-time administrator access 汉化', translateString('Grant one-time administrator access'), '授予一次性管理员权限');
-check('Requesting a one-time administrator (UAC) elevation 汉化', translateString('Requesting a one-time administrator (UAC) elevation'), '正在请求一次性管理员 (UAC) 权限提升');
+check('Requesting a one-time administrator (UAC) elevation 汉化', translateString('Requesting a one-time administrator (UAC) elevation'), '正在请求一次性管理员（UAC）权限提升');
 check('Yes, allow 汉化', translateString('Yes, allow'), '允许授权');
 
 // 7. 自定义项、插件与技能
@@ -118,12 +118,12 @@ check('Delete Skill 汉化', translateString('Delete Skill'), '删除技能');
 check('Enable recommended skills 汉化', translateString('Enable recommended skills'), '启用推荐技能');
 check('Disable recommended skills 汉化', translateString('Disable recommended skills'), '禁用推荐技能');
 check('Customizations views 汉化', translateString('Customizations views'), '自定义项视图');
-check('Installed by you 汉化', translateString('Installed by you'), '由您安装');
+check('Installed by you 汉化', translateString('Installed by you'), '由你安装');
 check('Bundled with the app 汉化', translateString('Bundled with the app'), '随应用内置');
-check('Listed in your config 汉化', translateString('Listed in your config'), '已在您的配置中列出');
+check('Listed in your config 汉化', translateString('Listed in your config'), '已在你的配置中列出');
 check('Found in this workspace 汉化', translateString('Found in this workspace'), '在此工作区中找到');
 check('No custom agents yet. 汉化', translateString('No custom agents yet.'), '暂无自定义智能体。');
-check('No customizations match your search. 汉化', translateString('No customizations match your search.'), '没有匹配您搜索的自定义项。');
+check('No customizations match your search. 汉化', translateString('No customizations match your search.'), '没有匹配你搜索的自定义项。');
 check('No skills or rules match this filter. 汉化', translateString('No skills or rules match this filter.'), '没有匹配此筛选条件的技能或规则。');
 check('No skills or rules yet. 汉化', translateString('No skills or rules yet.'), '暂无技能或规则。');
 check('Pre-installed 汉化', translateString('Pre-installed'), '预置');

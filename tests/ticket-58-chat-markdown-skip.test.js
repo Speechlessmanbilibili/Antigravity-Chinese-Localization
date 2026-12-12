@@ -267,7 +267,7 @@ assert.equal(emptyLikeMdText.nodeValue, 'No conversations yet.', 'collectSafeLea
 assert.equal(ariaTextboxInMd.getAttribute('aria-label'), 'Message input', 'Markdown 正文内的控件属性不得被修改');
 
 // 同区 UI 控件正常汉化
-assert.equal(thinkingTriggerText.nodeValue, '思考了 4s');
+assert.equal(thinkingTriggerText.nodeValue, '思考了 4 秒');
 assert.equal(toolPillText.nodeValue, '已运行命令');
 assert.equal(toolDonePillText.nodeValue, '已完成');
 assert.equal(toolbarCopyBtn.getAttribute('aria-label'), '复制');
@@ -275,7 +275,7 @@ assert.equal(toolbarGoodTip.firstChild.nodeValue, '好评回复');
 assert.equal(toolbarBadTip.firstChild.nodeValue, '差评回复');
 
 // Side Question / Preview / Automation
-assert.equal(sideQuestionThinkingText.nodeValue, '思考中...');
+assert.equal(sideQuestionThinkingText.nodeValue, '思考中……');
 assert.equal(sideQuestionReplyLog.nodeValue, 'log');
 assert.equal(sideQuestionReplySettings.nodeValue, 'Settings');
 assert.equal(codePreviewText.nodeValue, 'Settings');
