@@ -65,8 +65,8 @@ function startComputerTray(o) {
             }
             const n = new electron_1.Notification({
                 title: row.status === 'needs_confirmation'
-                    ? '有智能体需要您确认'
-                    : '有智能体需要您授权',
+                    ? '有智能体需要你确认'
+                    : '有智能体需要你授权',
                 body: row.appName ? `${row.label} — ${row.appName}` : row.label,
             });
             n.on('click', () => focusHub());

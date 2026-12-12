@@ -378,7 +378,7 @@ function checkConfigStat(stat, shown) {
     if (process.platform !== 'win32' &&
         ((stat.uid !== 0 && stat.uid !== process.getuid?.()) ||
             (stat.mode & 0o022) !== 0)) {
-        throw invalid(` ${shown} 可被其他用户修改：该文件必须归您本人或 root 所有，且不可对用户组或其他用户开放写权限。`);
+        throw invalid(` ${shown} 可被其他用户修改：该文件必须归你本人或 root 所有，且不可对用户组或其他用户开放写权限。`);
     }
 }
 const NOT_CONFIG = '不是有效的 SSH 配置文件';

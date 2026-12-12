@@ -339,7 +339,7 @@ class RemoteManager {
                 type: 'warning',
                 title: '选择其他 SSH 配置文件',
                 ...refusal,
-                buttons: ['选择其他文件…', '取消'],
+                buttons: ['选择其他文件……', '取消'],
                 defaultId: 0,
                 cancelId: 1,
                 noLink: true,
@@ -775,7 +775,7 @@ class RemoteManager {
                 }
                 // This attempt already tried to replace the server; fail instead of looping.
                 if (displace?.kind === 'replace') {
-                    throw new types_1.RemoteError('SERVER_TOO_OLD', `${entry.label} 仍在运行旧版 Antigravity 服务端 (${(0, types_1.sanitizeRemoteText)(running.version, 64)})，未能更新至 ${sshSession.expectedVersion}。`, { explainsItself: true });
+                    throw new types_1.RemoteError('SERVER_TOO_OLD', `${entry.label} 仍在运行旧版 Antigravity 服务端（${(0, types_1.sanitizeRemoteText)(running.version, 64)}），未能更新至 ${sshSession.expectedVersion}。`, { explainsItself: true });
                 }
                 main_1.default.info(`[SSH] ${entry.label} runs an older Antigravity server (${(0, types_1.sanitizeRemoteText)(running.version, 64)}); restarting it with ${sshSession.expectedVersion}.`);
                 entry.connection = undefined;
@@ -1339,7 +1339,7 @@ class RemoteManager {
             cancelId: 1,
             noLink: true,
             title: '麦克风访问权限',
-            message: `允许 ${label} 使用您的麦克风吗？`,
+            message: `允许 ${label} 使用你的麦克风吗？`,
             detail: `此窗口中的页面来自 ${label}。如果允许，只要该主机的任一窗口处于打开状态，该主机即可使用本机的麦克风进行语音交互。退出 Antigravity 后将重新询问。`,
             signal: this.hosts.get(hostId)?.connection?.closedSignal,
         })
@@ -1371,9 +1371,9 @@ class RemoteManager {
             defaultId: 1,
             cancelId: 1,
             title: '登录',
-            message: `为 ${entry.label} 登录到您的组织？`,
-            detail: '仅当您刚刚在此窗口中选择使用组织账户登录时才继续。' +
-                `${entry.label} 将获得您组织的 Google Cloud 账户访问权限。\n` +
+            message: `为 ${entry.label} 登录到你的组织？`,
+            detail: '仅当你刚刚在此窗口中选择使用组织账号登录时才继续。' +
+                `${entry.label} 将获得你组织的 Google Cloud 账号访问权限。\n` +
                 (names
                     ? `员工池：${names[1]}  提供商：${names[2]}`
                     : `身份提供商：${provider}`),
@@ -1402,7 +1402,7 @@ class RemoteManager {
             cancelId: 1,
             title: '登录',
             message: `在 ${entry.label} 上完成此次登录？`,
-            detail: `仅当您刚刚在 ${entry.label} 窗口中发起登录时才继续。您的浏览器将打开登录页面；完成登录后，${entry.label} 将获得该账户的访问权限。\n` +
+            detail: `仅当你刚刚在 ${entry.label} 窗口中发起登录时才继续。你的浏览器将打开登录页面；完成登录后，${entry.label} 将获得该账号的访问权限。\n` +
                 `登录页面：${(0, types_1.sanitizeRemoteText)(new URL(origin).host, 200)}`,
             signal,
         });
@@ -1544,10 +1544,10 @@ function takeOverSheet({ label, lastServerPid }, { host, here, pid, state }, onH
         cancelId: 1,
         title: '共享主目录冲突',
         message: own
-            ? `此窗口对应的 Antigravity 服务端正在与您共享主目录的另一台机器 ${host} 上运行。`
+            ? `此窗口对应的 Antigravity 服务端正在与你共享主目录的另一台机器 ${host} 上运行。`
             : live
-                ? `您的 Antigravity 服务端正在与您共享主目录的另一台机器 ${host} 上运行。`
-                : `与您共享主目录的另一台机器 ${host} 启动了您的 Antigravity 服务端。`,
+                ? `你的 Antigravity 服务端正在与你共享主目录的另一台机器 ${host} 上运行。`
+                : `与你共享主目录的另一台机器 ${host} 启动了你的 Antigravity 服务端。`,
         detail: own
             ? `本次 ${label} 连接到了 ${here}。点击“取消”并重新连接可再次尝试连接 ${host}；或选择“接管”以停止 ${host} 上的服务端及其智能体，并改为在 ${here} 上运行。`
             : live
