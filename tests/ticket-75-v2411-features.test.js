@@ -200,8 +200,8 @@ check(
 const remoteMgrJs = fs.readFileSync(path.join(distDir, 'remote', 'remoteManager.js'), 'utf8');
 check(
   'dist/remote/remoteManager.js 包含 v2.41.1 新增两条断连详情汉化',
-  remoteMgrJs.includes('无法加载 ${label} (${errorDescription || errorCode})。') &&
-    remoteMgrJs.includes('窗口意外停止 (${reason})。'),
+  remoteMgrJs.includes('无法加载 ${label}（${errorDescription || errorCode}）。') &&
+    remoteMgrJs.includes('窗口意外停止（${reason}）。'),
   true
 );
 
@@ -232,8 +232,8 @@ check(
 // ---------------------------------------------------------------------------
 const staticCases = [
   ['Refresh plan and quota', '刷新方案与配额'],
-  ["We couldn't load your available plans. Please try again.", '无法加载您的可用方案，请重试。'],
-  ['Your models and quota now reflect your new plan.', '您的模型与配额已更新为新方案。'],
+  ["We couldn't load your available plans. Please try again.", '无法加载你的可用方案，请重试。'],
+  ['Your models and quota now reflect your new plan.', '你的模型与配额已更新为新方案。'],
   ['High-stakes browser action', '高风险浏览器操作'],
   ['Add to Chat', '添加到对话'],
   ['Add to Chat/Quote', '添加到聊天引用'],
@@ -253,8 +253,8 @@ const staticCases = [
   ['by Organization', '由组织提供'],
   ['Blocked by Organization Policy', '已被组织策略阻止'],
   ['Organization MCP Allowlist (Read-Only)', '组织 MCP 白名单（只读）'],
-  ["Your organization's allowlist controls which MCP servers can be installed.", '您的组织白名单控制可安装的 MCP 服务器。'],
-  ['No MCP servers are currently allowed by your organization.', '您的组织目前未允许任何 MCP 服务器。'],
+  ["Your organization's allowlist controls which MCP servers can be installed.", '你的组织白名单控制可安装的 MCP 服务器。'],
+  ['No MCP servers are currently allowed by your organization.', '你的组织目前未允许任何 MCP 服务器。'],
   ['Cloud automation', '云端自动化'],
   ['Cloud automation credentials expired — re-authorize to resume scheduled runs.', '云端自动化凭据已过期——请重新授权以恢复定时运行。'],
   ['Cloud automation credentials expire soon — renew to keep runs going.', '云端自动化凭据即将过期——请续期以保持正常运行。'],
@@ -269,7 +269,7 @@ for (const [en, zh] of staticCases) {
 
 const dynamicCases = [
   // 方案切换 / 组织策略 / 上传限额弹窗（含 $& 安全）
-  ['You are now on Pro', '您当前已切换至 Pro'],
+  ['You are now on Pro', '你当前已切换至 Pro'],
   ['Settings blocked by organization policy', 'Settings 已被组织策略阻止'],
   ['The folder "Settings" exceeds the 100 file upload limit.', '文件夹“Settings”超出 100 个文件的上传上限。'],
   ['The folder "Proj $&" exceeds the 50 MB upload limit.', '文件夹“Proj $&”超出 50 MB 的上传上限。'],
@@ -280,7 +280,7 @@ const dynamicCases = [
 
   // chrome.i18n 折叠为单节点的历史模板
   ['Invited by @Settings', '邀请人：@Settings'],
-  ["You're in control — the agent has stopped. Finish in Slack, then message the agent if you want it to continue.", '由您接管中——智能体已停止。请在 Slack 中完成操作，如需智能体继续执行请再发消息。'],
+  ["You're in control — the agent has stopped. Finish in Slack, then message the agent if you want it to continue.", '由你接管中——智能体已停止。请在 Slack 中完成操作，如需智能体继续执行请再发消息。'],
   ['Already turned on Voice?', '已开启 Voice？'],
   ['12,345 of 1,000,000 tokens', '12,345 / 1,000,000 Token'],
   ['12,345 / 1,000,000 tokens (1%)', '12,345 / 1,000,000 Token（1%）'],
@@ -290,7 +290,7 @@ const dynamicCases = [
   ['Command: git status', '命令：git status'],
   ['Opened from /Users/foo/rules.json — edits here update the single shared list.', '已从 /Users/foo/rules.json 打开——此处的编辑会更新同一份共享列表。'],
   ['Are you sure you want to delete Settings?', '确定要删除 Settings 吗？'],
-  ['Uploading Settings...', '正在上传 Settings...'],
+  ['Uploading Settings...', '正在上传 Settings……'],
   ['Download report.xlsx', '下载 report.xlsx'],
   ['Suggested plugin: antigravity-plugins-partners/plugin/firecrawl', '推荐插件：antigravity-plugins-partners/plugin/firecrawl'],
   ['Side Question: Settings', '侧边提问：Settings'],
@@ -387,7 +387,7 @@ for (const [en, zh] of dynamicCases) {
   check('markdown-root 放行 agent-embed html-selection-add-to-chat', addChatBtn.textContent, '添加到对话');
   check('markdown-root 放行 agent-embed html-selection-comment', commentBtn.textContent, '评论');
   check('markdown-root 放行 agent-embed-open-button aria-label', openTabBtn.getAttribute('aria-label'), '在标签页中打开');
-  check('markdown-root 放行 code-block-preview-toggle (Preview / Raw)', [previewBtn.textContent, rawBtn.textContent], ['预览', '原始数据']);
+  check('markdown-root 放行 code-block-preview-toggle (Preview / Raw)', [previewBtn.textContent, rawBtn.textContent], ['预览', '源码']);
   check('markdown-root 放行 plugin-card-fallback 且保护 <code> 插件 ID', [pluginFallback.textContent, fallbackCode.textContent], ['推荐插件：Settings', 'Settings']);
   check('markdown-root 放行 chat-credential-card-action 与 scope，保护 hosts', [credScope.textContent, credAction.textContent, credHosts.textContent], ['项目', '保存', 'Settings']);
   check('markdown-code-block-preview 内嵌伪造按钮严格跳过', fakeInsidePreview.textContent, 'Add to Chat');

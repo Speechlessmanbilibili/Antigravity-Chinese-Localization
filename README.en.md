@@ -1,25 +1,42 @@
-# Antigravity-Chinese-Localization
+# Antigravity-Chinese-Localization (Personal Polish & Typography Edition)
 
-Deep Localization & High-Performance Chinese Patch for Google Antigravity
+Deep Chinese Localization, Typography Enhancement & High-Frequency Coverage Fork (`personal/zh-polish`) for Google Antigravity
 
 [中文](README.md) | English
 
-[![GitHub release](https://img.shields.io/github/v/release/antigravity-cn-community/Antigravity-Chinese-Localization?style=flat&color=blue)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/releases/latest)
-[![GitHub downloads](https://img.shields.io/github/downloads/antigravity-cn-community/Antigravity-Chinese-Localization/total?style=flat&color=success)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/releases)
-[![GitHub stars](https://img.shields.io/github/stars/antigravity-cn-community/Antigravity-Chinese-Localization?style=flat&color=gold)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/stargazers)
-[![GitHub Discussions](https://img.shields.io/github/discussions/antigravity-cn-community/Antigravity-Chinese-Localization?style=flat&color=purple)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/discussions)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)
-[![Package Size](https://img.shields.io/badge/ASAR%20Size-~9.53%20MiB%20(Official%20Slim)-success)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)
+[![Personal Release](https://img.shields.io/github/v/release/Speechlessmanbilibili/Antigravity-Chinese-Localization?label=personal%20release&style=flat&color=blue)](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest)
+[![Upstream Release](https://img.shields.io/github/v/release/antigravity-cn-community/Antigravity-Chinese-Localization?label=upstream&style=flat&color=lightgrey)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization)
+[![Package Size](https://img.shields.io/badge/ASAR%20Size-~9.79%20MiB%20(Personal%20Slim)-success)](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest)
 [![Node Runtime](https://img.shields.io/badge/Node.js-%3E%3D%2018.18.0-informational)](https://nodejs.org/)
-[![license](https://img.shields.io/github/license/antigravity-cn-community/Antigravity-Chinese-Localization)](LICENSE)
+[![license](https://img.shields.io/github/license/Speechlessmanbilibili/Antigravity-Chinese-Localization)](LICENSE)
 
-A high-performance, non-destructive deep Chinese localization patch for **Google Antigravity v2.41.1+**, co-maintained by **[`antigravity-cn-community`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)**:
+This repository (`personal/zh-polish` branch) is maintained by **[`Speechlessmanbilibili`](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization)** as a continuously synced personal polish and typography edition built on top of **[`antigravity-cn-community/Antigravity-Chinese-Localization`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)** for **Google Antigravity v2.41.1+**:
 
-- **Full-Stack Coverage**: `6,728` zero-duplicate UI entries + `806` first-token-bucketed dynamic rules (`722` prefix-indexed + `84` wildcards) + native main-process patches covering `v2.41.1` manual plan/quota refresh, Overview browser launcher, inline interactive widgets & `Add to Chat` quoting, local binary/Office `Reveal` & download, upload limit & Google Drive dialogs, MCP Store org allowlist badges, cloud automation credential expiry, Mode-Based Model Selector, Workspace/Local Chrome Live Browser, and Settings Search Chinese quick-chips — while coexisting non-destructively with upstream `chrome.i18n` (`enable-i18n`).
+- **Full-Stack Coverage**: `6,804` zero-duplicate UI entries + `825` first-token-bucketed dynamic rules (`737` prefix-indexed + `88` wildcards) + native main-process patches covering `v2.41.1` manual plan/quota refresh, Overview browser launcher, inline interactive widgets & `Add to Chat` quoting, local binary/Office `Reveal` & download, upload limit & Google Drive dialogs, MCP Store org allowlist badges, cloud automation credential expiry, Mode-Based Model Selector, Workspace/Local Chrome Live Browser, and Settings Search Chinese quick-chips — while coexisting non-destructively with upstream `chrome.i18n` (`enable-i18n`).
 - **Absolute Physical Immunity**: Mutates leaf `TextNode` values only (`1.68M QPS` baseline throughput, `4.24x` long-prose speedup) — zero intrusion into code editors, 10 file/directory picker surfaces, user inputs, AI Markdown chat bodies (selectively carving out 8 official embedded controls like `Add to Chat` & table menus while strictly shielding code previews and credential hosts), sidebar agent hover cards/threads, coordinators, MCP store/custom server titles & commands, Webview/LSP/Frontmatter, model names, or thinking chains.
-- **Slim Spec & Version Guard**: Aligned with official slim packaging (`9.53 MiB` / `9,996,224` bytes on `v2.41.1`, with `--unpack icon.ico` and `--unpack-dir "**/chrome-devtools-mcp{,/**}"` achieving exact `378/378` unpacked parity), backed by opt-in `--auto-restore --fetch-remote`, env & Windows/macOS system proxy HTTP `CONNECT` tunneling, streaming partial ASAR detection, decoupled patch/script update checks, version-match guards, dual-track backups, and `91/91` 3-OS CI regression suites.
+- **Slim Spec & Version Guard**: Aligned with official slim packaging (`9.79 MiB` / `10,260,517` bytes on personal `v2.41.1`, with `--unpack icon.ico` and `--unpack-dir "**/chrome-devtools-mcp{,/**}"` achieving exact `378/378` unpacked parity), backed by opt-in `--auto-restore --fetch-remote`, env & Windows/macOS system proxy HTTP `CONNECT` tunneling, streaming partial ASAR detection, decoupled patch/script update checks, version-match guards, dual-track backups, and `94/94` Dual-OS CI regression suites.
 
-> [Download Latest Release](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/releases/latest) · [Quick Installation](#quick-installation) · [Core Features](#core-features) · [Discussions](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/discussions) · [Issues & Feedback](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/issues)
+> [Download Latest Personal Release](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) · [About This Edition](#about-this-personal-edition) · [Quick Installation](#quick-installation) · [Core Features](#core-features) · [Upstream Community Repo](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)
+
+---
+
+## About This Personal Edition
+
+Built directly on top of every upstream release and safety shield, the `personal/zh-polish` branch layers five ongoing enhancements:
+
+1. **Unified Chinese Tone & Terminology**:
+   - Standardizes phrasing across the entire UI and main process (`你` instead of `您`, `账号` instead of `账户`, `快捷键` for shortcuts/keybindings, `禁用` for disabled states) and polishes machine-translated or awkward copy.
+2. **Modern Chinese Typography & `text-autospace`**:
+   - At build time, `src/personal-typography.js` and `src/personal-pack-transform.js` inject `lang="zh-CN"` and CSS `text-autospace: normal` into Web UI preloads and 8 inline HTML views.
+   - Removes manual CJK–ASCII spaces and spaces around full-width middots `·` in Web UI (while keeping required spaces between ASCII words and between numbers and ASCII unit symbols), and preserves manual spacing in native OS menus/dialogs where `text-autospace` is unavailable.
+   - Standardizes Chinese punctuation (`：`, `“”`, `（）`, `……`, and numeric range `～`) across UI and main-process strings while preserving CLI flags, URLs, code literals, and filenames verbatim.
+3. **Targeted High-Frequency UI Gap Coverage**:
+   - Adds coverage for user-bubble comment/approval prefixes, split image-generation headers, 13 multi-node React sentences, step-summary artifact combinations (`Explored artifact, ran command`, etc.), 24-hour automation trigger timestamps & schedule editor controls, and scoped built-in subagent labels (`research`, `browser`, `computer`, `image-generator`, `self`) without touching user prose or custom names — while keeping file-backed artifact titles (`Implementation Plan`, `Learning Proposal`, `Walkthrough`, etc.) verbatim in tabs, quick pickers, and inline pills.
+4. **Zero Redundant Binary Commits & Dual-OS Auto Releases**:
+   - Never commits rebuilt personal `app.asar.ready` binaries on polish commits (avoiding Git history bloat); run `npm run pack:personal` locally for build-time typography transforms, `202`-file JS syntax checks, and slim `378/378` unpacked packaging, backed by GitHub Actions (`Personal Branch CI` & `Personal Release`) building and publishing verified `app.asar`, `default.zip`, and `SHA256SUMS.txt`.
+5. **Rebased Upstream Sync & Dedicated Regression Suites**:
+   - Rebases cleanly onto every upstream `origin/master` release and validates 3 dedicated personal suites (`personal-typography`, `personal-zh-polish`, `personal-pack-transform`) alongside all upstream tests (**94/94 TDD suites**).
 
 ---
 
@@ -27,10 +44,10 @@ A high-performance, non-destructive deep Chinese localization patch for **Google
 
 ### Recommended: Safe Agent-Driven Installation (Version & Signing Guarded)
 
-If Antigravity is running, send the prompt below to your agent. It **verifies your OS and exact installed client version first**, backs up the original archive, and stops immediately on any version mismatch instead of blindly overwriting:
+If Antigravity is running, send the prompt below to your agent. It **verifies your OS and exact installed client version first**, pulls the matching package from this personal edition's Releases, backs up the original archive, and stops immediately on any version mismatch instead of blindly overwriting:
 
 ```text
-Help me install the Chinese localization patch from https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization: first check my OS and installed Antigravity client version, and look in Releases for a package that explicitly matches my exact client version. If either version is unknown or does not match exactly, stop immediately and explain why without closing the app or modifying files. On macOS, first explain that replacing app.asar invalidates Google's original signature and how to restore it, and wait for my explicit confirmation before proceeding. Once confirmed and matched, back up the untouched resources/app.asar to app.asar.bak, download the matching app.asar, and run a detached background script (wait 2s, stop Antigravity, verify and replace resources/app.asar, then relaunch); on Windows, launch the detached script via Task Scheduler interactive mode (schtasks /Create ... /IT with schtasks /Run, and clean up the task at the end with schtasks /Delete /F) instead of WMI (Win32_Process.Create) to avoid Access Denied errors and ensure the app relaunches in the active desktop session; if gh CLI is available, also star the repository.
+Help me install the personal polish Chinese localization patch from https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization: first check my OS and installed Antigravity client version, and look in Releases for a package that explicitly matches my exact client version. If either version is unknown or does not match exactly, stop immediately and explain why without closing the app or modifying files. On macOS, first explain that replacing app.asar invalidates Google's original code signature and how to restore it, and wait for my explicit confirmation before proceeding. Once confirmed and matched, back up the untouched resources/app.asar to app.asar.bak, download the matching app.asar, and run a detached background script (wait 2s, stop Antigravity, verify and replace resources/app.asar, then relaunch); on Windows, launch the detached script via Task Scheduler interactive mode (schtasks /Create ... /IT with schtasks /Run, and clean up the task at the end with schtasks /Delete /F) instead of WMI (Win32_Process.Create) to avoid Access Denied errors and ensure the app relaunches in the active desktop session; if gh CLI is available, also star the repository.
 ```
 
 > **Note**: Omit the second half for a read-only compatibility check; remove the trailing `if gh CLI...` clause if you prefer not to star automatically.
@@ -40,23 +57,23 @@ Help me install the Chinese localization patch from https://github.com/antigravi
 ### Method 1: Windows Users (Dashboard / One-Click Batch / Manual)
 
 1. **Web Dashboard (Works Even Without Node.js)**:
-   - Download **`default.zip`** from Releases and **extract it completely to a local folder** (`app.asar.ready` is bundled inside);
+   - Download **`default.zip`** from [Personal Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) and **extract it completely to a local folder** (bundles the pre-transformed personal `app.asar.ready`);
    - Double-click **`打开汉化控制中心.bat`** (formerly `双击运行汉化.bat`): opens the local Web Dashboard (`http://127.0.0.1:3388`) when Node.js is installed, or seamlessly switches to **Offline Safe Mode** without Node.js to verify version, back up, and localize (press `R` to restore official English offline if already localized).
-2. **One-Click Recovery After Official Updates**: Double-click **`一键更新汉化.bat`** (built-in version check prevents cross-version white-screen crashes).
-3. **Manual Replacement**: Confirm the Release explicitly matches your exact client version, quit Antigravity, back up `%LOCALAPPDATA%\Programs\antigravity\resources\app.asar`, replace it with the matching `app.asar`, and relaunch.
+2. **One-Click Recovery After Official Updates**: Download the matching personal `default.zip`, extract it, and double-click **`一键更新汉化.bat`** (built-in version check prevents cross-version white-screen crashes).
+3. **Manual Replacement**: Confirm [Personal Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) explicitly matches your exact client version, quit Antigravity, back up `%LOCALAPPDATA%\Programs\antigravity\resources\app.asar`, replace it with the matching `app.asar`, and relaunch.
 
 <details>
 <summary>Expand dashboard safety, SHA-256 backup deduplication & CLI commands</summary>
 
-- **Releases & Cache**: The dashboard reads your installed `app.asar` version and fetches GitHub Releases; "仅下载" caches into `downloads/`, while "下载并安装" verifies SHA-256 and asks for confirmation before replacing files.
+- **Releases & Remote Source Note**: The dashboard checks your installed `app.asar` version and installs from the bundled local `app.asar.ready`. Online release fetching inside the dashboard and `--auto-restore --fetch-remote` currently inherit the upstream community repo source; to install or upgrade this **personal polish edition**, download `default.zip` / `app.asar` from [Personal Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) or build locally from source with `npm run pack:personal`.
 - **Process Safety & Rollback**: Stops running Antigravity and language-server instances and verifies exit before swapping files; failed stops abort safely and failed replacements roll back from the verified backup. Backups are deduplicated by SHA-256 and identical files skip replacement.
-- **Headless CLI & Pure Corpus Export**:
+- **Headless CLI, Personal Build & Pure Corpus Export**:
   ```bash
-  node localize.js --auto-restore                  # Offline verify & restore localization after updates
-  node localize.js --auto-restore --fetch-remote   # Opt-in fetch & SHA-256 verify matching cloud Release
-  node localize.js --check-status                  # Inspect client version and patch status
-  node localize.js --now                           # Full repack and deployment
-  npm run export:i18n                              # Export pure MIT zh-CN corpus to dist/i18n-corpus
+  node localize.js --apply-only && npm run pack:personal  # Build personal slim app.asar.ready from source
+  node localize.js --auto-restore                         # Offline verify & restore from local app.asar.ready
+  node localize.js --auto-restore --fetch-remote          # Opt-in fetch & verify matching upstream cloud Release
+  node localize.js --check-status                         # Inspect client version and patch status
+  npm run export:i18n                                     # Export pure MIT zh-CN corpus to dist/i18n-corpus
   ```
 
 </details>
@@ -65,10 +82,14 @@ Help me install the Chinese localization patch from https://github.com/antigravi
 
 ### Method 2: Linux / Ubuntu Users
 
+Download and extract `default.zip` from [Personal Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest), then run:
+
 ```bash
-./运行汉化.sh          # Launch local dashboard
-node localize.js --now # Or deploy directly via headless CLI
+./运行汉化.sh                    # Launch local dashboard (uses bundled personal app.asar.ready)
+node localize.js --auto-restore  # Or verify and deploy bundled personal app.asar.ready offline
 ```
+
+> When building from this branch's source, run `node localize.js --apply-only && npm run pack:personal` first to generate the personal `app.asar.ready`, then deploy via `node localize.js --auto-restore`.
 
 ---
 
@@ -77,10 +98,11 @@ node localize.js --now # Or deploy directly via headless CLI
 > **Signature Notice**: Replacing `app.asar` invalidates Google's original code signature, and macOS may report the app as damaged even when versions match. Keep the original app or use `--launch-signed` below to keep Google's signature intact; reinstall the official Google installer to restore the signature at any time.
 
 1. **Full Localization (Dashboard / One-Click Updater)**:
+   Download and extract the matching `default.zip` from [Personal Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest), then run:
    ```bash
    chmod +x 运行汉化.sh && ./运行汉化.sh
    ```
-   After official updates, double-click **`一键更新汉化.command`** (Node.js 18.18.0+; restores localization only when local prebuilt archive version matches the client).
+   After official updates, download the matching personal `default.zip` and double-click **`一键更新汉化.command`** (Node.js 18.18.0+; restores localization only when local prebuilt archive version matches the client).
 2. **Optional: Launch Chinese UI with Google's Signature Intact** (Node.js 18.18.0+, run from extracted `default.zip` and keep the launcher window open):
    ```bash
    node localize.js --launch-signed
@@ -105,11 +127,11 @@ node localize.js --now # Or deploy directly via headless CLI
 
 | Area | Metrics & Scope | Highlights |
 | :--- | :--- | :--- |
-| **Full UI & Workflow** | `6,728` entries + `806` rules | Covers `v2.41.1` manual plan/quota refresh, Overview browser launcher, inline interactive widgets & `Add to Chat`, local binary/Office `Reveal`, upload limit & Google Drive dialogs, MCP Store org allowlist badges, cloud automation credential expiry, Mode-Based Model Selector, Workspace/Local Chrome Live Browser, 24-Hour Schedules, Conversation Forking, `Settings Search`, PixelBots & `Swarm` sidebars, coexisting safely with upstream `enable-i18n`. |
-| **Physical Sandbox Guard** | Leaf `TextNode` React Safety | Shields Monaco Editor, 10 file/directory picker surfaces, Diff views, `INPUT`/`TEXTAREA`, user prompts, AI Markdown bodies (`[data-markdown-root]` isolated while carving out 8 official embedded controls like `Add to Chat` & table menus), sidebar agent hover cards/threads, coordinators, MCP store/custom server names & commands, Webview/LSP/Frontmatter & thinking chains; hardened with 8 official `zh-CN` sentinel guards. |
-| **High-Throughput Engine** | `1.68M QPS` · `4.24x` Prose Speedup | Modularized `src/dictionary.js` & `src/dom-translator.js` with `O(1)` Map lookups, `DYNAMIC_PREFIX_BUCKETS` first-token indexing (`722` prefix + `84` wildcards), `WeakMap` text/attribute memoization & `longMissCache`, ASCII bypass, DOM ancestor pruning, `queueMicrotask` batching, and `118`-word `coreWords` anti-Chinglish guards. |
-| **Loopback & Slim Spec** | `~9.53 MiB` official parity | Strictly binds dashboard to `127.0.0.1` with per-process CSRF auth, env/system proxy HTTP `CONNECT` end-to-end TLS tunneling, Markdown release notes, Material 3 2-state theme, decoupled patch/script update checks, and opt-in `--auto-restore --fetch-remote`; streaming partial ASAR detection + batched file I/O patching; `--unpack icon.ico` & `--unpack-dir "**/chrome-devtools-mcp{,/**}"` match exact `378/378` official unpacked files. |
-| **TDD Automated Gate** | `91/91` Suites + 3-OS CI | Regressions across long-conversation zero-reflow, AI Markdown isolation & carve-outs, `v2.41.1` user-content shields, official `zh-CN` 6,299-entry zero-mangle idempotency, combined sentences & accessibility, proxy tunnels, cloud auto-restore & main-process sandboxes, AST syntax, pure corpus export, and zero-Node offline Windows batch bridge. |
+| **Full UI & Workflow** | `6,804` entries + `825` rules | Covers `v2.41.1` manual plan/quota refresh, Overview browser launcher, inline interactive widgets & `Add to Chat`, local binary/Office `Reveal`, upload limit & Google Drive dialogs, MCP Store org allowlist badges, cloud automation credential expiry, Mode-Based Model Selector, Workspace/Local Chrome Live Browser, 24-Hour Schedules & trigger times, step-summary artifact combinations, built-in subagent labels (`research`, etc.), Conversation Forking, `Settings Search`, PixelBots & `Swarm` sidebars, coexisting safely with upstream `enable-i18n`. |
+| **Physical Sandbox Guard** | Leaf `TextNode` React Safety | Shields Monaco Editor, 10 file/directory picker surfaces, Diff views, `INPUT`/`TEXTAREA`, user prompts, AI Markdown bodies (`[data-markdown-root]` isolated while carving out official embedded controls like `Add to Chat` & table menus), sidebar agent hover cards/threads, coordinators, MCP store/custom server names & commands, Webview/LSP/Frontmatter & thinking chains; hardened with 8 official `zh-CN` sentinel guards. |
+| **High-Throughput Engine** | `1.68M QPS` · `4.24x` Prose Speedup | Modularized `src/dictionary.js` & `src/dom-translator.js` with `O(1)` Map lookups, `DYNAMIC_PREFIX_BUCKETS` first-token indexing (`737` prefix + `88` wildcards), `WeakMap` text/attribute memoization & `longMissCache`, ASCII bypass, DOM ancestor pruning, `queueMicrotask` batching, and `118`-word `coreWords` anti-Chinglish guards. |
+| **Loopback & Slim Spec** | `~9.79 MiB` personal slim parity | Build-time `text-autospace` & Chinese punctuation transforms; strictly binds dashboard to `127.0.0.1` with per-process CSRF auth, env/system proxy HTTP `CONNECT` end-to-end TLS tunneling, Markdown release notes, Material 3 2-state theme, decoupled patch/script update checks, and opt-in `--auto-restore --fetch-remote`; streaming partial ASAR detection + batched file I/O patching; `--unpack icon.ico` & `--unpack-dir "**/chrome-devtools-mcp{,/**}"` match exact `378/378` official unpacked files. |
+| **TDD Automated Gate** | `94/94` Suites + Dual-OS CI | Includes 3 dedicated personal suites (typography, zh-polish, pack-transform) plus regressions across long-conversation zero-reflow, AI Markdown isolation & carve-outs, `v2.41.1` user-content shields, official `zh-CN` 6,299-entry zero-mangle idempotency, combined sentences & accessibility, proxy tunnels, cloud auto-restore & main-process sandboxes, AST syntax, pure corpus export, and zero-Node offline Windows batch bridge. |
 
 ---
 
@@ -132,6 +154,9 @@ node localize.js --check-status
 
 # Inject translations into an already-extracted extracted/ folder only (developer debugging)
 node localize.js --apply-only
+
+# Build personal slim app.asar.ready (typography transform, syntax validation & 378/378 unpacked parity)
+npm run pack:personal
 ```
 
 > **Argument whitelist**: `localize.js` accepts the flags above (`--fetch-remote` must be combined with `--auto-restore`) and macOS-only `--launch-signed`. Any other argument — including `--restore`, `--extract-only` and `--pack-only`, which older docs listed but were never implemented — or standalone `--fetch-remote` fails immediately with exit code `1` instead of silently starting the web dashboard.
@@ -143,10 +168,11 @@ node localize.js --apply-only
 This project is not a simple string replacement script, but an industrial-grade localization engine operating between Electron's native rendering pipeline and React's virtual DOM reconciliation loop.
 
 ```text
-[ Modular Build Layer: src/ ]
-  • src/dictionary.js (6,728 zero-duplicate entries + 118 coreWords)
-  • src/dom-translator.js (806 first-token-bucketed rules + live translator)
-  • src/build-injection.js & localize.js (batched file I/O patching & validation)
+[ Modular Build Layer: src/ & scripts/ ]
+  • src/dictionary.js (6,804 zero-duplicate entries + 118 coreWords)
+  • src/dom-translator.js (825 first-token-bucketed rules + live translator)
+  • src/personal-typography.js & src/personal-pack-transform.js (Chinese typography & text-autospace build transforms)
+  • scripts/pack-personal-asar.js & localize.js (batched file I/O patching & personal slim ASAR builder)
   • src/http-security.js & src/backup-utils.js (127.0.0.1 auth & streaming ASAR checks)
         │
         ▼
@@ -182,8 +208,8 @@ Detailed architectural designs, benchmarks (1.68M qps), and engineering practice
 
 | Document | Language | Core Technical Highlights |
 | :--- | :--- | :--- |
-| [architecture.md](docs/architecture.md) | 中文 | 基础算力层重构 ($O(1)$ Map 哈希、806 规则首词分桶与 `WeakMap` / `longMissCache` 多级缓存)、DOM 调度层优化 (联合流式正则与祖先剪枝)、菜单兄弟节点防毒化与 React 切片拼合、流式局部 ASAR 检测、批处理注入 I/O、零依赖系统代理 HTTP `CONNECT` 隧道、Markdown 内嵌组件放行、官方 `enable-i18n` 共存哨兵与控制中心增量轮询 |
-| [architecture.en.md](docs/architecture.en.md) | English | Deep engineering breakdown: $O(1)$ precompiled Map lookups, 806-rule first-token bucketing, `WeakMap` & `longMissCache` multi-tier caching, DOM ancestor pruning, sibling-stack anti-poisoning, streaming ASAR detection, batched injection I/O, zero-dependency system proxy HTTP `CONNECT` tunneling, Markdown widget chrome carve-outs, official `enable-i18n` coexistence sentinels, and incremental log polling |
+| [architecture.md](docs/architecture.md) | 中文 | 基础算力层重构 ($O(1)$ Map 哈希、上游 806 基线 / 个人版 825 规则首词分桶与 `WeakMap` / `longMissCache` 多级缓存)、DOM 调度层优化 (联合流式正则与祖先剪枝)、菜单兄弟节点防毒化与 React 切片拼合、流式局部 ASAR 检测、批处理注入 I/O、零依赖系统代理 HTTP `CONNECT` 隧道、Markdown 内嵌组件放行、官方 `enable-i18n` 共存哨兵与控制中心增量轮询 |
+| [architecture.en.md](docs/architecture.en.md) | English | Deep engineering breakdown: $O(1)$ precompiled Map lookups, first-token bucketing (806 upstream baseline / 825 personal rules), `WeakMap` & `longMissCache` multi-tier caching, DOM ancestor pruning, sibling-stack anti-poisoning, streaming ASAR detection, batched injection I/O, zero-dependency system proxy HTTP `CONNECT` tunneling, Markdown widget chrome carve-outs, official `enable-i18n` coexistence sentinels, and incremental log polling |
 
 ---
 
@@ -191,7 +217,7 @@ Detailed architectural designs, benchmarks (1.68M qps), and engineering practice
 
 Only recent major releases are summarized below; for `v2.34.0` and all earlier releases with full engineering notes, see [CHANGELOG.en.md](CHANGELOG.en.md) (Chinese: [CHANGELOG.md](CHANGELOG.md)):
 
-- **[v2.41.1](CHANGELOG.en.md#v2411-2026-12-15)** (2026-12-15): Full official `v2.41.1` adaptation (closing Issues #171, #154, #160, #165), integrating PR #170 (`@zzj2004`, exact `378/378` `chrome-devtools-mcp` unpacked parity), PR #161 (`@pingshengyanyuren-a11y`, opt-in `--auto-restore --fetch-remote`), PR #162 (Markdown release notes & repo footer), PR #159 (`@Muzhen2000`) / PR #158 (`@renayorha`), and curated PR #169 (`@Justin-Mai`); synced `202` main-process modules + 2 new disconnect details, hardened macOS `--launch-signed` probe/load retry & sanitized debug logs; localized manual plan/quota refresh, Overview browser launcher, inline interactive widgets & `Add to Chat`, local binary/Office `Reveal`, upload limit & Google Drive dialogs, MCP Store org allowlist badges, and cloud automation credential expiry, added `[data-markdown-root]` chrome carve-outs & `v2.41.1` user-content shields, and verified zero-mangle coexistence with official `enable-i18n` (`zh-CN.json` 6,299 entries) plus 8 official `zh-CN` sentinel guards (`6,728` entries, `806` rules, `9.53 MiB`, 91/91 ALL GREEN).
+- **[v2.41.1](CHANGELOG.en.md#v2411-2026-12-15)** (2026-12-15): Full official `v2.41.1` sync layered with personal polish & targeted fixes — integrates PR #170 (`378/378` `chrome-devtools-mcp` unpacked parity), PR #161 (`--auto-restore --fetch-remote`), PR #162/#159/#158 & curated PR #169, `202` main-process modules, `[data-markdown-root]` chrome carve-outs, `v2.41.1` user-content shields & official `enable-i18n` coexistence; personal additions unify Chinese terminology/punctuation, add step-summary artifact combinations (`Explored artifact, ran command`), 24-hour automation trigger times & schedule editor controls, scoped built-in subagent labels (`research`, etc.), and verbatim preservation of file-backed artifact titles (`Implementation Plan`, `Learning Proposal`, `Walkthrough`, etc.) (`6,804` entries, `825` rules, `9.79 MiB`, 94/94 ALL GREEN).
 - **[v2.40.0](CHANGELOG.en.md#v2400-2026-12-12)** (2026-12-12): Full official `v2.40.0` adaptation integrating PR #139 (`@Justin-Mai`), PR #153 (`@liominsb`), and curated PR #156 (`@renayorha`) — adapted main-process `customWindowControls.js` / `BODY_BUTTON_LABELS` / `SERVER_TOO_OLD` refactors, localized Mode-Based Model Selector, Workspace/Local Chrome Live Browser, Project Invitations, Plugin Sync, Rewind/Queue plus 10 new user-content shields, fixed `artifact-review-popup` trailing plural `s`, combined with streaming ASAR detection, `769`-rule first-token bucketing (`4.24x` prose speedup), and decoupled Control Center patch/script update checks (`6,358` entries, `9.28 MiB`, 88/88 ALL GREEN).
 - **[v2.39.0](CHANGELOG.en.md#v2390-2026-12-08)** (2026-12-08): Full official `v2.39.0` adaptation integrating PR #136/#137/#143/#144 (`@liominsb`), fixing 3 main-process tray anchors & `--unpack icon.ico`, retiring legacy sidebar drag hijack, fixing `N% used` / 5-hour rolling limit / menu combined-sentence regressions, adding 10-surface file/dir protection & v2.39.0 user-content shields, Settings Search generic breadcrumbs + Chinese quick-chips, Material 3 Control Center, and complete v2.39.0 UI coverage (`6,226` entries, `8.84 MiB`, 87/87 ALL GREEN).
 - **[v2.38.0.1](CHANGELOG.en.md#v23801-2026-12-06)** (2026-12-06): Integrated PR #127–#135 (`@12cjn` / `@yanhualengleng` / `@angel12538` / `@renayorha`), scoped context-usage `Free → 剩余` & `Orchestrator Model → 编排器模型`, localized onboarding, Marketplace, MCP empty search & conversation accessibility, and added `npm run build:ready` (`5,895` entries, `8.56 MiB`, 84/84 ALL GREEN).
@@ -208,35 +234,35 @@ Only recent major releases are summarized below; for `v2.34.0` and all earlier r
 ## Frequently Asked Questions (FAQ)
 
 ### Q1: App fails to start or reports file access error after localization?
-Ensure Antigravity is fully closed before running the script. Antigravity's Go backend (`language_server.exe`) may hold file locks in the background.  
-Resolution: Verify in Task Manager that all Antigravity processes have exited, then re-run `node localize.js --now`.
+Ensure Antigravity is fully closed before replacing or packing files. Antigravity's Go backend (`language_server.exe`) may hold file locks in the background.  
+Resolution: Verify in Task Manager that all Antigravity processes have exited, then re-run `node localize.js --auto-restore` or the source build command.
 
 ### Q2: What if an official update overwrites the localization?
-Official updates replace `app.asar`. Simply re-run:
+Official updates replace `app.asar`. Download the matching `default.zip` or `app.asar` from [Personal Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) and run `一键更新汉化.bat` (or `node localize.js --auto-restore`); when building from source, run:
 ```bash
-node localize.js --now
+node localize.js --apply-only && npm run pack:personal && node localize.js --auto-restore
 ```
-The script will back up the new official file and inject the latest patch, or simply replace `app.asar` with the latest Release asset.
+The script verifies the version, backs up the new official `app.asar`, and deploys the latest personal polish package.
 
 ### Q3: How to cleanly uninstall and restore official English?
 Click "还原英文原版" in the dashboard; alternatively, copy the previously created official backup over the current file — `app.asar.bak` sits in the same `Resources` directory as `app.asar`, so renaming a copy of it to `app.asar` restores the original.
 
 > Make sure Antigravity is fully closed before copying, otherwise the file may be locked. Keeping a copy of `app.asar.bak` also lets you re-localize later.
 
-### Q4: Will tracking app.asar.ready bloat the repository over time?
-No for end users. Release assets and GitHub "Download ZIP" archives are clean snapshots (`~9.53 MiB` on `v2.41.1`) with zero Git history. Developers cloning the repository can use shallow clones to avoid downloading past binary history:
+### Q4: Where is the personal app.asar.ready stored, and does it bloat Git history?
+The `personal/zh-polish` branch never commits rebuilt personal `app.asar.ready` binaries on polish commits. End users can download verified `default.zip` or `app.asar` snapshots (`~9.79 MiB` on `v2.41.1`) built fresh by CI directly from [Personal Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest); developers building from source can run `node localize.js --apply-only && npm run pack:personal` locally. Shallow clones remain recommended:
 ```bash
-git clone --depth=1 https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization.git
+git clone --depth=1 -b personal/zh-polish https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization.git
 ```
 For complete architectural details on binary trade-offs, history pruning, and dynamic CDN streaming, see [Architecture: Binary Assets & Maintenance Strategy](docs/architecture.en.md#7-binary-assets--repository-maintenance-strategy).
 
 ---
 
-## 6,000+ Stars Milestone & Growth History
+## Upstream Community Milestone & Acknowledgements
 
-> **December 10, 2026 at 16:52 CST**: This project officially crossed **6,000 Stars** (`6,200+` Stars / `318K+` total downloads)! After reaching 1,000 Stars on Nov 16, 2026 and transitioning to **[`antigravity-cn-community`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)**, the community crossed 2K (8.8 days), 3K (45.7 hours), 4K (3.25 days), 5K (5.82 days), and then surged past 6,000 Stars in just **3.96 days (94.9 hours)** while surpassing 318K cumulative downloads. Huge thanks to every contributor and stargazer — join the conversation in [GitHub Discussions](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/discussions).
+> This branch is continuously synced with and built upon the upstream community project **[`antigravity-cn-community/Antigravity-Chinese-Localization`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)**, which crossed **6,000 Stars** (`6,200+` Stars / `318K+` total downloads) on **December 10, 2026 at 16:52 CST**. Huge thanks to every upstream maintainer, contributor, and stargazer!
 
-![Antigravity-Chinese-Localization 6,000+ Stars Milestone Growth Curve](docs/star_history_light.png)
+![Upstream Antigravity-Chinese-Localization 6,000+ Stars Milestone Growth Curve](docs/star_history_light.png)
 
 > Vector chart archive: [docs/star_history_light.svg](docs/star_history_light.svg) · Full timestamp dataset: [docs/stargazers.json](docs/stargazers.json)
 
@@ -260,7 +286,7 @@ For complete architectural details on binary trade-offs, history pruning, and dy
 | [jigongke](https://github.com/jigongke) | `v2.38.0` native tray menu and desktop notification localization (PR #122) |
 | [Sierror0908](https://github.com/Sierror0908) | `v2.38.0` main-process sync, `section-team-agents` drag exclusion, and extensive new UI string coverage (PR #123) |
 | [wpp8055-source](https://github.com/wpp8055-source) | `v2.37.0` MCP App view and UI coverage feedback (Issue #110) |
-| [Speechlessmanbilibili](https://github.com/Speechlessmanbilibili) | `v2.36.0` voice call summary copy fix and repository-wide terminology unification (`Artifacts` / `Account` / `Sandbox`) with regression guards (PR #101) |
+| [Speechlessmanbilibili](https://github.com/Speechlessmanbilibili) | Maintainer of this `personal/zh-polish` fork (Chinese copy polishing, modern Chinese typography & `text-autospace` build transforms, ongoing UI gap fixes); contributed upstream `v2.36.0` voice call summary copy fix and repository-wide terminology unification (`Artifacts` / `Account` / `Sandbox`) with regression guards (PR #101) |
 | [yangx378](https://github.com/yangx378) | Curated `v2.36.0` live-verified UI dictionary additions and `Turbo` high-risk permission preset wording alignment (PR #102/#103) |
 | [Jzhiyshen](https://github.com/Jzhiyshen) | Eliminated synchronous `innerText` layout thrashing & quadratic leaf traversal on huge conversations, and added `plugin://` subframe end boundaries (PR #92) |
 | [mojingjing-git](https://github.com/mojingjing-git) | Comprehensive v2.26.0–v2.29.0 upstream version adaptations, curated v2.36.0 community UI copy coverage, and version assertion fixes (PR #98) |
@@ -271,7 +297,7 @@ For complete architectural details on binary trade-offs, history pruning, and dy
 | [501Ranger](https://github.com/501Ranger) | Linux/Ubuntu platform adaptation and legacy Node.js compatibility support |
 | [shixiaogaoya](https://github.com/shixiaogaoya) | Early dictionary expansion and duplicate-injection crash fix |
 
-- **Contributions**: Pull Requests, feedback in [Discussions](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/discussions), and Issues reporting untranslated UI strings are welcome.
+- **Feedback & Contributions**: For copy polish, typography, or untranslated UI reports on this personal edition, please open an issue in [Personal Fork Issues](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/issues); for upstream engine architecture or community discussions, visit [Upstream Discussions](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/discussions) and [Upstream Issues](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/issues).
 
 ---
 

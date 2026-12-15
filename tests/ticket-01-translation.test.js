@@ -13,7 +13,7 @@ const testCases = [
   { name: '普通短语中的 Error 不能被强制半中半英替换', input: 'Fixing Npm Ebusy Error', expected: 'Fixing Npm Ebusy Error' },
 
   // --- 智能体步骤状态与核心菜单词条 ---
-  { name: 'Worked for 5s 汉化为 总耗时 5s', input: 'Worked for 5s', expected: '总耗时 5s' },
+  { name: 'Worked for 5s 汉化为 工作了 5 秒', input: 'Worked for 5s', expected: '工作了 5 秒' },
   { name: 'Explored 1 file 汉化为 已探索 1 个文件', input: 'Explored 1 file', expected: '已探索 1 个文件' },
   { name: 'UI 菜单 File 正常汉化为 文件', input: 'File', expected: '文件' },
   { name: 'UI 菜单 Settings 正常汉化为 设置', input: 'Settings', expected: '设置' },
@@ -26,9 +26,9 @@ const testCases = [
 
   // --- Models & Usage 与动态配额刷新 ---
   { name: 'Models & Usage 标题汉化', input: 'Models & Usage', expected: '模型配额与用量' },
-  { name: 'Manage your model quota and credits. 汉化', input: 'Manage your model quota and credits.', expected: '管理您的模型配额与个人 AI 点数。' },
+  { name: 'Manage your model quota and credits. 汉化', input: 'Manage your model quota and credits.', expected: '管理你的模型配额与个人 AI 点数。' },
   { name: 'Plan 汉化为 计划', input: 'Plan', expected: '计划' },
-  { name: 'Google AI Ultra 升级文案汉化', input: 'You can upgrade to a Google AI Ultra plan to receive higher rate limits.', expected: '您可以升级至 Google AI Ultra 计划以获得更高额度的调用速率上限。' },
+  { name: 'Google AI Ultra 升级文案汉化', input: 'You can upgrade to a Google AI Ultra plan to receive higher rate limits.', expected: '你可以升级至 Google AI Ultra 方案以获得更高额度的调用速率上限。' },
   { name: 'Gemini Models 汉化为 Gemini 模型', input: 'Gemini Models', expected: 'Gemini 模型' },
   { name: 'Weekly Limit Remaining 汉化为 每周剩余限额', input: 'Weekly Limit Remaining', expected: '每周限额剩余' },
   { name: 'Five Hour Limit Remaining 汉化为 5 小时剩余限额', input: 'Five Hour Limit Remaining', expected: '5 小时限额剩余' },
@@ -37,7 +37,7 @@ const testCases = [
   {
     name: '动态刷新时间句子汉化（天/小时，无双冒号）',
     input: 'You have used some of your weekly limit it will fully refresh in: 2 days 19 hours',
-    expected: '您已使用了部分每周限额。它将在以下时间后完全刷新：2 天 19 小时',
+    expected: '你已使用了部分每周限额。它将在以下时间后完全刷新：2 天 19 小时',
   },
 
   // --- 应用设置、远程控制与执行/队列设置 ---

@@ -27,17 +27,17 @@ const { translateString } = loadTranslatorSandbox();
 // 1. 权限作用域提示（tag tooltip）：两条固定串 + 项目名插值
 // -----------------------------------------------------------------------------
 console.log('--- 1. 权限作用域提示 ---');
-check('本机作用域', translateString('Your This Computer setting'), '沿用你在「本机」的设置');
-check('远程作用域', translateString('Your Remote setting'), '沿用你在「远程」的设置');
-check('项目作用域（中文项目名）', translateString('清理C盘 setting'), '沿用「清理C盘」的设置');
-check('项目作用域（小写连字符工程名）', translateString('my-app setting'), '沿用「my-app」的设置');
-check('项目作用域（小写多段工程名）', translateString('deepseek-harness setting'), '沿用「deepseek-harness」的设置');
-check('项目作用域（工作区回退词）', translateString('Workspace setting'), '沿用「Workspace」的设置');
+check('本机作用域', translateString('Your This Computer setting'), '沿用你在“本机”的设置');
+check('远程作用域', translateString('Your Remote setting'), '沿用你在“远程”的设置');
+check('项目作用域（中文项目名）', translateString('清理C盘 setting'), '沿用“清理C盘”的设置');
+check('项目作用域（小写连字符工程名）', translateString('my-app setting'), '沿用“my-app”的设置');
+check('项目作用域（小写多段工程名）', translateString('deepseek-harness setting'), '沿用“deepseek-harness”的设置');
+check('项目作用域（工作区回退词）', translateString('Workspace setting'), '沿用“Workspace”的设置');
 check('项目作用域（既有项目词条不被截胡）', translateString('Project setting'), '项目设置');
 check(
   '项目作用域（英文项目名）',
   translateString('Default Tools Area Location setting'),
-  '沿用「Default Tools Area Location」的设置'
+  '沿用“Default Tools Area Location”的设置'
 );
 
 // 规则收窄后的防误伤
@@ -48,7 +48,7 @@ check('普通英文短语不误伤：Use global setting / Your custom setting', 
   translateString('Use global setting'),
   translateString('Your custom setting'),
 ], ['Use global setting', 'Your custom setting']);
-check('普通短语不会被套成作用域句式', translateString('proxy setting') === '沿用「proxy」的设置', false);
+check('普通短语不会被套成作用域句式', translateString('proxy setting') === '沿用“proxy”的设置', false);
 
 // -----------------------------------------------------------------------------
 // 2. 语音模式开关与通话状态
@@ -58,8 +58,8 @@ check('开启语音模式', translateString('Start Voice mode'), '开启语音�
 check('结束按钮（首字母大写）', translateString('End'), '结束');
 check('小写 end 不误伤', translateString('end'), 'end');
 check('监听状态', translateString('Listening. Ask anything.'), '正在聆听，随时提问。');
-check('连接中', translateString('Connecting…'), '正在连接…');
-check('仍在连接', translateString('Still connecting…'), '仍在连接…');
+check('连接中', translateString('Connecting…'), '正在连接……');
+check('仍在连接', translateString('Still connecting…'), '仍在连接……');
 
 // -----------------------------------------------------------------------------
 // 3. 通话浮层动态文案
@@ -67,9 +67,9 @@ check('仍在连接', translateString('Still connecting…'), '仍在连接…')
 console.log('--- 3. 通话浮层动态文案 ---');
 check('语速 1x', translateString('Voice speed, 1x'), '语速，1x');
 check('语速 2.5x', translateString('Voice speed, 2.5x'), '语速，2.5x');
-check('静音麦克风 tooltip', translateString('Mute mic (⌘M)'), '静音麦克风 (⌘M)');
-check('取消静音智能体 tooltip', translateString('Unmute Antigravity (⌥M)'), '取消静音 Antigravity (⌥M)');
-check('静音 Jetski tooltip', translateString('Mute Jetski (Ctrl+M)'), '静音 Jetski (Ctrl+M)');
+check('静音麦克风 tooltip', translateString('Mute mic (⌘M)'), '静音麦克风（⌘M）');
+check('取消静音智能体 tooltip', translateString('Unmute Antigravity (⌥M)'), '取消静音 Antigravity（⌥M）');
+check('静音 Jetski tooltip', translateString('Mute Jetski (Ctrl+M)'), '静音 Jetski（Ctrl+M）');
 check('非目标 Mute 句式不半中半英误伤', translateString('Mute audio (optional)'), 'Mute audio (optional)');
 
 // -----------------------------------------------------------------------------
