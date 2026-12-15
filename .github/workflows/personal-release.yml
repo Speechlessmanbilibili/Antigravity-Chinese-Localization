@@ -1,0 +1,132 @@
+name: Personal Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '发布标签（留空则自动读取 localize.js 中的 RELEASE_VERSION，如 v2.38.0.1）'
+        required: false
+        default: ''
+      extra_notes:
+        description: '可选：补充本版重点更新摘要（显示在 Release 顶部引用块中）'
+        required: false
+        default: ''
+      prerelease:
+        description: '是否标记为预发布版（Pre-release）'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: personal-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    # 仅在个人 Fork 仓库运行，防止上游仓库误触发
+    if: github.repository != 'antigravity-cn-community/Antigravity-Chinese-Localization'
+    name: Build & Publish Personal Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${INPUT_TAG}" ]]; then
+            TAG="${INPUT_TAG}"
+          else
+            VER=$(node -e "const { resolveVersions } = require('./release-assets/generate-release-assets'); console.log(resolveVersions(process.cwd()).currentVer);")
+            TAG="v${VER}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "已解析发布标签：${TAG}"
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+
+      - name: Pack personal slim app.asar.ready
+        run: npm run pack:personal
+
+      - name: Check injection & localize syntax
+        run: node tests/check-injection-syntax.js
+
+      - name: Verify personal app.asar.ready parity & syntax
+        run: node tests/verify-ready-asar.js
+
+      - name: Run full TDD test suite (release gate)
+        run: npm test
+
+      - name: Build release assets and personal release notes
+        shell: bash
+        run: |
+          if [[ -n "${EXTRA_NOTES}" ]]; then
+            node scripts/build-personal-release-assets.js --out dist-release --tag "${RELEASE_TAG}" --extra-notes "${EXTRA_NOTES}"
+          else
+            node scripts/build-personal-release-assets.js --out dist-release --tag "${RELEASE_TAG}"
+          fi
+          ls -lh dist-release
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          EXTRA_NOTES: ${{ inputs.extra_notes }}
+
+      - name: Publish or update GitHub Release
+        shell: bash
+        run: |
+          TITLE=$(cat dist-release/RELEASE_TITLE.txt | tr -d '\r\n')
+          PRE_ARGS=()
+          if [[ "${IS_PRERELEASE}" == "true" ]]; then
+            PRE_ARGS+=(--prerelease)
+          fi
+
+          # 手动触发时同步更新目标标签指向当前提交，确保标签、源码与资产严格一致
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -f "${RELEASE_TAG}" "${GITHUB_SHA}"
+            git push -f origin "refs/tags/${RELEASE_TAG}"
+          fi
+
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            echo "检测到已有 Release ${RELEASE_TAG}，执行资产覆盖与说明更新……"
+            gh release upload "${RELEASE_TAG}" \
+              dist-release/app.asar \
+              dist-release/app.asar.ready \
+              dist-release/default.zip \
+              dist-release/SHA256SUMS.txt \
+              --clobber
+            gh release edit "${RELEASE_TAG}" \
+              --title "${TITLE}" \
+              --notes-file dist-release/RELEASE_NOTES_PERSONAL.md \
+              --prerelease="${IS_PRERELEASE}"
+          else
+            echo "创建全新 Release ${RELEASE_TAG}……"
+            gh release create "${RELEASE_TAG}" \
+              dist-release/app.asar \
+              dist-release/app.asar.ready \
+              dist-release/default.zip \
+              dist-release/SHA256SUMS.txt \
+              --title "${TITLE}" \
+              --notes-file dist-release/RELEASE_NOTES_PERSONAL.md \
+              "${PRE_ARGS[@]}"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          IS_PRERELEASE: ${{ inputs.prerelease || false }}

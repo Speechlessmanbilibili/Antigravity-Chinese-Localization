@@ -4,9 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
-const { readAsarPackageVersion } = require('../asar-version');
+const { readAsarPackageVersion, readAsarHeader, resolveAsarEntry } = require('../asar-version');
 const { isLocalizedAsar } = require('../auto-restore');
-const { buildDomTranslatorInjection } = require('../src/build-injection');
+const { buildPackedDomTranslatorInjection, transformExtractedFileForPack } = require('../src/personal-pack-transform');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const readyAsarPath = path.join(ROOT_DIR, 'app.asar.ready');
@@ -116,7 +116,7 @@ function assertSingleInjectionMatchesSource(content, label, expectedPayload) {
   const secondEnd = content.indexOf(END_MARKER, firstEnd + END_MARKER.length);
   assert.strictEqual(secondEnd, -1, `${label} 存在重复的 DOM 汉化引擎结束标记`);
   const embedded = content.slice(firstStart, firstEnd + END_MARKER.length);
-  assert.strictEqual(embedded, expectedPayload, `${label} 内嵌的 DOM 汉化引擎与当前 src/build-injection.js 构建结果不一致，请重打 app.asar.ready`);
+  assert.strictEqual(embedded, expectedPayload, `${label} 内嵌的 DOM 汉化引擎与当前 src/personal-pack-transform.js 打包构建结果不一致，请重打 app.asar.ready`);
 }
 
 console.log('=== 开始 app.asar.ready 预编译包完整性与规格验收 ===\n');
@@ -136,7 +136,7 @@ const localized = isLocalizedAsar(readyAsarPath);
 console.log(`3. isLocalizedAsar 指纹识别: ${localized}`);
 assert.strictEqual(localized, true, 'isLocalizedAsar(app.asar.ready) 必须返回 true');
 
-const expectedInjection = buildDomTranslatorInjection();
+const expectedInjection = buildPackedDomTranslatorInjection();
 const preloadStr = extractFileFromAsar(readyAsarPath, 'dist/preload.js');
 const wizardPreloadStr = extractFileFromAsar(readyAsarPath, 'dist/ideInstall/wizardPreload.js');
 const menuStr = extractFileFromAsar(readyAsarPath, 'dist/menu.js');
@@ -155,28 +155,75 @@ assert.ok(ipcStr.includes('const contextMenuTranslationMap = {'), 'dist/ipcHandl
 assert.ok(trayStr.includes('退出'), 'dist/tray.js 缺少系统托盘汉化文案');
 assert.ok(updaterStr.includes('检查更新') && updaterStr.includes('重启以应用更新'), 'dist/updater.js 缺少更新菜单状态机汉化映射');
 assert.ok(windowControlsStr.includes('最小化') && windowControlsStr.includes('关闭'), '自定义窗口控制按钮模块 (customWindowControls.js / loadingOverlay.js) 缺少汉化');
-console.log('4. 注入一致性核验: preload.js 与 wizardPreload.js 内嵌引擎与 src/build-injection.js 逐字节一致且纯 LF');
+console.log('4. 注入一致性核验: preload.js 与 wizardPreload.js 内嵌引擎与打包期变换结果逐字节一致且纯 LF');
 
-// 5. 全量校验 app.asar.ready 内所有 dist/*.js 语法合法性，以及与 extracted/dist/ 的双向精确一致性
+// 5. 全量校验 app.asar.ready 内所有 dist/*.js 语法合法性，以及与 extracted/dist/ 经打包期变换后的双向精确一致性
 const distJsFiles = listAsarDistJsFiles(readyAsarPath);
 assert.ok(distJsFiles.length >= 20, `ASAR dist/*.js 数量异常 (${distJsFiles.length})`);
-const extractedDistJsFiles = listExtractedDistJsFiles(extractedDir);
-const asarDistSet = new Set(distJsFiles);
-const extractedDistSet = new Set(extractedDistJsFiles);
-const missingInAsar = extractedDistJsFiles.filter((rel) => !asarDistSet.has(rel));
-const extraInAsar = distJsFiles.filter((rel) => !extractedDistSet.has(rel));
-assert.deepStrictEqual(missingInAsar, [], `extracted/dist 中存在未打入 app.asar.ready 的 JS 文件: ${missingInAsar.join(', ')}`);
-assert.deepStrictEqual(extraInAsar, [], `app.asar.ready 中存在多余的陈旧 JS 文件（extracted/dist 中不存在）: ${extraInAsar.join(', ')}`);
+const hasExtractedDist = fs.existsSync(path.join(extractedDir, 'dist'));
+let extractedCount = 0;
+if (hasExtractedDist) {
+  const extractedDistJsFiles = listExtractedDistJsFiles(extractedDir);
+  extractedCount = extractedDistJsFiles.length;
+  const asarDistSet = new Set(distJsFiles);
+  const extractedDistSet = new Set(extractedDistJsFiles);
+  const missingInAsar = extractedDistJsFiles.filter((rel) => !asarDistSet.has(rel));
+  const extraInAsar = distJsFiles.filter((rel) => !extractedDistSet.has(rel));
+  assert.deepStrictEqual(missingInAsar, [], `extracted/dist 中存在未打入 app.asar.ready 的 JS 文件: ${missingInAsar.join(', ')}`);
+  assert.deepStrictEqual(extraInAsar, [], `app.asar.ready 中存在多余的陈旧 JS 文件（extracted/dist 中不存在）: ${extraInAsar.join(', ')}`);
+}
 let parityChecked = 0;
 for (const rel of distJsFiles) {
   const code = extractFileFromAsar(readyAsarPath, rel);
   new vm.Script(code, { filename: `app.asar.ready/${rel}` });
-  const extPath = path.join(extractedDir, rel);
-  const extCode = fs.readFileSync(extPath, 'utf-8');
-  assert.strictEqual(code, extCode, `app.asar.ready/${rel} 与 extracted/${rel} 内容不一致`);
-  parityChecked++;
+  if (hasExtractedDist) {
+    const extPath = path.join(extractedDir, rel);
+    const extCode = fs.readFileSync(extPath, 'utf-8');
+    const expectedCode = transformExtractedFileForPack(rel, extCode, expectedInjection);
+    assert.strictEqual(code, expectedCode, `app.asar.ready/${rel} 与 extracted/${rel} 打包期预期产物不一致`);
+    parityChecked++;
+  }
 }
-assert.strictEqual(parityChecked, distJsFiles.length, 'app.asar.ready 与 extracted/dist 双向一致性计数不匹配');
-console.log(`5. 语法与源码一致性: ${distJsFiles.length} 个 dist/*.js 全部通过 JS 语法校验（${parityChecked}/${extractedDistJsFiles.length} 个与 extracted/ 双向逐字节一致）`);
+if (hasExtractedDist) {
+  assert.strictEqual(parityChecked, distJsFiles.length, 'app.asar.ready 与 extracted/dist 双向一致性计数不匹配');
+  console.log(`5. 语法与源码一致性: ${distJsFiles.length} 个 dist/*.js 全部通过 JS 语法校验（${parityChecked}/${extractedCount} 个与 extracted/ 双向逐字节一致）`);
+} else {
+  console.log(`5. 语法与源码一致性: ${distJsFiles.length} 个 dist/*.js 全部通过 JS 语法校验（当前目录无 extracted/，跳过源码比对）`);
+}
+
+// 6. 校验外置解包规格（icon.ico 与 chrome-devtools-mcp 整包根目录及子目录均须 unpacked: true）
+const readyFd = fs.openSync(readyAsarPath, 'r');
+let readyHeader;
+try {
+  readyHeader = readAsarHeader(readyFd, stat.size);
+} finally {
+  fs.closeSync(readyFd);
+}
+assert.ok(readyHeader && readyHeader.tree, '未能解析 app.asar.ready 的 ASAR 头');
+for (const segments of [
+  ['icon.ico'],
+  ['node_modules', 'chrome-devtools-mcp', 'LICENSE'],
+  ['node_modules', 'chrome-devtools-mcp', 'package.json'],
+]) {
+  const entry = resolveAsarEntry(readyHeader.tree, segments, readyHeader.headerSize, stat.size);
+  assert.ok(entry && entry.unpacked === true, `app.asar.ready 中 ${segments.join('/')} 必须标记为 unpacked: true`);
+}
+const mcpDirEntry =
+  readyHeader.tree.files &&
+  readyHeader.tree.files.node_modules &&
+  readyHeader.tree.files.node_modules.files &&
+  readyHeader.tree.files.node_modules.files['chrome-devtools-mcp'];
+assert.ok(mcpDirEntry && mcpDirEntry.files, 'app.asar.ready 缺少 node_modules/chrome-devtools-mcp 目录条目');
+let packedMcpCount = 0;
+function countPackedMcp(node) {
+  if (!node || !node.files) return;
+  for (const child of Object.values(node.files)) {
+    if (child.files) countPackedMcp(child);
+    else if (!child.unpacked) packedMcpCount++;
+  }
+}
+countPackedMcp(mcpDirEntry);
+assert.strictEqual(packedMcpCount, 0, `node_modules/chrome-devtools-mcp 不应有内嵌文件（检测到 ${packedMcpCount} 个）`);
+console.log('6. 外置解包规格: icon.ico 与 chrome-devtools-mcp 整包（含 LICENSE 与 package.json）均为 unpacked: true');
 
 console.log('\n验收 100% 通过：app.asar.ready 版本、轻量体积、纯 LF 注入与全量 dist/*.js 语法全部完整有效！');

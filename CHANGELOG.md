@@ -4,25 +4,30 @@
 
 ---
 
-<a id="unreleased-master"></a>
-## Unreleased (master) — 控制中心系统代理/环境变量隧道、macOS v2.40.0 免改包适配与设置改搜/自动化日程精修（修复 #160，整合 PR #159 `@Muzhen2000`、PR #158 `@renayorha`）
+<a id="v2401-2026-12-15"></a>
+## v2.40.1 (2026-12-15) — 官方 Antigravity v2.40.1 适配、主干 47 项修复合入、系统代理支持与 Web UI 漏译及半译补齐（修复 #160，整合 PR #158、`#159`、`#170` 与精选 PR #169）
 
-### 1. 控制中心 GitHub 更新与下载原生代理支持（修复 Issue #160）
-- **零依赖自动识别系统代理与环境变量**：新增 `src/proxy-https.js` 并接入 `release-manager.js`，按优先级读取 `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY`（严格遵守 `NO_PROXY` 绕过列表，自动跳过不支持的 `socks5://` 回落到可用 HTTP/系统代理），未配置环境变量时自动读取 **Windows 系统代理**（注册表 `HKCU\...\Internet Settings` 的 `ProxyEnable` / `ProxyServer` / `ProxyOverride`，含 15 秒缓存与单/分协议映射解析）与 **macOS 系统代理**（`scutil --proxy`），彻底解决 Clash 等代理工具开启系统代理模式时控制中心更新下载仍直连缓慢的问题。
-- **HTTP `CONNECT` 隧道与端到端 TLS 强校验**：通过原生 `http.request({ method: 'CONNECT' })` 建立隧道后再向目标 GitHub 域名发起 `tls.connect({ rejectUnauthorized: true })`（严格保持 `[C-09]` 端到端证书校验，`Proxy-Authorization` 与 GitHub `Authorization` 严格隔离不互漏），并提供中文代理握手失败/超时诊断提示；新增 `tests/proxy-https.test.js` 离线全链路隧道与安全回归测试。
+### 1. 官方 v2.40.1 资源差异审计、版本同步与打包外置修复（PR #170 `@zzj2004`）
+- **逐文件对比官方 `v2.40.1` 与 `v2.40.0` 安装包**：确认 `resources/app.asar` 全部 1,197 个文件中仅 `package.json` 版本号更新为 `2.40.1`，Electron 主进程代码与 `node_modules/` 零业务变更（官方热修集中在 `language_server.exe` 增量追加后台命令日志与跳过无变更数据库写入）；同步 `package.json`、`localize.js`（`CURRENT_VERSION` 与 `RELEASE_VERSION`）、`index.html` 与 `extracted/package.json` 至 `2.40.1`。
+- **修复 `chrome-devtools-mcp` 根目录未外置问题（PR #170）**：将 `localize.js` 与 `scripts/pack-personal-asar.js` 的 `--unpack-dir` 规则由 `**/chrome-devtools-mcp/**` 更新为 `**/chrome-devtools-mcp{,/**}`，确保根目录 `LICENSE` 与 `package.json` 一并外置（378 个外置条目与官方 `v2.40.1` 完全一致），并补齐实包与单元测试校验。
 
-### 2. macOS `v2.40.0` 免改包模式协议修复（PR #159 `@Muzhen2000`）
-- **适配官方 `WINDOW_ORIGIN` 协议变更**：Antigravity `v2.40.0` 将 `dist/constants.js` 的 `WINDOW_ORIGIN` 由 `https://127.0.0.1` 调整为 `http://127.0.0.1`；更新 `src/macos-launch.js` 的 `hubOrigin()` 同时支持 `https:` 与 `http:`（仍严格限定 `127.0.0.1` + 端口号），彻底修复 macOS `node localize.js --launch-signed` 等待 30 秒超时问题并补齐正反用例。
+### 2. Web UI 半译修复与动态规则净增补齐（精选整合 PR #169 `@Justin-Mai`）
+- **修复半译与单复数边界**：在 `src/dom-translator.js` 的通用 `showing M of K` 规则之前新增 `No messages in last N steps?, load older, showing M of K` 完整匹配规则；同步完善 `Waiting for 1 timer`、`Couldn't import cookies for 1 site` 与 `See N more` 单复数及扩展名词映射，并收紧 `Sign in to` 句末标点边界防半译。
+- **补齐净新增动态规则**：新增浏览器登录完成引导（`Finish signing in to ... in your browser.`）、启用插件失败、打开工作区失败、浏览器阻止下载文件、独立删除通话录音提示及 Chrome Cookie 导入失败等动态规则，全部满足 `$` 替换安全与幂等性校验。
 
-### 3. `v2.40.0` 界面译文、设置改搜与自动化日程精修（PR #158 `@renayorha`）
-- **设置搜索中文联想三项修复**：锁定改搜按钮文本防止 `MutationObserver` 二次将 `theme` 等英文关键词译回中文；多设置面板并存时按当前容器精准定位搜索框；清空按钮与 `Esc` 移除空状态时自动清理残留改搜按钮，保留查询中的引号与 `$&`，并新增 18 个中文设置搜索关键词。
-- **自动化日程 24 小时制中文化与净增词条**：新增 `formatAutomationSchedule` 完整覆盖多星期、多时间、每小时 `:MM`、间隔与月度日程（保留原时区、拦截非法时间），新增 `No connectors match “...”` 规则并补齐 45 条 `v2.40.0` 静态词条与 5 条表述精修。
+### 3. 控制中心系统代理与环境变量隧道（修复 Issue #160）
+- **零依赖自动识别系统代理与环境变量**：新增 `src/proxy-https.js` 并接入 `release-manager.js`，按优先级读取 `HTTPS_PROXY`、`HTTP_PROXY` 与 `ALL_PROXY`（严格遵守 `NO_PROXY` 绕过列表，自动跳过不支持的 `socks5://` 回落到可用 HTTP 或系统代理），未配置环境变量时自动读取 **Windows 系统代理**（注册表 `HKCU\...\Internet Settings` 的 `ProxyEnable`、`ProxyServer` 与 `ProxyOverride`，含 15 秒缓存与单协议及分协议映射解析）与 **macOS 系统代理**（`scutil --proxy`），彻底解决代理工具开启系统代理模式时控制中心更新下载仍直连缓慢的问题。
+- **HTTP `CONNECT` 隧道与端到端 TLS 强校验**：通过原生 `http.request({ method: 'CONNECT' })` 建立隧道后再向目标 GitHub 域名发起 `tls.connect({ rejectUnauthorized: true })`（严格保持 `[C-09]` 端到端证书校验，`Proxy-Authorization` 与 GitHub `Authorization` 严格隔离不互漏），并提供中文代理握手失败与超时诊断提示；新增 `tests/proxy-https.test.js` 离线全链路隧道与安全回归测试。
 
-### 4. 全仓库四维深度 Bug 排雷与根治加固（47 项实锤 Bug 修复：3 P0 + 23 P1 + 21 P2）
-- **主进程、安装器与四端启动脚本加固（3 P0 + 5 P1 + 7 P2）**：修复 `一键更新汉化.bat` 离线 `[Enter/R]` 直接按回车触发 `cmd.exe` 255 崩溃、`POST /api/launch` 缺少 `ChildProcess` `'error'` 监听导致控制中心进程崩溃、`localize.js` `getAppDir` 混合斜杠 UNC 路径（`\/`、`/\\`）绕过安全门禁；修复重复汉化已打补丁 `app.asar` 时 `dist/utils.js` 重复注入 `const` 语法崩溃（改为优先读取同版本官方备份 + 边界标记幂等替换）、`process-check.js` 在 BusyBox 下 `pgrep -xi` 返回码 `1` 导致的 fail-open 漏检、`src/macos-launch.js` 固定 6 秒 RPC 超时错杀慢冷启动与 `null` 帧/写入抛错泄漏、`compareVersions` 多连字符与数字预发布排序、`打开汉化控制中心.bat` 含 `^` 路径与未校验 `PORT` 注入、macOS `~/Applications` 默认路径、`package-installer.js` 备份 `.stage` 原子落盘，以及 `运行汉化.sh` 和 `release-assets/*.js` 跨平台 UTF-8/时区/参数校验边界。
-- **网络代理、安全鉴权与 ASAR/备份引擎加固（5 P1 + 4 P2）**：修复 `src/proxy-https.js` 在 `CONNECT` 握手期间 `req.destroy(err)` 与 `req.setTimeout` 未中止在途代理请求及延迟 TLS 握手、OS 代理缓存错误持久化和 `<local>` / IPv6 / CIDR / WinINet 空格分协议 / `DEP0123` 边界；修复 `src/http-security.js` 省略端口或尾随冒号绕过 `expectedPort` 及非规范 `Origin` 校验；修复 `src/backup-utils.js` `compareNormalizedVersionsDesc` 将预发布版排在正式版之前、`getAsarSha256Cached` TOCTOU 返回撕裂哈希或符号链接目标哈希（改为单句柄读取 + `ino` 校验与单次重试）、`isLocalizedAsar` 解包项漏扫，以及 `release-manager.js` `SHA256SUMS.txt` BOM/`./` 兼容与 `asar-version.js` 边界校验。
-- **DOM 翻译引擎与规则管线加固（7 P1 + 4 P2）**：修复 `translateNode` 剪枝导致受保护父节点内放行的 `queued-decorators` / `user-message-actions` / `project-header-offline` 漏翻、`update-confirm-modal` 7 层真实嵌套 `maxHops=6` 漏防、排队列表消息（`data-quotable="true"`）漏防、`formatAutomationSchedule` 小写/无 `on`/多段 IANA 时区/`· This computer` 后缀与混合区间问题、通配规则遮蔽与二次翻幂等破损、激活死代码 `cacheMiss()` 令 `longMissCache` 真正生效、清理 7 条冗余/遮蔽规则，并修复设置改搜无 `.remove()` 环境兼容、单字中文空格残留与 3-TextNode 站点数据重入守卫。
-- **控制中心 UI 状态机与 CI/测试门禁加固（6 P1 + 6 P2）**：修复 `index.html` `pendingReleaseInstall` 在 `idle` 时永久死锁、`/api/status` 400 校验错报离线并触发 2.5 秒重连风暴、`fetchLogs()` 并发重复行与代际回滚、`updateStatus()` 被覆盖误报断连、空自定义路径离线误判在线与冷启动顶栏卡死、`renderReleaseDownload()` 覆盖活跃安装态、错误面板不可关闭与进度刷新按钮残留、`loadReleases()` 空列表卡在加载中、Issue `#160` 代理报错被误判为「API 限流」以及镜像按钮状态失步；加固 `tests/run-all-tests.js` Windows 大小写环境变量清洗与超时 `SIGKILL` 兜底、`.github/workflows/ci.yml` `timeout-minutes: 20`，以及 `tests/verify-ready-asar.js` 双向 `extracted/dist/` 集合对账与精确字节读校验（词典 **`6,403` 键**，`DYNAMIC_RULES` 收敛为 **`763` 组**，`app.asar.ready` **`9,750,407` 字节 / `9.30 MiB`**，**89/89 组 TDD 100% ALL GREEN**）。
+### 4. macOS `v2.40.0+` 免改包协议修复与设置改搜及自动化日程精修（PR #159 `@Muzhen2000`、PR #158 `@renayorha`）
+- **适配官方 `WINDOW_ORIGIN` 协议变更（PR #159）**：Antigravity `v2.40.0` 将 `dist/constants.js` 的 `WINDOW_ORIGIN` 由 `https://127.0.0.1` 调整为 `http://127.0.0.1`；更新 `src/macos-launch.js` 的 `hubOrigin()` 同时支持 `https:` 与 `http:`（仍严格限定 `127.0.0.1` 与端口号），彻底修复 macOS `node localize.js --launch-signed` 等待 30 秒超时问题并补齐正反用例。
+- **设置搜索中文联想与 24 小时制自动化日程（PR #158）**：锁定改搜按钮文本防止 `MutationObserver` 二次将 `theme` 等英文关键词译回中文，按当前面板容器精准定位搜索框，清空或按 `Esc` 自动清理残留按钮并保留查询中的引号与 `$&`，新增 18 个中文设置搜索关键词；新增 `formatAutomationSchedule` 覆盖多星期、多时间、每小时 `:MM`、间隔与月度日程，新增 `No connectors match “...”` 规则并补齐 45 条静态词条与 5 条表述精修。
+
+### 5. 全仓库四维深度 Bug 排雷与根治加固（上游主干 47 项实锤 Bug 修复：3 P0 + 23 P1 + 21 P2）
+- **主进程、安装器与四端启动脚本加固（3 P0 + 5 P1 + 7 P2）**：修复 `一键更新汉化.bat` 离线 `[Enter/R]` 直接按回车触发 `cmd.exe` 255 崩溃、`POST /api/launch` 缺少 `ChildProcess` `'error'` 监听导致控制中心进程崩溃、`localize.js` `getAppDir` 混合斜杠 UNC 路径绕过安全门禁；修复重复汉化已打补丁 `app.asar` 时 `dist/utils.js` 重复注入 `const` 语法崩溃、`process-check.js` 在 BusyBox 下 `pgrep -xi` 返回码 `1` 导致的 fail-open 漏检、`src/macos-launch.js` 固定 6 秒 RPC 超时错杀慢冷启动与写入抛错泄漏、`compareVersions` 多连字符与数字预发布排序、`打开汉化控制中心.bat` 含 `^` 路径与未校验 `PORT` 注入、macOS `~/Applications` 默认路径、`package-installer.js` 备份 `.stage` 原子落盘，以及 `运行汉化.sh` 和 `release-assets/*.js` 跨平台 UTF-8、时区与参数校验边界。
+- **网络代理、安全鉴权与 ASAR 及备份引擎加固（5 P1 + 4 P2）**：修复 `src/proxy-https.js` 在 `CONNECT` 握手期间 `req.destroy(err)` 与 `req.setTimeout` 未中止在途代理请求及延迟 TLS 握手、系统代理缓存错误持久化与 `<local>`、IPv6、CIDR、WinINet 空格分协议及 `DEP0123` 边界；修复 `src/http-security.js` 省略端口或尾随冒号绕过 `expectedPort` 及非规范 `Origin` 校验；修复 `src/backup-utils.js` 预发布版排序倒置与 `getAsarSha256Cached` 单句柄 `ino` 防 TOCTOU、`isLocalizedAsar` 解包项漏扫，以及 `release-manager.js` `SHA256SUMS.txt` BOM 与 `./` 兼容。
+- **DOM 翻译引擎与规则管线加固（7 P1 + 4 P2）**：修复 `translateNode` 剪枝导致受保护父节点（含 `.user-message` 与 `.group/user-input-step`）内放行的 `queued-decorators`、`user-message-actions` 与 `project-header-offline` 漏翻、`update-confirm-modal` 7 层真实嵌套 `maxHops=6` 漏防、排队列表消息（`data-quotable="true"`）漏防、`formatAutomationSchedule` 小写与多段 IANA 时区边界、通配规则遮蔽与二次翻幂等破损、激活死代码 `cacheMiss()` 令 `longMissCache` 真正生效、清理冗余规则，并修复设置改搜无 `.remove()` 环境兼容、单字中文空格残留与 3-TextNode 站点数据重入守卫。
+- **控制中心 Markdown 更新说明、UI 状态机与 CI 门禁加固（6 P1 + 6 P2）**：控制中心更新说明支持 Markdown 渲染并在页脚补充 GitHub 仓库链接；修复 `index.html` `pendingReleaseInstall` 在 `idle` 时永久死锁、`/api/status` 400 校验错报离线并触发重连风暴、`fetchLogs()` 并发重复行与代际回滚、`updateStatus()` 被覆盖误报断连、冷启动顶栏卡死、`renderReleaseDownload()` 覆盖活跃安装态、`loadReleases()` 空列表卡死与代理报错误判限流；加固 `tests/run-all-tests.js` 与 `tests/verify-ready-asar.js` 双向 `extracted/dist/` 集合对账与精确字节读校验（个人分支现为词典 **`6,520` 键**、`DYNAMIC_RULES` **`807` 组**、`app.asar.ready` **`9.54 MiB`**，**93/93 组 TDD 100% ALL GREEN**）。
 
 ---
 

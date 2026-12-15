@@ -98,9 +98,9 @@ for (const [english, chinese] of [
   ['Shortcut keys for editing', 'Shortcut keys for editing'],
   ['Shortcut menu for actions', 'Shortcut menu for actions'],
   ['Shortcut for quick testing.', 'Shortcut for quick testing.'],
-  ['Add shortcut for Open File...', '添加快捷键（打开文件...）'],
+  ['Add shortcut for Open File...', '添加快捷键（打开文件……）'],
   ['24m', '24m'],
-  ['2m ago', '2m ago'],
+  ['2m ago', '2 分钟前'],
 ]) {
   assert.equal(translateString(english), chinese, english);
   assert.equal(translateString(chinese), chinese, `idempotent:${english}`);
