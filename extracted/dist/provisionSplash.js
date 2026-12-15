@@ -74,7 +74,7 @@ function createProvisionSplash(distro) {
   <body>
     <div class="stack">
       <div class="spinner"></div>
-      <div>正在配置 WSL: ${escapeHtml(distro)}</div>
+      <div>正在配置 WSL：${escapeHtml(distro)}</div>
       <div id="status">&nbsp;</div>
     </div>
   </body>
@@ -88,7 +88,7 @@ function createProvisionSplash(distro) {
                 return;
             }
             void win.webContents
-                .executeJavaScript(`document.getElementById('status').textContent = ${JSON.stringify(typeof text === 'string' ? (text.includes('Downloading the Antigravity binary') ? '正在下载 Antigravity 二进制组件…' : (text.startsWith('Installing into ') ? text.replace('Installing into ', '正在安装到 ') : text)) : text)}`)
+                .executeJavaScript(`document.getElementById('status').textContent = ${JSON.stringify(typeof text === 'string' ? (text.includes('Downloading the Antigravity binary') ? '正在下载 Antigravity 二进制组件……' : (text.startsWith('Installing into ') ? text.replace('Installing into ', '正在安装到 ') : text)) : text)}`)
                 .catch(() => {
                 // Non-fatal: the splash is purely informational.
             });

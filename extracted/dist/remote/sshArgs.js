@@ -336,9 +336,9 @@ function describeRemoteError(code, prompts) {
         case 'CONNECTION_FAILED':
             return `无法连接到 SSH 主机。请检查主机名、网络连接与 ssh 配置（例如 ProxyCommand），并确认在终端中可${prompts === 'no' ? '免交互提示地' : ''}通过 ssh 正常连接。`;
         case 'SSH_CONFIG_INVALID':
-            return "SSH 无法使用您的 SSH 配置文件。请修复 ssh 报告的问题，或选择其他配置文件。";
+            return "SSH 无法使用你的 SSH 配置文件。请修复 ssh 报告的问题，或选择其他配置文件。";
         case 'FORWARDING_PROHIBITED':
-            return 'SSH 端口转发失败。请确认服务端已允许您的账户进行 TCP 转发 (AllowTcpForwarding)，然后重试。';
+            return 'SSH 端口转发失败。请确认服务端已允许你的账号进行 TCP 转发（AllowTcpForwarding），然后重试。';
         case 'UNSUPPORTED_HOST':
             return `该 SSH 主机不受支持。${exports.LINUX_HOST_NEEDED}暂不支持 Windows 和 macOS 主机。`;
         case 'SHARED_HOME_UNSUPPORTED':
