@@ -8782,7 +8782,16 @@ if (!isRemoteWindow) {
     "Resolve conversation": "解决对话",
     "Semantic searched": "已语义搜索",
     "Hide advanced": "隐藏高级设置",
-    "Message subagent": "向子智能体发消息"
+    "Message subagent": "向子智能体发消息",
+    "Notification timeout reached": "已达到通知超时",
+    "Timer has expired": "定时器已到期",
+    "Wait cancelled.": "等待已取消。",
+    "Wait cancelled": "等待已取消",
+    "Wait canceled.": "等待已取消。",
+    "Wait canceled": "等待已取消",
+    "Cron schedule completed": "定时计划已完成",
+    "Tool execution was canceled": "工具执行已取消",
+    "Tool execution was cancelled": "工具执行已取消"
 };
 
   const coreWords = {
@@ -8953,8 +8962,8 @@ if (!isRemoteWindow) {
   const MAX_LONG_MISS_LEN = 4096;
   const longMissCache = new Set();
 
-  function cacheSet(key, val) {
-    const stored = val === key ? val : compactCjkAsciiSpacing(val);
+  function cacheSet(key, val, skipCompact) {
+    const stored = (skipCompact || val === key) ? val : compactCjkAsciiSpacing(val);
     if (stringCache.has(key)) {
       stringCache.delete(key);
     } else if (stringCache.size >= MAX_STRING_CACHE) {
@@ -9378,10 +9387,24 @@ if (!isRemoteWindow) {
 
   // 个人特化：底部状态栏定时器、倒计时剩余时间与子智能体/任务组合状态条（预编译正则常量，避免热路径重复分配）
   const IDLE_DUR_PATTERN = '(?:\\d+\\s*(?:d(?:ays?)?|h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)(?:\\s+\\d+\\s*(?:h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)){0,3})';
+  const SCHEDULED_DUR_RE = /^\d+(?:[ \t]*(?:days?|hours?|hrs?|minutes?|mins?|seconds?|secs?|[dhms]))(?:[ \t]*\d+(?:[ \t]*(?:hours?|hrs?|minutes?|mins?|seconds?|secs?|[hms]))){0,3}$/i;
   const TIMER_LABEL_RE = new RegExp('^(' + IDLE_DUR_PATTERN + ')\\s+timer$', 'i');
   const WAITING_TIMER_RE = new RegExp('^Waiting for (?:(\\d+) timers?|timer|(' + IDLE_DUR_PATTERN + ')\\s+timer|([^,\\r\\n]{1,40}?)\\s+timer)$', 'i');
   const LEFT_TIME_RE = new RegExp('^(' + IDLE_DUR_PATTERN + ')\\s+left$', 'i');
   const FINISHED_WAITING_RE = new RegExp('^Finished waiting (' + IDLE_DUR_PATTERN + ')(\\.?)$', 'i');
+
+  // 兼容 Go time.Duration.String() 无空格复合时长（如 1m0s / 1m30s / 1h0m0s / 1min30s）与常规英文时长
+  function formatScheduledDurationCn(rawDur) {
+    if (!SCHEDULED_DUR_RE.test(rawDur)) return rawDur;
+    let normalized = rawDur.replace(/([a-z])(?=\d)/gi, '$1 ').replace(/[ \t]+/g, ' ').trim();
+    if (/[dhm]\b/i.test(normalized)) {
+      normalized = normalized.replace(/ 0s$/i, '');
+    }
+    if (/[dh]\b/i.test(normalized)) {
+      normalized = normalized.replace(/ 0m$/i, '');
+    }
+    return formatDurationCn(normalized);
+  }
 
   function translateIdleStatusSegment(seg) {
     const s = seg.trim();
@@ -9640,11 +9663,61 @@ if (!isRemoteWindow) {
       }
     }],
     [["cron"], (trimmed, text) => {
-      if (/^cron\s*\(([^)\r\n]{1,60})\)$/i.test(trimmed)) {
-        const mCron = trimmed.match(/^cron\s*\(([^)\r\n]{1,60})\)$/i);
-        const fixed = '定时任务（' + mCron[1].trim() + '）';
+      let _rx;
+      if ((_rx = /^cron\s*\(([^)\r\n]{1,60})\)$/i.exec(trimmed))) {
+        const fixed = '定时任务（' + _rx[1].trim() + '）';
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
+      }
+      if ((_rx = /^Cron trigger #(\d+)$/i.exec(trimmed))) {
+        const fixed = '定时触发 #' + _rx[1];
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if ((_rx = /^Cron schedule triggered \(iteration (\d+)\)(\.?)$/i.exec(trimmed))) {
+        const fixed = '定时计划已触发（第 ' + _rx[1] + ' 次）' + (_rx[2] ? '。' : '');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if ((_rx = /^Cron schedule completed after reaching its maximum of (\d+) iterations?(\.?)$/i.exec(trimmed))) {
+        const fixed = '定时计划已达上限（共 ' + _rx[1] + ' 次），执行完成' + (_rx[2] ? '。' : '');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if ((_rx = /^Cron schedule completed after (\d+) iterations?(\.?)$/i.exec(trimmed))) {
+        const fixed = '定时计划已完成（共 ' + _rx[1] + ' 次）' + (_rx[2] ? '。' : '');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      if ((_rx = /^Cron schedule cancell?ed after (\d+) iterations?(\.?)$/i.exec(trimmed))) {
+        const fixed = '定时计划已取消（共 ' + _rx[1] + ' 次）' + (_rx[2] ? '。' : '');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["scheduled"], (trimmed, text) => {
+      let _rx;
+      if ((_rx = /^Scheduled timer of ([^\r\n]{1,60}?)(?: \(task "([^"]+)"\))? has expired(\.?)$/i.exec(trimmed))) {
+        const rawDur = _rx[1].trim();
+        const durCn = formatScheduledDurationCn(rawDur);
+        const headCn = compactCjkAsciiSpacing(padCjk('定时', durCn, ''));
+        // 任务 ID 原样保留，不经紧凑化篡改内部空格
+        const taskPart = _rx[2] ? ('（任务“' + _rx[2] + '”）') : '';
+        const endSpace = (!__AGY_PACK_AUTOSPACE_COMPACT__ && !taskPart && /[A-Za-z0-9]$/.test(headCn)) ? ' ' : '';
+        const fixed = headCn + taskPart + endSpace + '已到期' + (_rx[3] ? '。' : '');
+        cacheSet(trimmed, fixed, true);
+        return replaceTrimmed(text, trimmed, fixed, true);
+      }
+    }],
+    [["background"], (trimmed, text) => {
+      let _rx;
+      // 互斥前缀 [ \t]* 与首字符 [^\s\r\n]，彻底避免 ReDoS 回溯并禁止跨行吞并换行符
+      if ((_rx = /^Background command is still running after (\d+)s(?::[ \t]*([^\s\r\n][^\r\n]*))?$/i.exec(trimmed))) {
+        const headCn = compactCjkAsciiSpacing('后台命令已运行 ' + _rx[1] + ' 秒，仍在执行');
+        // 原始命令摘要原样保留，不经紧凑化篡改参数空格或间隔号
+        const fixed = _rx[2] ? (headCn + '：' + _rx[2]) : headCn;
+        cacheSet(trimmed, fixed, true);
+        return replaceTrimmed(text, trimmed, fixed, true);
       }
     }],
     [["finished"], (trimmed, text) => {
@@ -11772,11 +11845,16 @@ if (!isRemoteWindow) {
           }
     }],
     [["task"], (trimmed, text) => {
-      if (/^Task id "[^"]+" finished with result:$/i.test(trimmed)) {
-            const fixed = trimmed.replace(/^Task id "([^"]+)" finished with result:$/i, (_m, id) => (__AGY_PACK_AUTOSPACE_COMPACT__ ? ('任务“' + id + '”执行完成：') : ('任务 "' + id + '" 执行完成：')));
-            cacheSet(trimmed, fixed);
-            return replaceTrimmed(text, trimmed, fixed);
-          }
+      let _rx;
+      if ((_rx = /^Task id "([^"]+)" (finished|failed|was canceled|was cancelled) with result:$/i.exec(trimmed))) {
+        const id = _rx[1];
+        const status = _rx[2].toLowerCase();
+        const statusCn = status === 'finished' ? '执行完成：' : status === 'failed' ? '执行失败：' : '已取消：';
+        // 任务 ID 原样保留，不经紧凑化篡改内部空格
+        const fixed = __AGY_PACK_AUTOSPACE_COMPACT__ ? ('任务“' + id + '”' + statusCn) : ('任务 "' + id + '" ' + statusCn);
+        cacheSet(trimmed, fixed, true);
+        return replaceTrimmed(text, trimmed, fixed, true);
+      }
     }],
     [["tool"], (trimmed, text) => {
       let _rx;
@@ -22610,6 +22688,74 @@ if (!isRemoteWindow) {
     return !hasMarkdownCarveOutBlockerAncestor(el, 24);
   }
 
+  // 仅命中 system-message-row 顶部触发标题区，严格排除展开正文容器、内嵌卡片、Markdown 正文与代码块
+  function isSystemMessageRowTitleElement(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
+    let cur = el;
+    for (let hop = 0; hop < 10 && cur; hop++) {
+      const tag = (cur.tagName || '').toUpperCase();
+      if (tag === 'PRE' || tag === 'CODE') return false;
+      if (cur.hasAttribute && cur.hasAttribute('data-markdown-root')) return false;
+      if (cur.classList && (
+        (cur.classList.contains('text-secondary-foreground') && cur.classList.contains('pl-2')) ||
+        cur.classList.contains('bleed-contain') ||
+        cur.classList.contains('group/agent-ref')
+      )) {
+        return false;
+      }
+      if (cur.getAttribute && cur.getAttribute('data-testid') === 'system-message-row') {
+        return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  const SYS_MSG_AUX_VERB_TAIL_RE = /\b(?:has|have|had|is|are|was|were|be|been|being|will|would|could|should|not|never|already|just|still|also|only|partially|successfully|completely)$/i;
+  const SYS_MSG_ALREADY_TRANSLATED_RE = /^(?:已完成：|执行失败：|已取消：|已达到通知超时：|后台命令已运行|运行失败：|自动化错误：|无法应用所选权限：|任务已完成$|任务执行失败$|任务已取消$)/;
+
+  function translateSystemMessageRowTitleText(el, original, trimmed) {
+    if (!trimmed || trimmed.length > 260 || !isSystemMessageRowTitleElement(el)) return null;
+    // 防重入幂等守卫：已翻译标题再次进入（如 React 重建节点或重设 title）时直接放行原值
+    if (SYS_MSG_ALREADY_TRANSLATED_RE.test(trimmed)) return original;
+
+    // 精确小写裸状态词（极少数 toolSummary 为空时的兜底标题；前置处理以避开 lowerDictionary 将小写 "failed" 抢译为 "已失败"，大写 "Failed" 仍走词典）
+    if (trimmed === 'finished') return replaceTrimmed(original, trimmed, '任务已完成', true);
+    if (trimmed === 'failed') return replaceTrimmed(original, trimmed, '任务执行失败', true);
+    if (trimmed === 'was canceled' || trimmed === 'was cancelled') return replaceTrimmed(original, trimmed, '任务已取消', true);
+
+    // 优先让精确词典与全部 827 组 DYNAMIC_RULES 命中（skipCoreWords=true 避免 coreWords 抢拼 "task failed"），绝不劫持已有动态规则
+    if (translateString(original, true) !== original) {
+      return null;
+    }
+
+    // 带任务名前缀的通知超时标题（单行，禁止跨行匹配）
+    const timeoutM = /^([^\r\n]{1,200}?)(?::[ \t]*|[ \t]+—[ \t]+|[ \t]+-[ \t]+|[ \t]+)Notification timeout reached$/i.exec(trimmed);
+    if (timeoutM) {
+      const label = timeoutM[1].trim();
+      if (label && !/[.!?。！？;；]$/.test(label)) {
+        return replaceTrimmed(original, trimmed, '已达到通知超时：' + label, true);
+      }
+    }
+
+    // 后端 task_notification 标题格式：fmt.Sprintf("%s %s", taskLabel, "finished" | "failed" | "was canceled")
+    const taskStatusM = /^([^\r\n]{1,200}?)[ \t]+(finished|failed|was canceled|was cancelled)$/.exec(trimmed);
+    if (taskStatusM) {
+      const label = taskStatusM[1].trim();
+      const status = taskStatusM[2];
+      if (!label || /[.!?。！？;；]$/.test(label) || SYS_MSG_AUX_VERB_TAIL_RE.test(label)) {
+        return null;
+      }
+      if (/^task$/i.test(label)) {
+        const bareMap = { finished: '任务已完成', failed: '任务执行失败', 'was canceled': '任务已取消', 'was cancelled': '任务已取消' };
+        return replaceTrimmed(original, trimmed, bareMap[status], true);
+      }
+      const prefixMap = { finished: '已完成：', failed: '执行失败：', 'was canceled': '已取消：', 'was cancelled': '已取消：' };
+      return replaceTrimmed(original, trimmed, prefixMap[status] + label, true);
+    }
+    return null;
+  }
+
   function translateTextNode(node) {
     const original = node.nodeValue;
     if (node.parentElement && node.parentElement.tagName === 'P' && trySettingsSearchEmptyTranslation(node.parentElement)) return;
@@ -22619,11 +22765,16 @@ if (!isRemoteWindow) {
     const trimmed = original.trim();
     const ctxAuto = translateAutomationContextText(node, original, trimmed);
     const ctxSub = ctxAuto === null ? translateSubagentContextText(node, original, trimmed) : null;
+    const ctxSys = (ctxAuto === null && ctxSub === null)
+      ? translateSystemMessageRowTitleText(node.parentElement, original, trimmed)
+      : null;
     let translated = ctxAuto !== null
       ? ctxAuto
       : ctxSub !== null
         ? ctxSub
-        : (trimmed === 'Raw' && isCodeBlockRawButtonTextNode(node))
+        : ctxSys !== null
+          ? ctxSys
+          : (trimmed === 'Raw' && isCodeBlockRawButtonTextNode(node))
           ? replaceTrimmed(original, trimmed, '源码')
           : (trimmed === 'New' && isSwarmUnreadDividerTextNode(node))
             ? replaceTrimmed(original, trimmed, '新消息')
@@ -22634,8 +22785,9 @@ if (!isRemoteWindow) {
                 : (trimmed === 'Approved' && isMcpStoreApprovedBadgeTextNode(node))
                   ? replaceTrimmed(original, trimmed, '已批准')
                   : translateString(original);
-    // 打包态统一清除非保护区 UI 文本节点中全角间隔号 · 两侧的半角空格（含独立 " · " 节点、首尾残留空格与未译 UI 标签）
-    if (__AGY_PACK_AUTOSPACE_COMPACT__ && translated && translated.includes('·')) {
+    // 打包态统一清除非保护区 UI 文本节点中全角间隔号 · 两侧的半角空格；命中用户任务名、原始命令或任务 ID 时原样保留，并与 title 属性保持一致
+    const skipMiddotCompact = ctxSys !== null || (translated && /^\s*(?:后台命令已运行|任务“|定时[^，。]*（任务“)/.test(translated));
+    if (__AGY_PACK_AUTOSPACE_COMPACT__ && !skipMiddotCompact && translated && translated.includes('·')) {
       translated = compactMiddotSpacing(translated);
     }
     if (original !== translated) {
@@ -23406,6 +23558,17 @@ if (!isRemoteWindow) {
         }
         return;
       }
+      // system-message-row 顶部标题 l3 span[title] 与正文同口径翻译（如 "<任务名> finished"）
+      const sysTitle = translateSystemMessageRowTitleText(el, original, original.trim());
+      if (sysTitle !== null) {
+        if (original !== sysTitle) {
+          el.setAttribute(attrName, sysTitle);
+          rememberAttrState(el, attrName, sysTitle);
+        } else {
+          rememberAttrState(el, attrName, original);
+        }
+        return;
+      }
     }
     if (attrName === 'aria-label') {
       const testId = el.getAttribute('data-testid');
@@ -23470,7 +23633,8 @@ if (!isRemoteWindow) {
         translated = translateString(original);
       }
     }
-    if (__AGY_PACK_AUTOSPACE_COMPACT__ && translated && translated.includes('·')) {
+    const skipAttrMiddotCompact = Boolean(translated && /^\s*(?:后台命令已运行|任务“|定时[^，。]*（任务“)/.test(translated));
+    if (__AGY_PACK_AUTOSPACE_COMPACT__ && !skipAttrMiddotCompact && translated && translated.includes('·')) {
       translated = compactMiddotSpacing(translated);
     }
     if (original !== translated) {
