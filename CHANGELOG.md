@@ -29,7 +29,7 @@
 - **零依赖系统代理与环境变量 HTTP `CONNECT` 隧道（Issue #160）**：新增 `src/proxy-https.js` 接入 `release-manager.js`，自动识别 `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY`（遵守 `NO_PROXY`）与 Windows 注册表 / macOS `scutil --proxy` 系统代理，通过原生 `CONNECT` 隧道 + 端到端 `tls.connect({ rejectUnauthorized: true })` 严格保持证书校验与凭据隔离。
 - **控制中心 Markdown 更新说明、设置改搜与 24 小时制日程（PR #158 / PR #162）**：控制中心更新说明支持安全 Markdown 渲染并在页脚新增 GitHub 仓库入口；修复设置中文改搜按钮二次误译、多面板定位与残留清理；新增 `formatAutomationSchedule` 24 小时制全量日程中文化。
 - **全仓库四维 47 项深度 Bug 排雷与 CI 加固**：根治批处理离线回车崩溃、`/api/launch` 未捕获异常、混合斜杠 UNC 绕过、`utils.js` 重复注入、`ENOTDIR` 非法 `.app` 路径 500、代理中段取消、备份 TOCTOU/SemVer、DOM 剪枝/防误译/幂等及控制中心死锁竞态。
-- **全量打包与验收**：基于上游 `v2.41.1` 叠加个人润色与专项补漏后，词典扩充至 **`6,804` 键（`0` 重复、`0` 大小写值冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`825` 组（`737` 首词索引 + `88` 通配）**，个人瘦身版 `app.asar.ready` 体积 **`10,260,517` 字节（`9.79 MiB`）**（`202/202` `dist/*.js` + `378/378` unpacked 精确对齐），全工程 **94/94 组 TDD 测试套件 100% ALL GREEN**。
+- **全量打包与验收**：基于上游 `v2.41.1` 叠加个人润色与专项补漏后，词典扩充至 **`6,813` 键（`0` 重复、`0` 大小写值冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`827` 组（`739` 首词索引 + `88` 通配）**，个人瘦身版 `app.asar.ready` 体积 **`10,279,107` 字节（`9.80 MiB`）**（`202/202` `dist/*.js` + `378/378` unpacked 精确对齐），全工程 **94/94 组 TDD 测试套件 100% ALL GREEN**。
 
 ### 6. 个人润色与专项漏译补齐（`personal/zh-polish`）
 - **统一中文口径与排版规范**：将 `v2.41.1` 新增词条、动态规则与 `dist/remote/remoteManager.js` 两条新断连详情统一润色为“你 / 账号 / 快捷键 / 已被管理员禁用 / 六点省略号 `……` / 中文全角括号与浪纹线 `～`”，打包期自动启用 `text-autospace` 中西文紧贴与全角间隔号 `·` 去空格优化。
@@ -37,6 +37,7 @@
 - **补齐定时任务触发时间与日程编辑器汉化**：将 `Today / Tomorrow / Yesterday`、`Mon～Sun`、跨周 `Dec 15, 9:00 PM` 及详情页 `Next run ... around ...` 统一升级为 24 小时制（兼容整点省略分钟如 `Today 10 PM`），并在 `automation-next-run` / `automation-last-run` 与 `automation-schedule-editor` 专属上下文内精准汉化超 7 天英文月日、移动端 `Next / Last`、下拉时间、每月序数日期与连接词。
 - **补齐 `research` 等内置子智能体标签汉化**：为 `Open Subagent:`、`Invoked subagent:`、`Message from`、`Started / Starting` 及子智能体专属 DOM 容器（`subagent-tab-header-title`、`coordinator-card-title`、`subagent-permission-source`、`group/agent-ref`）补齐 `research` / `browser` / `computer` / `image-generator` / `self` 中文映射，同时严格保持正文、文件名与自定义角色名零误译。
 - **保持对应实际文件名的产物标题原样**：移除 `Learning Proposal` 全局词条并保护 `Implementation Plan`、`Learning Proposal`、`Walkthrough` 等对应实际文件名的产物标题在标签页、快速选择器与行内胶囊中保持英文原样。
+- **补齐后台任务与超时/定时通知文案**：在 `system-message-row` 顶部触发区及 `title` 属性作用域内精准汉化后台任务完成/失败/取消标题（`<任务名> finished / failed / was canceled`）与通知超时标题（`Notification timeout reached` 及其带任务名前缀形态），同时严格隔离展开正文、Markdown 区与助动词完整英文句；同步补齐同族的 `Task id "..." failed / was canceled with result:`、`Background command is still running after Ns`、`Timer has expired`、`Wait cancelled.`、`Cron trigger #N`、`Cron schedule ...` 与 `Tool execution was canceled`。
 
 ---
 

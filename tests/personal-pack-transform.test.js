@@ -754,6 +754,319 @@ check('审查回归 #6：needs ... to use your computer 保留有无句号一致
   'Antigravity需要这两项权限才能使用你的电脑。',
 ]);
 
+// 7) 后台任务通知行 system-message-row 标题（finished / failed / was canceled / Notification timeout reached）及同族定时通知回归
+const sysFinishedText = mkDomText('尝试UAC提权导入WinHTTP代理 finished');
+const sysFinishedSpan = mkRichEl('SPAN', [mkRichEl('SPAN', [sysFinishedText])], { title: '尝试UAC提权导入WinHTTP代理 finished' }, ['truncate', 'text-muted-foreground']);
+const sysFinishedRow = mkRichEl('DIV', [mkRichEl('BUTTON', [mkRichEl('DIV', [sysFinishedSpan])])], { 'data-testid': 'system-message-row' });
+
+const sysCanceledText = mkDomText('检查Clash服务日志与反重力实时网络连接 was canceled');
+const sysCanceledSpan = mkRichEl('SPAN', [sysCanceledText], { title: '检查Clash服务日志与反重力实时网络连接 was canceled' }, ['truncate']);
+const sysCanceledRow = mkRichEl('DIV', [mkRichEl('BUTTON', [sysCanceledSpan])], { 'data-testid': 'system-message-row' });
+
+const sysFailedText = mkDomText('Unit test execution failed');
+const sysFailedRow = mkRichEl('DIV', [mkRichEl('BUTTON', [mkRichEl('SPAN', [sysFailedText])])], { 'data-testid': 'system-message-row' });
+
+const sysTimeoutText = mkDomText('Notification timeout reached');
+const sysTimeoutSpan = mkRichEl('SPAN', [sysTimeoutText], { title: 'Notification timeout reached' });
+const sysTimeoutRow = mkRichEl('DIV', [mkRichEl('BUTTON', [sysTimeoutSpan])], { 'data-testid': 'system-message-row' });
+
+const sysPrefixedTimeoutText = mkDomText('尝试UAC提权导入WinHTTP代理: Notification timeout reached');
+const sysPrefixedTimeoutRow = mkRichEl('DIV', [mkRichEl('BUTTON', [mkRichEl('SPAN', [sysPrefixedTimeoutText])])], { 'data-testid': 'system-message-row' });
+
+// 非折叠直接行、裸状态词与大小写区分、Task finished/task failed、Agent finished 优先、含 $ 与 · 一致性
+const sysDirectText = mkDomText('非折叠行任务 finished');
+const sysDirectRow = mkRichEl('DIV', [mkRichEl('DIV', [mkRichEl('SPAN', [sysDirectText])])], { 'data-testid': 'system-message-row' });
+
+const sysBareFinishedText = mkDomText('finished');
+const sysBareFailedText = mkDomText('failed');
+const sysCapFailedText = mkDomText('Failed');
+const sysBareCanceledText = mkDomText('was canceled');
+const sysTaskFinishedText = mkDomText('Task finished');
+const sysTaskFailedLowerText = mkDomText('task failed');
+const sysAgentFinishedText = mkDomText('Agent finished');
+const sysDollarText = mkDomText('  保存 $1 $$ $& 价格 finished  ');
+const sysMiddotText = mkDomText('项目 A · 测试 finished');
+const sysMiddotSpan = mkRichEl('SPAN', [sysMiddotText], { title: '项目 A · 测试 finished' });
+const sysSpecialRow = mkRichEl('DIV', [
+  mkRichEl('BUTTON', [
+    mkRichEl('SPAN', [sysBareFinishedText]),
+    mkRichEl('SPAN', [sysBareFailedText]),
+    mkRichEl('SPAN', [sysCapFailedText]),
+    mkRichEl('SPAN', [sysBareCanceledText]),
+    mkRichEl('SPAN', [sysTaskFinishedText]),
+    mkRichEl('SPAN', [sysTaskFailedLowerText]),
+    mkRichEl('SPAN', [sysAgentFinishedText]),
+    mkRichEl('SPAN', [sysDollarText]),
+    sysMiddotSpan,
+  ]),
+], { 'data-testid': 'system-message-row' });
+
+// 动态规则优先权验证：system-message-row 内不得劫持已有 DYNAMIC_RULES
+const sysBgRunningText = mkDomText('Background command is still running after 45s: rg failed');
+const sysRunFailedText = mkDomText('Run failed: build finished');
+const sysThreeFailedText = mkDomText('3 failed');
+const sysPriorityRow = mkRichEl('DIV', [
+  mkRichEl('BUTTON', [
+    mkRichEl('SPAN', [sysBgRunningText]),
+    mkRichEl('SPAN', [sysRunFailedText]),
+    mkRichEl('SPAN', [sysThreeFailedText]),
+  ]),
+], { 'data-testid': 'system-message-row' });
+
+// 防误伤守卫：展开正文区、bleed-contain、group/agent-ref、Markdown、PRE、CODE、跨行、助动词完整英文句与非 system-message-row
+const sysBodyText = mkDomText('Build step finished');
+const sysBodyContainer = mkRichEl('DIV', [mkRichEl('SPAN', [sysBodyText])], {}, ['text-secondary-foreground', 'pl-2']);
+const sysBleedText = mkDomText('Bleed body finished');
+const sysBleedContainer = mkRichEl('DIV', [mkRichEl('SPAN', [sysBleedText])], {}, ['overflow-y-auto', 'bleed-contain']);
+const sysAgentRefText = mkDomText('Agent ref finished');
+const sysAgentRefCard = mkRichEl('SPAN', [sysAgentRefText], {}, ['group/agent-ref']);
+const sysMdText = mkDomText('Markdown text finished');
+const sysMdRoot = mkRichEl('DIV', [mkRichEl('P', [sysMdText])], { 'data-markdown-root': '' });
+const sysPreText = mkDomText('Pre code finished');
+const sysPreEl = mkRichEl('PRE', [sysPreText]);
+const sysCodeText = mkDomText('Inline code finished');
+const sysCodeEl = mkRichEl('CODE', [sysCodeText]);
+const sysGuardAuxText = mkDomText('Task has finished');
+const sysMultilineText = mkDomText('Line 1\nfinished');
+const sysGuardRow = mkRichEl('DIV', [
+  mkRichEl('BUTTON', [
+    mkRichEl('SPAN', [sysGuardAuxText]),
+    mkRichEl('SPAN', [sysMultilineText]),
+    sysAgentRefCard,
+    sysMdRoot,
+    sysPreEl,
+    sysCodeEl,
+  ]),
+  sysBodyContainer,
+  sysBleedContainer,
+], { 'data-testid': 'system-message-row' });
+const outsideFinishedSpan = mkRichEl('SPAN', [mkDomText('全链路验证 finished')]);
+
+for (const el of [
+  sysFinishedRow, sysCanceledRow, sysFailedRow, sysTimeoutRow, sysPrefixedTimeoutRow,
+  sysDirectRow, sysSpecialRow, sysPriorityRow, sysGuardRow, outsideFinishedSpan,
+]) {
+  translatePackedNode(el);
+}
+check('后台任务通知行：<中文任务名> finished 文本与 title 属性同步翻译', [
+  sysFinishedText.nodeValue,
+  sysFinishedSpan.getAttribute('title'),
+], [
+  '已完成：尝试UAC提权导入WinHTTP代理',
+  '已完成：尝试UAC提权导入WinHTTP代理',
+]);
+check('后台任务通知行：<中文任务名> was canceled 文本与 title 属性同步翻译', [
+  sysCanceledText.nodeValue,
+  sysCanceledSpan.getAttribute('title'),
+], [
+  '已取消：检查Clash服务日志与反重力实时网络连接',
+  '已取消：检查Clash服务日志与反重力实时网络连接',
+]);
+check('后台任务通知行：<英文任务名> failed 保留原任务名', sysFailedText.nodeValue, '执行失败：Unit test execution');
+check('后台任务通知行：Notification timeout reached 文本与 title 属性翻译', [
+  sysTimeoutText.nodeValue,
+  sysTimeoutSpan.getAttribute('title'),
+], [
+  '已达到通知超时',
+  '已达到通知超时',
+]);
+check('后台任务通知行：带任务名前缀的 Notification timeout reached 翻译', sysPrefixedTimeoutText.nodeValue, '已达到通知超时：尝试UAC提权导入WinHTTP代理');
+check('后台任务通知行：非折叠行、裸状态词、大小写、$ 与 · 口径一致', [
+  sysDirectText.nodeValue,
+  sysBareFinishedText.nodeValue,
+  sysBareFailedText.nodeValue,
+  sysCapFailedText.nodeValue,
+  sysBareCanceledText.nodeValue,
+  sysTaskFinishedText.nodeValue,
+  sysTaskFailedLowerText.nodeValue,
+  sysAgentFinishedText.nodeValue,
+  sysDollarText.nodeValue,
+  sysMiddotText.nodeValue,
+  sysMiddotSpan.getAttribute('title'),
+], [
+  '已完成：非折叠行任务',
+  '任务已完成',
+  '任务执行失败',
+  '已失败',
+  '任务已取消',
+  '任务已完成',
+  '任务执行失败',
+  '智能体已完成',
+  '  已完成：保存 $1 $$ $& 价格  ',
+  '已完成：项目 A · 测试',
+  '已完成：项目 A · 测试',
+]);
+check('后台任务通知行：优先放行全部 DYNAMIC_RULES，绝不抢译语义颠倒', [
+  sysBgRunningText.nodeValue,
+  sysRunFailedText.nodeValue,
+  sysThreeFailedText.nodeValue,
+], [
+  '后台命令已运行45秒，仍在执行：rg failed',
+  '运行失败：build finished',
+  '3项失败',
+]);
+check('后台任务通知行守卫：展开正文、bleed-contain、agent-ref、Markdown、PRE/CODE、跨行、助动词句与外部区域均不误译', [
+  sysBodyText.nodeValue,
+  sysBleedText.nodeValue,
+  sysAgentRefText.nodeValue,
+  sysMdText.nodeValue,
+  sysPreText.nodeValue,
+  sysCodeText.nodeValue,
+  sysGuardAuxText.nodeValue,
+  sysMultilineText.nodeValue,
+  outsideFinishedSpan.childNodes[0].nodeValue,
+], [
+  'Build step finished',
+  'Bleed body finished',
+  'Agent ref finished',
+  'Markdown text finished',
+  'Pre code finished',
+  'Inline code finished',
+  'Task has finished',
+  'Line 1\nfinished',
+  '全链路验证 finished',
+]);
+// 幂等性校验：含同节点重扫、title 重扫与非缓存新建节点重入（如嵌套 "Fix build failed finished"）
+translatePackedNode(sysFinishedRow);
+translatePackedNode(sysTimeoutRow);
+const reenterNested1 = mkDomText('Fix build failed finished');
+const reenterNested1Row = mkRichEl('DIV', [mkRichEl('BUTTON', [mkRichEl('SPAN', [reenterNested1])])], { 'data-testid': 'system-message-row' });
+translatePackedNode(reenterNested1Row);
+const reenterFresh1 = mkDomText(reenterNested1.nodeValue);
+const reenterFresh1Span = mkRichEl('SPAN', [reenterFresh1], { title: reenterNested1.nodeValue });
+const reenterFresh1Row = mkRichEl('DIV', [mkRichEl('BUTTON', [reenterFresh1Span])], { 'data-testid': 'system-message-row' });
+translatePackedNode(reenterFresh1Row);
+
+const reenterNested2 = mkDomText('Fix Notification timeout reached finished');
+const reenterNested2Row = mkRichEl('DIV', [mkRichEl('BUTTON', [mkRichEl('SPAN', [reenterNested2])])], { 'data-testid': 'system-message-row' });
+translatePackedNode(reenterNested2Row);
+const reenterFresh2 = mkDomText(reenterNested2.nodeValue);
+const reenterFresh2Row = mkRichEl('DIV', [mkRichEl('BUTTON', [mkRichEl('SPAN', [reenterFresh2])])], { 'data-testid': 'system-message-row' });
+translatePackedNode(reenterFresh2Row);
+check('后台任务通知行同节点、title 与非缓存新建节点重入严格幂等', [
+  sysFinishedText.nodeValue,
+  sysFinishedSpan.getAttribute('title'),
+  sysTimeoutText.nodeValue,
+  reenterFresh1.nodeValue,
+  reenterFresh1Span.getAttribute('title'),
+  reenterFresh2.nodeValue,
+], [
+  '已完成：尝试UAC提权导入WinHTTP代理',
+  '已完成：尝试UAC提权导入WinHTTP代理',
+  '已达到通知超时',
+  '已完成：Fix build failed',
+  '已完成：Fix build failed',
+  '已完成：Fix Notification timeout reached',
+]);
+
+check('后台任务与定时通知同族静态与动态词条全覆盖（打包紧凑模式，用户原样片段零篡改）', [
+  translatePacked('Notification timeout reached'),
+  translatePacked('Timer has expired'),
+  translatePacked('Wait cancelled.'),
+  translatePacked('Cron schedule completed'),
+  translatePacked('Tool execution was canceled'),
+  translatePacked('Task id "任务 1" finished with result:'),
+  translatePacked('Task id "027a/task-2" failed with result:'),
+  translatePacked('Task id "027a/task-3" was canceled with result:'),
+  translatePacked('Cron trigger #3'),
+  translatePacked('Cron schedule triggered (iteration 2).'),
+  translatePacked('Cron schedule completed after 1 iteration.'),
+  translatePacked('Cron schedule completed after 5 iterations.'),
+  translatePacked('Cron schedule completed after reaching its maximum of 3 iterations.'),
+  translatePacked('Cron schedule cancelled after 1 iteration.'),
+  translatePacked('Cron schedule cancelled after 2 iterations.'),
+  translatePacked('Scheduled timer of 1m (task "任务 1") has expired.'),
+  translatePacked('Scheduled timer of 1m0s (task "t1") has expired.'),
+  translatePacked('Scheduled timer of 1m30s has expired.'),
+  translatePacked('Scheduled timer of 1h0m0s has expired.'),
+  translatePacked('Scheduled timer of 1min30s has expired.'),
+  translatePacked('  Task id "A · B" finished with result:'),
+  translatePacked('Background command is still running after 45s: echo 测试 123'),
+  translatePacked('Background command is still running after 45s:\nnpm test'),
+], [
+  '已达到通知超时',
+  '定时器已到期',
+  '等待已取消。',
+  '定时计划已完成',
+  '工具执行已取消',
+  '任务“任务 1”执行完成：',
+  '任务“027a/task-2”执行失败：',
+  '任务“027a/task-3”已取消：',
+  '定时触发 #3',
+  '定时计划已触发（第2次）。',
+  '定时计划已完成（共1次）。',
+  '定时计划已完成（共5次）。',
+  '定时计划已达上限（共3次），执行完成。',
+  '定时计划已取消（共1次）。',
+  '定时计划已取消（共2次）。',
+  '定时1分钟（任务“任务 1”）已到期。',
+  '定时1分钟（任务“t1”）已到期。',
+  '定时1分钟30秒已到期。',
+  '定时1小时已到期。',
+  '定时1分钟30秒已到期。',
+  '  任务“A · B”执行完成：',
+  '后台命令已运行45秒，仍在执行：echo 测试 123',
+  'Background command is still running after 45s:\nnpm test',
+]);
+
+// 标准模式（__AGY_PACK_AUTOSPACE_COMPACT__ = false）对照校验与 ReDoS 线性性能守卫
+const { buildDomTranslatorInjection } = require('../src/build-injection');
+const stdInjection = buildDomTranslatorInjection().replace(
+  /(\}\)\(\);\s*\/\/ Antigravity 2\.0 Chinese Localization Engine End\s*)$/,
+  'globalThis.__stdTranslateString = translateString;\n$1'
+);
+const stdSandbox = {
+  console,
+  setTimeout: () => 0,
+  clearTimeout: () => {},
+  setInterval: () => 0,
+  clearInterval: () => {},
+  queueMicrotask: (fn) => fn(),
+  requestAnimationFrame: (fn) => fn(),
+  Node: { TEXT_NODE: 3, ELEMENT_NODE: 1, DOCUMENT_FRAGMENT_NODE: 11 },
+  Element: { prototype: {} },
+  HTMLElement: function HTMLElement() {},
+  ShadowRoot: function ShadowRoot() {},
+  MutationObserver: class {
+    observe() {}
+    disconnect() {}
+  },
+  document: {
+    readyState: 'complete',
+    body: null,
+    documentElement: { lang: 'en' },
+    addEventListener: () => {},
+    querySelectorAll: () => [],
+  },
+  window: {
+    addEventListener: () => {},
+    getComputedStyle: () => ({ position: 'static', display: 'block', visibility: 'visible' }),
+  },
+  history: { pushState: () => {}, replaceState: () => {} },
+};
+stdSandbox.globalThis = stdSandbox;
+vm.createContext(stdSandbox);
+vm.runInContext(stdInjection, stdSandbox);
+const translateStd = stdSandbox.__stdTranslateString;
+check('后台任务与定时通知标准模式（非紧凑）空格口径一致', [
+  translateStd('Task id "任务 1" failed with result:'),
+  translateStd('Cron schedule completed after 1 iteration.'),
+  translateStd('Scheduled timer of 1m0s (task "任务 1") has expired.'),
+  translateStd('Scheduled timer of 1m30s has expired.'),
+  translateStd('Background command is still running after 45s: echo 测试 123'),
+], [
+  '任务 "任务 1" 执行失败：',
+  '定时计划已完成（共 1 次）。',
+  '定时 1 分钟（任务“任务 1”）已到期。',
+  '定时 1 分钟 30 秒已到期。',
+  '后台命令已运行 45 秒，仍在执行：echo 测试 123',
+]);
+const redosStart = Date.now();
+const redosInput = 'Background command is still running after 45s:' + ' '.repeat(50000) + '\nx';
+const redosOut = translatePacked(redosInput);
+const redosMs = Date.now() - redosStart;
+check('["background"] 5 万长空白无 ReDoS 回溯且不跨行', [redosOut === redosInput, redosMs < 200], [true, true]);
+
 // 场景 H：全界面 13 种 React 拆段组合句（均验证保留节点引用与打包紧凑效果）
 const connDiv = mkRichEl('DIV', [mkDomText('3'), mkDomText(' on for this conversation')]);
 translatePackedNode(connDiv);

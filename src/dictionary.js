@@ -6809,7 +6809,16 @@ const dictionary = {
     "Resolve conversation": "解决对话",
     "Semantic searched": "已语义搜索",
     "Hide advanced": "隐藏高级设置",
-    "Message subagent": "向子智能体发消息"
+    "Message subagent": "向子智能体发消息",
+    "Notification timeout reached": "已达到通知超时",
+    "Timer has expired": "定时器已到期",
+    "Wait cancelled.": "等待已取消。",
+    "Wait cancelled": "等待已取消",
+    "Wait canceled.": "等待已取消。",
+    "Wait canceled": "等待已取消",
+    "Cron schedule completed": "定时计划已完成",
+    "Tool execution was canceled": "工具执行已取消",
+    "Tool execution was cancelled": "工具执行已取消"
 };
 
 const coreWords = {
