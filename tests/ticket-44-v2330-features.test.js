@@ -346,18 +346,67 @@ check('防截胡回归: Canceled deletion of setup routine', translateString('Ca
 check('防夹生回归: Command prompt', translateString('Command prompt'), '命令提示符');
 check('历史高频修复守护: NEW -> 新 / Repo -> 仓库', [translateString('NEW'), translateString('Repo')], ['新', '仓库']);
 check('红线守护: 裸时长与模型名保留，相对时间汉化', [translateString('24m'), translateString('2m ago'), translateString('Gemini 3.8 Flash')], ['24m', '2 分钟前', 'Gemini 3.8 Flash']);
-check('上下文压缩状态行: Compacting / Compacting · 5m 38s', [
+check('上下文压缩状态行: Compacting / Compacting · 5m 38s 及边界值', [
   translateString('Compacting'),
+  translateString('Compacting · 0s'),
+  translateString('Compacting · <1m'),
   translateString('Compacting · 5m 38s'),
-], ['正在压缩上下文', '正在压缩上下文 · 5m 38s']);
+  translateString('Compacting · 100ms'),
+  translateString('Compacting · <1sin'),
+  translateString('Compacting · $& $$ $1'),
+], [
+  '正在压缩上下文',
+  '正在压缩上下文 · 0 秒',
+  '正在压缩上下文 · 不到 1 分钟',
+  '正在压缩上下文 · 5 分 38 秒',
+  '正在压缩上下文 · 100ms',
+  '正在压缩上下文 · <1sin',
+  '正在压缩上下文 · $& $$ $1',
+]);
 check('模型不可用自动重试状态行汉化', [
   translateString('Model unavailable, retrying in 5s (attempt 2/5)'),
   translateString('Model unavailable, retrying'),
-], ['模型暂不可用，将在 5s 后重试（第 2/5 次尝试）', '模型暂不可用，正在重试']);
-check('浏览器子智能体耗时与思考状态行汉化', [
+], ['模型暂不可用，将在 5 秒后重试（第 2/5 次尝试）', '模型暂不可用，正在重试']);
+check('浏览器子智能体耗时与思考状态行汉化及非秒数边界', [
   translateString('Using browser (12s)'),
   translateString('Using browser · Thinking (15s)…'),
-], ['正在使用浏览器（12 秒）', '正在使用浏览器 · 思考中（15 秒）……']);
+  translateString('Using browser · Open dashboard (12s)'),
+  translateString('Using browser · Click (primary) (12s)'),
+  translateString('Using browser · Open tab (2)'),
+  translateString('Using browser · Ping (5ms)'),
+  translateString('Using browser · (5s)'),
+  translateString('Using browser · Open dashboard（12 秒）'),
+], [
+  '正在使用浏览器（12 秒）',
+  '正在使用浏览器 · 思考中（15 秒）……',
+  '正在使用浏览器 · Open dashboard（12 秒）',
+  '正在使用浏览器 · Click (primary)（12 秒）',
+  '正在使用浏览器 · Open tab (2)',
+  '正在使用浏览器 · Ping (5ms)',
+  '正在使用浏览器 · (5s)',
+  '正在使用浏览器 · Open dashboard（12 秒）',
+]);
+check('语音对话开启与结束时长汉化及非时长边界', [
+  translateString('Started voice chat · 10:30 AM'),
+  translateString('Stopped voice chat · 0s'),
+  translateString('Stopped voice chat · 42s'),
+  translateString('Stopped voice chat · 1m 05s'),
+  translateString('Stopped voice chat · <1m'),
+  translateString('Stopped voice chat · <1mec'),
+  translateString('Stopped voice chat · 100ms'),
+  translateString('Stopped voice chat · 10:30 AM'),
+  translateString('Stopped voice chat · $& $$ $1'),
+], [
+  '已开启语音对话 · 10:30 AM',
+  '已结束语音对话 · 0 秒',
+  '已结束语音对话 · 42 秒',
+  '已结束语音对话 · 1 分 05 秒',
+  '已结束语音对话 · 不到 1 分钟',
+  '已结束语音对话 · <1mec',
+  '已结束语音对话 · 100ms',
+  '已结束语音对话 · 10:30 AM',
+  '已结束语音对话 · $& $$ $1',
+]);
 check('Gemini 4 全系列模型悬浮说明气泡汉化 (Neon / Carbon / Argon / Hydrogen / Orchestrator Neon)', [
   translateString('For most deep reasoning and complex problems'),
   translateString('For your hardest, long-horizon tasks'),

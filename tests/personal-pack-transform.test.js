@@ -123,12 +123,13 @@ const sandbox = {
 sandbox.globalThis = sandbox;
 const exportSnippet = packedInjection.replace(
   /(\}\)\(\);\s*\/\/ Antigravity 2\.0 Chinese Localization Engine End\s*)$/,
-  'globalThis.__packedTranslateString = translateString;\nglobalThis.__packedTranslateNode = translateNode;\nglobalThis.__packedShouldSkipNode = shouldSkipNode;\nglobalThis.__packedTranslateProtectedUiAriaAttr = translateProtectedUiAriaAttr;\n$1'
+  'globalThis.__packedTranslateString = translateString;\nglobalThis.__packedTranslateNode = translateNode;\nglobalThis.__packedTranslateTextNode = translateTextNode;\nglobalThis.__packedShouldSkipNode = shouldSkipNode;\nglobalThis.__packedTranslateProtectedUiAriaAttr = translateProtectedUiAriaAttr;\n$1'
 );
 vm.createContext(sandbox);
 vm.runInContext(exportSnippet, sandbox);
 const translatePacked = sandbox.__packedTranslateString;
 const translatePackedNode = sandbox.__packedTranslateNode;
+const translatePackedTextNode = sandbox.__packedTranslateTextNode;
 const shouldSkipPackedNode = sandbox.__packedShouldSkipNode;
 const translateProtectedUiAriaAttrPacked = sandbox.__packedTranslateProtectedUiAriaAttr;
 
@@ -1013,7 +1014,7 @@ check('后台任务与定时通知同族静态与动态词条全覆盖（打包�
 const { buildDomTranslatorInjection } = require('../src/build-injection');
 const stdInjection = buildDomTranslatorInjection().replace(
   /(\}\)\(\);\s*\/\/ Antigravity 2\.0 Chinese Localization Engine End\s*)$/,
-  'globalThis.__stdTranslateString = translateString;\n$1'
+  'globalThis.__stdTranslateString = translateString;\nglobalThis.__stdTranslateNode = translateNode;\n$1'
 );
 const stdSandbox = {
   console,
@@ -1048,6 +1049,7 @@ stdSandbox.globalThis = stdSandbox;
 vm.createContext(stdSandbox);
 vm.runInContext(stdInjection, stdSandbox);
 const translateStd = stdSandbox.__stdTranslateString;
+const translateStdNode = stdSandbox.__stdTranslateNode;
 check('后台任务与定时通知标准模式（非紧凑）空格口径一致', [
   translateStd('Task id "任务 1" failed with result:'),
   translateStd('Cron schedule completed after 1 iteration.'),
@@ -1161,6 +1163,177 @@ check(
   "text: `${(0, overlay_1.overlayDisplayName)(label)}·${app || '正在启动'}·${stopped ? '已停止' : paused ? '已暂停' : (m === 'foreground' ? '前台' : '后台')}`,"
 );
 check('打包态动态规则：Thought for 12s', translatePacked('Thought for 12s'), '思考了12秒');
+check('打包态动态规则：Compacting · 42s / 1m 42s / 1h 2m 3s 实时时长格式化与边界幂等', [
+  translatePacked('Compacting · 0s'),
+  translatePacked('Compacting · <1m'),
+  translatePacked('Compacting · 42s'),
+  translatePacked('Compacting · 1m 42s'),
+  translatePacked('Compacting · 1h 2m 3s'),
+  translatePacked(translatePacked('Compacting · 1m 42s')),
+  translatePacked('Compacting · Clone locally'),
+  translatePacked('Compacting · 100ms'),
+  translatePacked('Compacting · <1sin'),
+  translatePacked('Compacting · $& $$ $1'),
+  translatePacked('Compacting · custom-note'),
+], [
+  '正在压缩上下文·0秒',
+  '正在压缩上下文·不到1分钟',
+  '正在压缩上下文·42秒',
+  '正在压缩上下文·1分42秒',
+  '正在压缩上下文·1小时2分3秒',
+  '正在压缩上下文·1分42秒',
+  'Compacting·克隆到本地',
+  '正在压缩上下文·100ms',
+  '正在压缩上下文·<1sin',
+  '正在压缩上下文·$& $$ $1',
+  '正在压缩上下文·custom-note',
+]);
+check('打包态动态规则：Model unavailable 重试倒计时秒数汉化', [
+  translatePacked('Model unavailable, retrying in 5s (attempt 2/5)'),
+  translatePacked('Model unavailable, retrying in 12s'),
+  translatePacked('Model unavailable, retrying (attempt 2/5)'),
+  translatePacked('Model unavailable, retrying'),
+], [
+  '模型暂不可用，将在5秒后重试（第2/5次尝试）',
+  '模型暂不可用，将在12秒后重试',
+  '模型暂不可用，正在重试（第2/5次尝试）',
+  '模型暂不可用，正在重试',
+]);
+check('打包态动态规则：Using browser 步骤耗时秒数汉化与反向边界', [
+  translatePacked('Using browser · Open dashboard (12s)'),
+  translatePacked('Using browser · Click (primary) (12s)'),
+  translatePacked('Using browser · Thinking (15s)…'),
+  translatePacked('Using browser · Open tab (2)'),
+  translatePacked('Using browser · Ping (5ms)'),
+  translatePacked('Using browser · (5s)'),
+  translatePacked('Using browser · Open dashboard（12秒）'),
+  translatePacked(translatePacked('Using browser · Open dashboard (12s)')),
+], [
+  '正在使用浏览器·Open dashboard（12秒）',
+  '正在使用浏览器·Click (primary)（12秒）',
+  '正在使用浏览器·思考中（15秒）……',
+  '正在使用浏览器·Open tab (2)',
+  '正在使用浏览器·Ping (5ms)',
+  '正在使用浏览器·(5s)',
+  '正在使用浏览器·Open dashboard（12秒）',
+  '正在使用浏览器·Open dashboard（12秒）',
+]);
+check('打包态动态规则：Stopped / Started voice chat 时长与非时长边界处理', [
+  translatePacked('Stopped voice chat · 0s'),
+  translatePacked('Stopped voice chat · <1m'),
+  translatePacked('Stopped voice chat · 42s'),
+  translatePacked('Stopped voice chat · 1m 05s'),
+  translatePacked('Stopped voice chat · 1h 2m 03s'),
+  translatePacked('Stopped voice chat · 100ms'),
+  translatePacked('Stopped voice chat · <1mec'),
+  translatePacked('Stopped voice chat · 10:30 AM'),
+  translatePacked('Stopped voice chat · $& $$ $1'),
+  translatePacked('Started voice chat · 10:30 AM'),
+  translatePacked(translatePacked('Stopped voice chat · 1m 05s')),
+], [
+  '已结束语音对话·0秒',
+  '已结束语音对话·不到1分钟',
+  '已结束语音对话·42秒',
+  '已结束语音对话·1分05秒',
+  '已结束语音对话·1小时2分03秒',
+  '已结束语音对话·100ms',
+  '已结束语音对话·<1mec',
+  '已结束语音对话·10:30 AM',
+  '已结束语音对话·$& $$ $1',
+  '已开启语音对话·10:30 AM',
+  '已结束语音对话·1分05秒',
+]);
+
+// 3e. 工具组实时耗时节点（data-testid="tool-group-elapsed"）限定上下文汉化与红线隔离（打包态 + 标准态）
+const elapsedSecTxt = mkDomText('42s');
+const elapsedSecSpan = mkRichEl('SPAN', [elapsedSecTxt], { 'data-testid': 'tool-group-elapsed' });
+translatePackedNode(elapsedSecSpan);
+check('限定上下文：tool-group-elapsed 秒级计时', elapsedSecTxt.nodeValue, '42秒');
+
+const elapsedMinTxt = mkDomText('1m 42s');
+const elapsedMinSpan = mkRichEl('SPAN', [elapsedMinTxt], { 'data-testid': 'tool-group-elapsed' });
+translatePackedNode(elapsedMinSpan);
+check('限定上下文：tool-group-elapsed 分秒级计时', elapsedMinTxt.nodeValue, '1分42秒');
+// 模拟 React 每秒跳变与幂等重扫
+elapsedMinTxt.nodeValue = '1m 43s';
+translatePackedNode(elapsedMinSpan);
+const elapsedAfterTick = elapsedMinTxt.nodeValue;
+translatePackedNode(elapsedMinSpan);
+check('限定上下文：tool-group-elapsed 秒跳变与重扫幂等', [elapsedAfterTick, elapsedMinTxt.nodeValue], ['1分43秒', '1分43秒']);
+
+const elapsedHrTxt = mkDomText('1h 2m 3s');
+const elapsedHrSpan = mkRichEl('SPAN', [elapsedHrTxt], { 'data-testid': 'tool-group-elapsed' });
+translatePackedNode(elapsedHrSpan);
+check('限定上下文：tool-group-elapsed 时分秒级计时', elapsedHrTxt.nodeValue, '1小时2分3秒');
+
+// 标准态（非紧凑）tool-group-elapsed 输出验证
+const stdElapsedSecTxt = mkDomText('42s');
+const stdElapsedMinTxt = mkDomText('1m 42s');
+const stdElapsedHrTxt = mkDomText('1h 2m 3s');
+translateStdNode(mkRichEl('SPAN', [stdElapsedSecTxt], { 'data-testid': 'tool-group-elapsed' }));
+translateStdNode(mkRichEl('SPAN', [stdElapsedMinTxt], { 'data-testid': 'tool-group-elapsed' }));
+translateStdNode(mkRichEl('SPAN', [stdElapsedHrTxt], { 'data-testid': 'tool-group-elapsed' }));
+check(
+  '限定上下文（标准态）：tool-group-elapsed 秒/分秒/时分秒输出',
+  [stdElapsedSecTxt.nodeValue, stdElapsedMinTxt.nodeValue, stdElapsedHrTxt.nodeValue],
+  ['42 秒', '1 分 42 秒', '1 小时 2 分 3 秒']
+);
+
+// 1～2 跳嵌套命中，3 跳超限拒绝
+const hop1Txt = mkDomText('42s');
+const hop1Wrap = mkRichEl('SPAN', [mkRichEl('SPAN', [hop1Txt])], { 'data-testid': 'tool-group-elapsed' });
+translatePackedNode(hop1Wrap);
+const hop2Txt = mkDomText('42s');
+const hop2Wrap = mkRichEl('SPAN', [mkRichEl('SPAN', [mkRichEl('SPAN', [hop2Txt])])], { 'data-testid': 'tool-group-elapsed' });
+translatePackedNode(hop2Wrap);
+const hop3Txt = mkDomText('42s');
+const hop3Wrap = mkRichEl('SPAN', [mkRichEl('SPAN', [mkRichEl('SPAN', [mkRichEl('SPAN', [hop3Txt])])])], { 'data-testid': 'tool-group-elapsed' });
+translatePackedNode(hop3Wrap);
+check('限定上下文：tool-group-elapsed 1～2 跳命中与 3 跳超限拒绝', [hop1Txt.nodeValue, hop2Txt.nodeValue, hop3Txt.nodeValue], ['42秒', '42秒', '42s']);
+
+// <code> / <pre> 伪造拦截（含直接调用 translateTextNode 防穿透）
+const codeElapsedTxt = mkDomText('42s');
+mkRichEl('SPAN', [mkRichEl('CODE', [codeElapsedTxt])], { 'data-testid': 'tool-group-elapsed' });
+translatePackedTextNode(codeElapsedTxt);
+const preElapsedTxt = mkDomText('42s');
+mkRichEl('PRE', [mkRichEl('SPAN', [preElapsedTxt], { 'data-testid': 'tool-group-elapsed' })]);
+translatePackedTextNode(preElapsedTxt);
+check('红线守护：<code>/<pre> 内伪造 tool-group-elapsed 不得被翻译', [codeElapsedTxt.nodeValue, preElapsedTxt.nodeValue], ['42s', '42s']);
+
+const bareSecTxt = mkDomText('42s');
+const bareMinTxt = mkDomText('24m');
+const bareDurSpan = mkRichEl('SPAN', [bareSecTxt, mkDomText(' '), bareMinTxt]);
+translatePackedNode(bareDurSpan);
+check('红线守护：非 tool-group-elapsed 裸单段时长保持原样', [bareSecTxt.nodeValue, bareMinTxt.nodeValue], ['42s', '24m']);
+
+const mdFakeElapsedSecTxt = mkDomText('42s');
+const mdFakeElapsedMinTxt = mkDomText('1m 42s');
+const mdFakeElapsedWrap = mkRichEl(
+  'DIV',
+  [
+    mkRichEl('SPAN', [mdFakeElapsedSecTxt], { 'data-testid': 'tool-group-elapsed' }),
+    mkRichEl('SPAN', [mdFakeElapsedMinTxt], { 'data-testid': 'tool-group-elapsed' }),
+  ],
+  { 'data-markdown-root': 'true' }
+);
+translatePackedNode(mdFakeElapsedWrap);
+check('红线守护：Markdown 正文内伪造 tool-group-elapsed 不得被翻译', [mdFakeElapsedSecTxt.nodeValue, mdFakeElapsedMinTxt.nodeValue], ['42s', '1m 42s']);
+
+// Markdown 内嵌放行控件（plugin-suggestion-card / markdown-table-menu）嵌套伪造 tool-group-elapsed 仍必须被独立拦截
+const mdPluginElapsedTxt = mkDomText('42s');
+const mdElapsedPluginCard = mkRichEl('DIV', [mkRichEl('SPAN', [mdPluginElapsedTxt], { 'data-testid': 'tool-group-elapsed' })], { 'data-testid': 'plugin-suggestion-card' });
+const mdTableElapsedTxt = mkDomText('42s');
+const mdElapsedTableMenu = mkRichEl('DIV', [mkRichEl('SPAN', [mdTableElapsedTxt], { 'data-testid': 'tool-group-elapsed' })], { 'data-testid': 'markdown-table-menu' });
+const mdElapsedCarveOutRoot = mkRichEl('DIV', [mdElapsedPluginCard, mdElapsedTableMenu], { 'data-markdown-root': 'true' });
+mdElapsedCarveOutRoot.querySelectorAll = () => [mdElapsedPluginCard, mdElapsedTableMenu];
+translatePackedNode(mdElapsedCarveOutRoot);
+translatePackedTextNode(mdPluginElapsedTxt);
+translatePackedTextNode(mdTableElapsedTxt);
+check(
+  '红线守护：Markdown 放行控件内嵌套伪造 tool-group-elapsed 严格拦截',
+  [mdPluginElapsedTxt.nodeValue, mdTableElapsedTxt.nodeValue],
+  ['42s', '42s']
+);
 check('打包态动态规则：Updated Dec 3', translatePacked('Updated Dec 3'), '更新于12月3日');
 check('打包态动态规则：20h ago', translatePacked('20h ago'), '20小时前');
 check('打包态动态规则：Editing webviewPopupSecurity.js', translatePacked('Editing webviewPopupSecurity.js'), '正在编辑webviewPopupSecurity.js');
