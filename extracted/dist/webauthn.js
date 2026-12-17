@@ -133,7 +133,7 @@ function formatWebAuthnAccountLabel(account, index) {
     if (displayName) {
         return displayName;
     }
-    return `账户 ${index + 1}`;
+    return `账号 ${index + 1}`;
 }
 /**
  * Resolves the owning `BrowserWindow` for a `select-webauthn-account` event's
@@ -237,7 +237,7 @@ function createWebAuthnSessionConfigurator(options) {
                         type: 'question',
                         title: '选择通行密钥',
                         message: `登录到 ${rpLabel}`,
-                        detail: '请选择一个通行密钥账户以继续：',
+                        detail: '请选择一个通行密钥账号以继续：',
                         buttons: [...accountLabels, '取消'],
                         defaultId: 0,
                         cancelId: cancelIndex,

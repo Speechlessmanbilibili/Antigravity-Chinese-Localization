@@ -283,12 +283,12 @@ function page(title, text) {
         '<div class="brand">Google Antigravity</div>' +
         `<h1>${title}</h1><p>${text}</p></main></body></html>\n`);
 }
-const SIGNED_IN = page('您已成功完成身份验证。', '登录成功，您可以关闭此标签页并返回 Antigravity。');
+const SIGNED_IN = page('你已成功完成身份验证。', '登录成功，你可以关闭此标签页并返回 Antigravity。');
 function unreachablePage(host) {
     return page('登录未完成', `Antigravity 无法连接到 ${host} 以完成登录。请返回 Antigravity 重新发起登录。`);
 }
 function otherIssuerPage(host) {
-    return page('登录未完成', `此次登录回调来自与您确认的登录页面不同的服务器，因此 Antigravity 未将其转发至 ${host}。`);
+    return page('登录未完成', `此次登录回调来自与你确认的登录页面不同的服务器，因此 Antigravity 未将其转发至 ${host}。`);
 }
 function failedPage(host, status) {
     return page('登录未完成', `${host} 上的 Antigravity 无法完成登录 (HTTP ${status})。请返回 Antigravity 重新发起登录。`);
