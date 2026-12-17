@@ -509,6 +509,30 @@ const pillArtifact = createElement('button', {
   createElement('span', {}, [createElement('span', {}, [pillArtifactText])]),
 ]);
 
+const pillWalkthroughText = createText('Walkthrough');
+const pillWalkthrough = createElement('button', {
+  type: 'button',
+  'data-uri': 'file:///C:/Users/u/.gemini/antigravity/brain/11111111-1111-1111-1111-111111111111/walkthrough.md',
+  'data-quotable-inline': 'true',
+}, [
+  createElement('span', { class: 'inline-flex' }, [
+    makeMaterialSvg(DESCRIPTION_SVG_PATH_D, { size: 16, stroke1: true }),
+  ]),
+  createElement('span', {}, [createElement('span', {}, [pillWalkthroughText])]),
+]);
+
+const pillLearningProposalText = createText('Learning Proposal');
+const pillLearningProposal = createElement('button', {
+  type: 'button',
+  'data-uri': 'file:///C:/Users/u/.gemini/antigravity/brain/11111111-1111-1111-1111-111111111111/learning_proposal.md',
+  'data-quotable-inline': 'true',
+}, [
+  createElement('span', { class: 'inline-flex' }, [
+    makeMaterialSvg(DESCRIPTION_SVG_PATH_D, { size: 16, stroke1: true }),
+  ]),
+  createElement('span', {}, [createElement('span', {}, [pillLearningProposalText])]),
+]);
+
 const pillTaskLogText = createText('Task Log');
 const pillTaskLog = createElement('button', {
   type: 'button',
@@ -574,6 +598,8 @@ const body = createElement('body', {}, [
   pillWrapFile,
   pillBrainScratch,
   pillArtifact,
+  pillWalkthrough,
+  pillLearningProposal,
   pillTaskLog,
   trustFolderLi,
   trustStayBtnText,
@@ -607,7 +633,7 @@ for (const [idx, node] of sidebarVcsNodes.entries()) {
   assert.equal(node.vcsDot.getAttribute('aria-label'), node.vcsDot.getAttribute('title'));
 }
 assert.equal(sidebarHeaderTitle.nodeValue, '工作区');
-assert.equal(sidebarFilterInput.getAttribute('placeholder'), '筛选文件...');
+assert.equal(sidebarFilterInput.getAttribute('placeholder'), '筛选文件……');
 assert.equal(sidebarFilterEmptyText.nodeValue, '无匹配文件');
 assert.equal(sidebarEmptyDirText.nodeValue, '空目录');
 
@@ -648,7 +674,7 @@ assert.equal(tabOverviewText.nodeValue, '概览');
 assert.equal(tabFilesText.nodeValue, '文件');
 assert.equal(tabReviewText.nodeValue, '审查');
 assert.equal(tabTerminalText.nodeValue, '终端');
-assert.equal(tabArtifactText.nodeValue, '实施计划');
+assert.equal(tabArtifactText.nodeValue, 'Implementation Plan');
 
 assert.equal(revertFileToolsText.nodeValue, 'tools');
 assert.equal(revertStatusCreateText.nodeValue, '创建');
@@ -661,14 +687,16 @@ assert.equal(fpSectionCommandsText.nodeValue, '命令');
 assert.equal(fpFileMatchText.nodeValue, 'tools');
 assert.equal(fpFileSubText.nodeValue, 'docs/tools');
 assert.equal(fpFolderPickerItemText.nodeValue, 'docs');
-assert.equal(fpArtifactLabelText.nodeValue, '实施计划');
+assert.equal(fpArtifactLabelText.nodeValue, 'Implementation Plan');
 assert.equal(fpCommandLabelText.nodeValue, '打开项目选择器');
-assert.equal(fpShowMoreText.nodeValue, '显示 3 更多...');
+assert.equal(fpShowMoreText.nodeValue, '显示 3 更多……');
 
 assert.equal(pillDirText.nodeValue, 'docs');
 assert.equal(pillWrapFileText.nodeValue, 'tools');
 assert.equal(pillBrainScratchText.nodeValue, 'Run');
-assert.equal(pillArtifactText.nodeValue, '实施计划');
+assert.equal(pillArtifactText.nodeValue, 'Implementation Plan');
+assert.equal(pillWalkthroughText.nodeValue, 'Walkthrough');
+assert.equal(pillLearningProposalText.nodeValue, 'Learning Proposal');
 assert.equal(pillTaskLogText.nodeValue, '任务日志');
 
 assert.equal(trustFolderText.nodeValue, 'C:\\Users\\demo\\docs\\tools');

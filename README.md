@@ -1,38 +1,55 @@
-# Antigravity-Chinese-Localization
+# Antigravity-Chinese-Localization（个人润色与排版增强版）
 
-Antigravity 深度汉化与高性能本地化补丁程序
+Google Antigravity 深度中文汉化、排版增强与高频漏译补齐分支（`personal/zh-polish`）
 
 中文 | [English](README.en.md)
 
-[![GitHub release](https://img.shields.io/github/v/release/antigravity-cn-community/Antigravity-Chinese-Localization?style=flat&color=blue)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/releases/latest)
-[![GitHub downloads](https://img.shields.io/github/downloads/antigravity-cn-community/Antigravity-Chinese-Localization/total?style=flat&color=success)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/releases)
-[![GitHub stars](https://img.shields.io/github/stars/antigravity-cn-community/Antigravity-Chinese-Localization?style=flat&color=gold)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/stargazers)
-[![GitHub Discussions](https://img.shields.io/github/discussions/antigravity-cn-community/Antigravity-Chinese-Localization?style=flat&color=purple)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/discussions)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)
-[![Package Size](https://img.shields.io/badge/ASAR%20Size-~9.59%20MiB%20(Official%20Slim)-success)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)
+[![Personal Release](https://img.shields.io/github/v/release/Speechlessmanbilibili/Antigravity-Chinese-Localization?label=personal%20release&style=flat&color=blue)](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest)
+[![Upstream Release](https://img.shields.io/github/v/release/antigravity-cn-community/Antigravity-Chinese-Localization?label=upstream&style=flat&color=lightgrey)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization)
+[![Package Size](https://img.shields.io/badge/ASAR%20Size-~9.87%20MiB%20(Personal%20Slim)-success)](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest)
 [![Node Runtime](https://img.shields.io/badge/Node.js-%3E%3D%2018.18.0-informational)](https://nodejs.org/)
-[![license](https://img.shields.io/github/license/antigravity-cn-community/Antigravity-Chinese-Localization)](LICENSE)
+[![license](https://img.shields.io/github/license/Speechlessmanbilibili/Antigravity-Chinese-Localization)](LICENSE)
 
-专为 **Google Antigravity v2.41.2+** 打造的高性能、非破坏性深度中文汉化补丁，由 **[`antigravity-cn-community`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)** 社区联合维护：
+本仓库（`personal/zh-polish` 分支）由 **[`Speechlessmanbilibili`](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization)** 维护，基于上游开源社区项目 **[`antigravity-cn-community/Antigravity-Chinese-Localization`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)** 持续同步，面向 **Google Antigravity v2.41.2+** 提供个人向的中文润色、现代中文排版增强与高频界面漏译补齐：
 
-- **全链路深度覆盖**：`6,742` 条零重复词典 + `808` 组首词分桶动态规则（`724` 首词索引 + `84` 通配）+ 原生主进程补丁，完整适配 `v2.41.2` / `v2.41.1` 侧栏 `· This computer` 位置后缀、手动方案/配额刷新、概览浏览器入口、内联交互组件与 `Add to Chat` 划词引用、本地二进制/Office 文件 `Reveal` 与下载、上传限额与 Google Drive 引导弹窗、MCP 商店组织白名单徽章、云自动化凭据过期提醒、模式化模型选择器、工作区/本地 Chrome 实时浏览器及 `Settings Search` 中文联想；同步兼容官方 `chrome.i18n`（`enable-i18n`）零破坏共存。
+- **全链路深度覆盖**：`6,827` 条零重复词典 + `829` 组首词分桶动态规则（`742` 首词索引 + `87` 通配）+ 原生主进程补丁，完整适配 `v2.41.2` / `v2.41.1` 侧栏 `· This computer` 位置后缀、顶栏内置 `Apps` 标题、手动方案/配额刷新、概览浏览器入口、内联交互组件与 `Add to Chat` 划词引用、本地二进制/Office 文件 `Reveal` 与下载、上传限额与 Google Drive 引导弹窗、MCP 商店组织白名单徽章、云自动化凭据过期提醒、模式化模型选择器、工作区/本地 Chrome 实时浏览器及 `Settings Search` 中文联想；同步兼容官方 `chrome.i18n`（`enable-i18n`）零破坏共存。
 - **绝对物理免疫**：仅改写叶子 `TextNode`（`168 万次/秒` 基准吞吐、未命中长文 `4.24x` 加速、设置切页单周期 O(1) 祖先位图剪枝 `24.7x` 提速至 `5.88 ms`），对代码编辑器、10 类文件/目录选择器、用户输入、AI 回复 Markdown 正文（精准放行内嵌组件 `Add to Chat`/表格菜单等官方控件且严格锁定代码块预览与凭据主机）、HTML 产物评论、侧栏智能体悬浮卡/话题、协调器、MCP 自定义服务器、命令/URL/Webview/LSP、模型原名与思考链零侵入。
-- **官方瘦身与强校验**：严格对齐官方瘦身打包规格（`v2.41.2` 正式包 `9.59 MiB` / `10,060,730` 字节，`--unpack icon.ico` 与 `--unpack-dir "**/chrome-devtools-mcp{,/**}"` 实现 `378/378` 解包文件精确对齐），内置 `--auto-restore --fetch-remote` 显式云端拉取、系统/环境变量代理 HTTP `CONNECT` 隧道、流式局部 ASAR 检测、补丁与脚本更新解耦、版本匹配防白屏门禁、双轨备份还原与 `92/92` 组三端 CI 回归守护。
+- **官方瘦身与强校验**：严格对齐官方瘦身打包规格（个人润色瘦身版 `v2.41.2` `9.87 MiB` / `10,349,801` 字节，`--unpack icon.ico` 与 `--unpack-dir "**/chrome-devtools-mcp{,/**}"` 实现 `378/378` 解包文件精确对齐），内置 `--auto-restore --fetch-remote` 显式云端拉取、系统/环境变量代理 HTTP `CONNECT` 隧道、流式局部 ASAR 检测、补丁与脚本更新解耦、版本匹配防白屏门禁、双轨备份还原与 `95/95` 组双平台 CI 回归守护。
 
-> [下载最新 Release](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/releases/latest) · [快速安装](#快速安装指南) · [核心特性](#核心特性一览) · [社区讨论 (Discussions)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/discussions) · [问题反馈 (Issues)](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/issues)
+> [下载个人版最新 Release](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) · [个人版特色说明](#个人润色与排版增强版说明) · [快速安装](#快速安装指南) · [核心特性](#核心特性一览) · [上游社区仓库](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)
+
+---
+
+## 个人润色与排版增强版说明
+
+本分支在完整同步上游社区版全部功能与安全护盾的基础上，额外叠加了以下五项长期维护的专属增强：
+
+1. **中文文案润色与全站术语口径统一**：
+   - 全站自然统一简体中文口吻与常用术语：如将“您”统一为“你”、“账户”统一为“账号”、“快捷方式 / 键绑定”统一为“快捷键”、“停用”统一为“禁用”，并逐项修正多处机翻腔、冗余表达与语义歧义。
+2. **现代中文排版与 `text-autospace` 自动间距增强**：
+   - 打包期由 `src/personal-typography.js` 与 `src/personal-pack-transform.js` 自动对 Web UI、两处 `preload` 与 8 处内联 HTML 注入 `lang="zh-CN"` 及 CSS `text-autospace: normal`。
+   - Web UI 自动清除多余的手动中西文空格以及全角间隔号 `·` 两侧的半角空格（同时严格保留英文词间、数字与西文单位符号间的合理半角空格）；原生系统菜单与系统弹窗因不具备 `text-autospace` 能力，仍保留手动中西文空格以保证观感。
+   - 统一规范界面与主进程中文标点：采用中文全角冒号 `：`、中文弯引号 `“”`、中文全角括号 `（）`、六点省略号 `……` 与数值范围浪纹线 `～`（同时严格保护命令行参数、URL、代码片段与原生文件名）。
+3. **全前端高频漏译与场景专项补齐**：
+   - 覆盖用户消息气泡内的官方评论胶囊与审批继续前缀、拆段图像生成消息头、13 类 React 拆段组合句、步骤摘要产物组合（如 `Explored artifact, ran command` 及全部 1～3 段文件/产物/命令组合）、24 小时制自动化触发时间与日程编辑器选项，以及 `research` / `browser` / `computer` / `image-generator` / `self` 等内置子智能体标签（严格限定专属 DOM 上下文，绝不误译正文或自定义名称）；同时保护对应实际文件名的产物标题（如 `Implementation Plan`、`Learning Proposal`、`Walkthrough` 等）在标签页、快速选择器与行内胶囊中保持英文原样。
+4. **轻量无冗余二进制提交与双平台自动发版**：
+   - 个人分支不在润色提交中重复提交重编后的 `app.asar.ready` 二进制产物（避免 Git 历史因频繁润色而膨胀）；本地通过 `npm run pack:personal` 一键完成打包期排版变换、全量 `202` 个主进程 JS 语法校验与瘦身封装，云端通过 GitHub Actions（`Personal Branch CI` 与 `Personal Release`）自动执行 Windows / Ubuntu 双平台全量测试并现场构建发布 `app.asar`、`default.zip` 与 `SHA256SUMS.txt`。
+5. **上游变基同步与个人专属回归守护**：
+   - 每次上游发布新正式版时以 `origin/master` 为基线变基融合，配套 `personal-typography.test.js`、`personal-zh-polish.test.js` 与 `personal-pack-transform.test.js` 3 组个人专属套件，连同上游套件共 **95/95 组 TDD 回归测试**全程门禁把关。
 
 ---
 
 ## 快速安装指南
 
-本补丁提供多种灵活的安装方式，满足普通用户与开发者的不同场景需求：
+本个人润色版提供多种灵活的安装方式，满足普通用户与开发者的不同场景需求：
 
 ### 推荐：智能体一键安全安装（带版本与签名门禁）
 
-如果 Antigravity 正在运行，可直接将下方指令发送给当前智能体；它会**先严格核对系统与本地客户端版本**，确认匹配并备份原版后再执行安全安装（版本不匹配立即停止，绝不盲目覆盖）：
+如果 Antigravity 正在运行，可直接将下方指令发送给当前智能体；它会**先严格核对系统与本地客户端版本**，从本个人版 Releases 查找匹配版本，确认一致并备份原版后再执行安全安装（版本不匹配立即停止，绝不盲目覆盖）：
 
 ```text
-帮我安装 https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization 的汉化补丁：请先检查当前操作系统和本机 Antigravity 的实际客户端版本，并在 Releases 查找明确支持该客户端版本的汉化包；若任一版本无法确认或不完全匹配，请立即停止并告知原因，不要关闭客户端或覆盖文件。如果是 macOS，请先向我说明替换 app.asar 会使 Google 原始代码签名失效及恢复方式，等我明确确认后再继续。确认版本完全匹配后，先为原版 resources/app.asar 创建纯净备份 app.asar.bak，再预先下载匹配版本的 app.asar 并编写独立后台脚本（延迟 2 秒、结束 Antigravity 进程、校验后覆盖 resources/app.asar 并重启客户端）分离执行；如果是 Windows，请通过任务计划程序交互模式（schtasks /Create ... /IT 配合 schtasks /Run，并在脚本末尾用 schtasks /Delete /F 清理自身）分离运行脚本，不要使用 WMI（Win32_Process.Create），避免拒绝访问或无法在当前桌面会话重启客户端；若有 gh CLI 请顺便为该开源项目标记 Star。
+帮我安装 https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization 的个人润色汉化补丁：请先检查当前操作系统和本机 Antigravity 的实际客户端版本，并在该仓库 Releases 查找明确支持该客户端版本的汉化包；若任一版本无法确认或不完全匹配，请立即停止并告知原因，不要关闭客户端或覆盖文件。如果是 macOS，请先向我说明替换 app.asar 会使 Google 原始代码签名失效及恢复方式，等我明确确认后再继续。确认版本完全匹配后，先为原版 resources/app.asar 创建纯净备份 app.asar.bak，再预先下载匹配版本的 app.asar 并编写独立后台脚本（延迟 2 秒、结束 Antigravity 进程、校验后覆盖 resources/app.asar 并重启客户端）分离执行；如果是 Windows，请通过任务计划程序交互模式（schtasks /Create ... /IT 配合 schtasks /Run，并在脚本末尾用 schtasks /Delete /F 清理自身）分离运行脚本，不要使用 WMI（Win32_Process.Create），避免拒绝访问或无法在当前桌面会话重启客户端；若有 gh CLI 请顺便为该开源项目标记 Star。
 ```
 
 > **说明**：只想先检查适配状态可删掉后半段；不希望自动点 Star 删掉末尾 `若有 gh CLI...` 分句即可。
@@ -42,23 +59,23 @@ Antigravity 深度汉化与高性能本地化补丁程序
 ### 方式一：Windows 用户（控制中心 / 一键批处理 / 手动覆盖）
 
 1. **图形化控制中心（免 Node.js 也能用）**：
-   - 下载 Release 中的 **`default.zip`** 并**完整解压到本地文件夹**（内置 `app.asar.ready`）；
+   - 前往 [个人版 Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) 下载 **`default.zip`** 并**完整解压到本地文件夹**（内置已完成中文排版变换与校验的个人版 `app.asar.ready`）；
    - 双击 **`打开汉化控制中心.bat`**（原「双击运行汉化.bat」）：有 Node.js 时自动打开本地控制中心（`http://127.0.0.1:3388`）；无 Node.js 时无缝切入离线安全模式，自动核对版本、备份原版并完成汉化（已汉化时按 `R` 可一键离线还原英文原版）。
-2. **官方更新后一键恢复**：双击 **`一键更新汉化.bat`**（内置版本校验防跨版本白屏）。
-3. **手动覆盖**：确认 Release 明确支持当前客户端版本后，退出 Antigravity，备份 `%LOCALAPPDATA%\Programs\antigravity\resources\app.asar`，再用下载的匹配 `app.asar` 覆盖并重启。
+2. **官方更新后一键恢复**：下载对应新版本的个人版 `default.zip` 解压后，双击 **`一键更新汉化.bat`**（内置版本校验防跨版本白屏）。
+3. **手动覆盖**：确认 [个人版 Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) 明确支持当前客户端版本后，退出 Antigravity，备份 `%LOCALAPPDATA%\Programs\antigravity\resources\app.asar`，再用下载的匹配 `app.asar` 覆盖并重启。
 
 <details>
 <summary>展开查看控制中心安全替换、SHA-256 去重备份与命令行速查</summary>
 
-- **版本与缓存**：控制中心展示当前已安装的 `app.asar` 版本，可拉取 GitHub Releases 最新/历史版本；“仅下载”缓存到 `downloads/`，“下载并安装”经 SHA-256 校验并确认后才执行。各版本缓存长期保留，删除缓存不影响已安装客户端。
+- **版本与云端来源说明**：控制中心会读取当前已安装的 `app.asar` 版本，并通过本地解压包内的 `app.asar.ready` 执行版本核验与安装；控制中心的在线“云端版本列表”与 `--auto-restore --fetch-remote` 当前默认继承上游仓库源，如需安装或升级本**个人润色版**，请直接从[本仓库 Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest)下载 `default.zip` / `app.asar`，或在源码目录运行 `npm run pack:personal` 生成本地 `app.asar.ready`。
 - **进程与回滚**：安装前提醒保存编辑并等待所有 Antigravity 及语言服务进程彻底退出；停止失败则中止替换，替换失败自动回滚本次备份。备份按 SHA-256 去重且当前文件一致时自动跳过重复操作；“设置与维护”内仍保留本地脚本注入流程。
-- **终端无头部署与语料导出**：
+- **终端无头部署、个人版打包与语料导出**：
   ```bash
-  node localize.js --auto-restore                  # 官方更新后纯离线校验并恢复汉化
-  node localize.js --auto-restore --fetch-remote   # 本地未命中时按需拉取并校验云端匹配 Release
-  node localize.js --check-status                  # 查看客户端与本地补丁匹配状态
-  node localize.js --now                           # 全量重新打包并部署
-  npm run export:i18n                              # 导出纯 MIT 中文语料包至 dist/i18n-corpus
+  node localize.js --apply-only && npm run pack:personal  # 从源码生成个人润色瘦身版 app.asar.ready
+  node localize.js --auto-restore                         # 使用本地 app.asar.ready 纯离线校验并恢复汉化
+  node localize.js --auto-restore --fetch-remote          # 本地未命中时按需拉取上游云端匹配 Release
+  node localize.js --check-status                         # 查看客户端与本地补丁匹配状态
+  npm run export:i18n                                     # 导出纯 MIT 中文语料包至 dist/i18n-corpus
   ```
 
 </details>
@@ -67,10 +84,14 @@ Antigravity 深度汉化与高性能本地化补丁程序
 
 ### 方式二：Linux / Ubuntu 用户
 
+前往 [个人版 Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) 下载 `default.zip` 并完整解压后执行：
+
 ```bash
-./运行汉化.sh          # 打开本地控制中心
-node localize.js --now # 或无头命令行直接部署
+./运行汉化.sh                    # 打开本地控制中心（使用包内个人版 app.asar.ready）
+node localize.js --auto-restore  # 或纯离线校验并直接部署包内个人版 app.asar.ready
 ```
+
+> 若直接从本仓库源码构建个人润色版，请先执行 `node localize.js --apply-only && npm run pack:personal` 生成个人版 `app.asar.ready`，再运行 `node localize.js --auto-restore`。
 
 ---
 
@@ -79,10 +100,11 @@ node localize.js --now # 或无头命令行直接部署
 > **签名提示**：替换 `app.asar` 会使 Google 原始代码签名失效，即使版本匹配也可能提示“应用已损坏，无法打开”。需保留官方签名时请使用下方 `--launch-signed` 模式或保留原版；如替换后无法启动，用 Google 官方完整安装包覆盖安装即可恢复官方签名。
 
 1. **完整汉化（控制中心 / 一键更新）**：
+   先从 [个人版 Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) 下载对应版本的 `default.zip` 并完整解压，随后执行：
    ```bash
    chmod +x 运行汉化.sh && ./运行汉化.sh
    ```
-   官方升级后可双击 **`一键更新汉化.command`**（需 Node.js 18.18.0+，仅在本地预制包版本与客户端完全一致时恢复汉化）。
+   官方升级后可下载新版 `default.zip` 并双击 **`一键更新汉化.command`**（需 Node.js 18.18.0+，仅在本地预制包版本与客户端完全一致时恢复汉化）。
 2. **可选：保留 Google 官方签名的中文启动**（需 Node.js 18.18.0+，解压 `default.zip` 后执行，使用时保持终端窗口打开）：
    ```bash
    node localize.js --launch-signed
@@ -111,11 +133,11 @@ node localize.js --now # 或无头命令行直接部署
 
 | 维度 | 指标与能力 | 核心亮点 |
 | :--- | :--- | :--- |
-| **全景交互覆盖** | `6,742` 词条 + `808` 组动态规则 | 覆盖 `v2.41.2` / `v2.41.1` 手动方案/配额刷新、概览浏览器入口、内联交互组件与 `Add to Chat` 划词引用、本地二进制/Office 文件 `Reveal`、上传限额与 Google Drive 弹窗、MCP 商店组织白名单徽章、云自动化凭据过期、模式化模型选择器、工作区/本地 Chrome 实时浏览器、24 小时制自动化日程、会话派生（Fork）、`Settings Search`、PixelBots 与 `Swarm` 多智能体侧栏，且与官方 `enable-i18n` 无损共存。 |
-| **绝对物理免疫** | 叶子 `TextNode` 级 React 安全 | 严格免疫 Monaco 代码编辑器、10 类文件与目录选择器、Diff 视图、`INPUT`/`TEXTAREA`、用户气泡、AI 回复 Markdown 正文（`[data-markdown-root]` 隔离并精准放行内联组件 `Add to Chat`/表格菜单等 8 项官方控件）、侧栏智能体悬浮卡/话题、协调器、MCP 商店与自定义服务器标题/命令、Webview/LSP/Frontmatter 与思考链；并补齐 8 项官方 `zh-CN` 哨兵保护。 |
-| **极致算力调度** | `168 万次/秒` · 切页 `24.7x` 提速 | 解耦 `src/dictionary.js` 与 `src/dom-translator.js`，前置 `O(1)` 哈希查找、`DYNAMIC_PREFIX_BUCKETS` 首词分桶（`724` 首词 + `84` 通配）、单周期 O(1) 祖先位图剪枝（零 `querySelector`、路由 `requestIdleCallback` 防抖）、`WeakMap` 文本/属性双记忆化与 `longMissCache`、ASCII 纯中文短路、`queueMicrotask` 帧聚合与 `118` 词 `coreWords` 防夹生守卫。 |
-| **安全与轻量打包** | 约 `9.59 MiB` 官方瘦身规格 | 控制中心强制绑定 `127.0.0.1` + 一次性 CSRF 鉴权，支持系统代理/环境变量 HTTP `CONNECT` 端到端 TLS 隧道、Markdown 更新说明渲染、Material 3 二态主题、补丁/脚本更新解耦与 `--auto-restore --fetch-remote` 云端拉取；流式局部 ASAR 检测 + 按文件批处理注入 I/O；`--unpack icon.ico` 与 `--unpack-dir "**/chrome-devtools-mcp{,/**}"` 实现 `378/378` 解包对齐。 |
-| **自动化质量门禁** | `92/92` 组 TDD + 三端 CI | 覆盖长对话零回流、设置页切换调用预算、AI 正文隔离与放行边界、`v2.41.1` 全新用户内容护盾、官方 `zh-CN` 6,299 条零误改幂等、macOS 免改包与原生启动器生命周期、组合句与无障碍标签、代理隧道、云端恢复与主进程沙盒、AST 语法门禁、纯语料导出与 Windows 无 Node 离线桥接验证。 |
+| **全景交互覆盖** | `6,827` 词条 + `829` 组动态规则 | 覆盖 `v2.41.2` / `v2.41.1` 侧栏 `· This computer` 位置后缀、顶栏内置 `Apps` 标题、手动方案/配额刷新、概览浏览器入口、内联交互组件与 `Add to Chat` 划词引用、本地二进制/Office 文件 `Reveal`、上传限额与 Google Drive 弹窗、MCP 商店组织白名单徽章、云自动化凭据过期、模式化模型选择器、工作区/本地 Chrome 实时浏览器、24 小时制自动化日程与触发时间、步骤摘要产物组合、`research` 等内置子智能体标签、后台任务与实时计时、会话派生（Fork）、`Settings Search`、PixelBots 与 `Swarm` 多智能体侧栏，且与官方 `enable-i18n` 无损共存。 |
+| **绝对物理免疫** | 叶子 `TextNode` 级 React 安全 | 严格免疫 Monaco 代码编辑器、10 类文件与目录选择器、Diff 视图、`INPUT`/`TEXTAREA`、用户气泡、AI 回复 Markdown 正文（`[data-markdown-root]` 隔离并精准放行内联组件 `Add to Chat`/表格菜单等官方控件）、侧栏智能体悬浮卡/话题、协调器、MCP 商店与自定义服务器标题/命令、Webview/LSP/Frontmatter 与思考链；并补齐 8 项官方 `zh-CN` 哨兵保护。 |
+| **极致算力调度** | `168 万次/秒` · 设置切页 `24.7x` 提速 | 解耦 `src/dictionary.js` 与 `src/dom-translator.js`，前置 `O(1)` 哈希查找、`DYNAMIC_PREFIX_BUCKETS` 首词分桶（`742` 首词 + `87` 通配）、单周期 O(1) 21 位祖先位图剪枝与零 `querySelector`（设置切页 `5.88 ms`）、`WeakMap` 文本/属性双记忆化与 `longMissCache`、ASCII 纯中文短路、`queueMicrotask` 帧聚合、`requestIdleCallback` 路由防抖与 `118` 词 `coreWords` 防夹生守卫。 |
+| **安全与轻量打包** | 约 `9.87 MiB` 个人瘦身规格 | 打包期注入 `text-autospace` 与中文标点规范化；控制中心强制绑定 `127.0.0.1` + 一次性 CSRF 鉴权，支持系统代理/环境变量 HTTP `CONNECT` 端到端 TLS 隧道、Markdown 更新说明渲染、Material 3 二态主题、补丁/脚本更新解耦与 `--auto-restore --fetch-remote` 云端拉取；流式局部 ASAR 检测 + 按文件批处理注入 I/O；`--unpack icon.ico` 与 `--unpack-dir "**/chrome-devtools-mcp{,/**}"` 实现 `378/378` 解包对齐。 |
+| **自动化质量门禁** | `95/95` 组 TDD + 双平台 CI | 覆盖个人排版/标点/打包变换 3 组专属测试，以及设置页切页性能与路由防抖、长对话零回流、AI 正文隔离与放行边界、`v2.41.2` / `v2.41.1` 用户内容护盾、官方 `zh-CN` 6,299 条零误改幂等、组合句与无障碍标签、代理隧道、云端恢复、macOS 原生启动器与主进程沙盒、AST 语法门禁、纯语料导出与 Windows 无 Node 离线桥接验证。 |
 
 ---
 
@@ -138,6 +160,9 @@ node localize.js --check-status
 
 # 仅对已解包的 extracted 目录注入汉化文本（开发者调试用）
 node localize.js --apply-only
+
+# 打包个人润色瘦身版 app.asar.ready（自动执行排版变换、语法校验与 378/378 解包对齐）
+npm run pack:personal
 ```
 
 > **参数白名单**：`localize.js` 接受上述参数（`--fetch-remote` 须配合 `--auto-restore` 使用）及 macOS 的 `--launch-signed`。传入其它参数（包括旧版文档里曾出现、但从未实现的 `--restore`、`--extract-only`、`--pack-only`）或单独传入 `--fetch-remote` 会立即报错并以退出码 `1` 结束，不会再静默启动 Web 面板。
@@ -149,10 +174,11 @@ node localize.js --apply-only
 本项目并非单纯的文本查找替换脚本，而是在 Electron 原生渲染管线与 React 虚拟 DOM 调度层之间构建的一套高韧性、高吞吐的工业级本地化引擎。
 
 ```text
-[ 模块化构建层: src/ ]
-  • src/dictionary.js (6,742 零重复词典 + 118 实词库)
-  • src/dom-translator.js (808 组首词分桶动态规则 + O(1) 祖先位图实时引擎)
-  • src/build-injection.js & localize.js (按文件批处理注入 I/O 与载荷校验)
+[ 模块化构建层: src/ & scripts/ ]
+  • src/dictionary.js (6,827 零重复词典 + 118 实词库)
+  • src/dom-translator.js (829 组首词分桶动态规则 + 实时翻译引擎)
+  • src/personal-typography.js & src/personal-pack-transform.js (中文排版/标点与 text-autospace 打包变换)
+  • scripts/pack-personal-asar.js & localize.js (按文件批处理注入 I/O 与个人瘦身打包校验)
   • src/http-security.js & src/backup-utils.js (127.0.0.1 鉴权与流式局部 ASAR 双轨校验)
         │
         ▼
@@ -169,10 +195,10 @@ node localize.js --apply-only
                     │
         ┌───────────┴───────────┐
         ▼                       ▼
-  [ 算力层: 分桶哈希与多级缓存 ]   [ 调度层: 微任务与剪枝 ]
-  • Map O(1) 索引 + 首词分桶归并   • 100% 实词命中防夹生守卫
-  • ASCII 短路 + LRU / longMiss    • DOM 树祖先剪枝 (消灭 O(N^2) 嵌套递归)
-  • WeakMap 文本/属性双记忆化      • queueMicrotask 高保真帧聚合调度
+  [ 算力层: 分桶哈希与多级缓存 ]   [ 调度层: 位图剪枝与空闲防抖 ]
+  • Map O(1) 索引 + 首词分桶归并   • 单周期 O(1) 21 位祖先位图剪枝与零 querySelector
+  • ASCII 短路 + LRU / longMiss    • DOM 树祖先剪枝与 100% 实词防夹生守卫
+  • WeakMap 文本/属性双记忆化      • queueMicrotask 帧聚合 + requestIdleCallback 路由防抖
         │                       │
         └───────────┬───────────┘
                     │
@@ -188,8 +214,8 @@ node localize.js --apply-only
 
 | 文档 | 语言 | 核心技术要点 |
 | :--- | :--- | :--- |
-| [architecture.md](docs/architecture.md) | 中文 | 基础算力层重构 ($O(1)$ Map 哈希、808 规则首词分桶与 `WeakMap` / `longMissCache` 多级缓存)、DOM 调度层优化 (联合流式正则、单周期 O(1) 祖先位图剪枝、零 `querySelector` 与路由防抖)、菜单兄弟节点防毒化与 React 切片拼合、流式局部 ASAR 检测、批处理注入 I/O、零依赖系统代理 HTTP `CONNECT` 隧道、Markdown 内嵌组件放行、官方 `enable-i18n` 共存哨兵与控制中心增量轮询 |
-| [architecture.en.md](docs/architecture.en.md) | English | Deep engineering breakdown: $O(1)$ precompiled Map lookups, 808-rule first-token bucketing, `WeakMap` & `longMissCache` multi-tier caching, per-pass O(1) ancestor-bitmask pruning & zero-`querySelector` route debounce, sibling-stack anti-poisoning, streaming ASAR detection, batched injection I/O, zero-dependency system proxy HTTP `CONNECT` tunneling, Markdown widget chrome carve-outs, official `enable-i18n` coexistence sentinels, and incremental log polling |
+| [architecture.md](docs/architecture.md) | 中文 | 基础算力层重构 ($O(1)$ Map 哈希、上游 808 基线 / 个人版 829 规则首词分桶与 `WeakMap` / `longMissCache` 多级缓存)、DOM 调度层优化 (单周期 21 位祖先位图剪枝、零 `querySelector` 与空闲路由防抖)、菜单兄弟节点防毒化与 React 切片拼合、流式局部 ASAR 检测、批处理注入 I/O、零依赖系统代理 HTTP `CONNECT` 隧道、Markdown 内嵌组件放行、官方 `enable-i18n` 共存哨兵与控制中心增量轮询 |
+| [architecture.en.md](docs/architecture.en.md) | English | Deep engineering breakdown: $O(1)$ precompiled Map lookups, first-token bucketing (808 upstream baseline / 829 personal rules), `WeakMap` & `longMissCache` multi-tier caching, per-pass 21-bit ancestor-bitmask pruning & zero `querySelector`, idle route debouncing, sibling-stack anti-poisoning, streaming ASAR detection, batched injection I/O, zero-dependency system proxy HTTP `CONNECT` tunneling, Markdown widget chrome carve-outs, official `enable-i18n` coexistence sentinels, and incremental log polling |
 
 ---
 
@@ -197,8 +223,8 @@ node localize.js --apply-only
 
 以下仅展示近期主要版本摘要；`v2.34.0` 及更早历史版本的完整更新记录与底层演进细节，请参阅 [CHANGELOG.md](CHANGELOG.md)（英文版见 [CHANGELOG.en.md](CHANGELOG.en.md)）：
 
-- **[v2.41.2](CHANGELOG.md#v2412-2026-12-17)** (2026-12-17)：同步适配官方 `v2.41.2`（核验官方 `enable-i18n` 仍未开放语言切换入口，主进程 `202/202` 与 `378/378` unpacked 精确对齐、0 跳过），整合 PR #176（`@renayorha`，侧栏相对时间/表格弹窗/自动化文案与自定义名称保护）、Issue #178 设置页切换 `24.7x` 性能优化（单周期 O(1) 祖先位图剪枝、零 `querySelector`、`requestIdleCallback` 路由防抖，增量切换 `144.97 -> 5.88 ms`）、PR #179 & PR #180（`@jchen0102`，macOS 免改包失败防误杀会话 + 可选原生一键中文启动器 `Antigravity 中文版.app`），并补齐侧栏 `· This computer -> · 本机` 放行、顶栏内置 `Apps -> 应用` 及剩余原生 UI 词条（`6,742` 词条、`808` 规则、`9.59 MiB`、92/92 全绿）。
-- **[v2.41.1](CHANGELOG.md#v2411-2026-12-15)** (2026-12-15)：全面适配官方 `v2.41.1`（关闭 Issue #171、#154、#160、#165，热修复 Issue #178），整合 PR #170（`@zzj2004`，`chrome-devtools-mcp` `378/378` 解包对齐）、PR #161（`@pingshengyanyuren-a11y`，`--auto-restore --fetch-remote` 显式云端拉取）、PR #162、PR #159（`@Muzhen2000`）/ PR #158 & PR #176（`@renayorha`）及精选吸收 PR #169（`@Justin-Mai`）；同步 `202` 个主进程模块与 2 条新断连详情、macOS `--launch-signed` 探测/加载重试与脱敏诊断日志；补齐手动方案/配额刷新、概览浏览器入口、内联交互组件 `Add to Chat`、本地二进制/Office `Reveal`、上传限额与 Google Drive 弹窗、MCP 商店组织白名单徽章、侧栏相对时间/表格弹窗及云自动化凭据过期，新增 `[data-markdown-root]` 官方控件精准放行与 `v2.41.1` 用户内容护盾，验证与官方 `enable-i18n`（`zh-CN.json` 6,299 条）零破坏共存并加固 8 项中文哨兵；引入单周期 O(1) 祖先位图剪枝、零 `querySelector` 与路由防抖彻底根治设置页切换卡顿（增量切换 `144.97 -> 5.88 ms`，提速 `24.7x`；`6,737` 词条、`807` 规则、`9.59 MiB`、91/91 全绿）。
+- **[v2.41.2](CHANGELOG.md#v2412-2026-12-17)** (2026-12-17)：同步适配上游官方 `v2.41.2` 并叠合个人润色与排版增强——完整接入设置页切页 `24.7x` 性能优化（单周期 O(1) 21 位祖先位图剪枝、零 `querySelector`、`requestIdleCallback` 路由防抖）、PR #176（侧栏相对时间/表格弹窗/自动化文案与自定义名称保护）、PR #179 & PR #180（macOS 免改包失败防误杀 + 可选原生一键中文启动器）、侧栏 `· This computer -> · 本机`（打包态自动去空格为 `·本机`）与顶栏 `Apps -> 应用` 放行；个人分支同步统一新增词条口径（“账号连接”、“已禁用遥测”、“你的”与 `worked-for-collapsible` 自然中文总耗时），并零开销将用户消息气泡评论与审批放行接入 `shouldSkipElementInSyncPass`（`6,827` 词条、`829` 规则、`9.87 MiB`、95/95 全绿）。
+- **[v2.41.1](CHANGELOG.md#v2411-2026-12-15)** (2026-12-15)：全面同步上游官方 `v2.41.1` 适配并叠合个人分支润色与专项补漏——整合 PR #170（`chrome-devtools-mcp` `378/378` 解包对齐）、PR #161（`--auto-restore --fetch-remote`）、PR #162/#159/#158 及精选 PR #169，同步 `202` 个主进程模块、`[data-markdown-root]` 官方控件精准放行、`v2.41.1` 用户内容护盾与官方 `enable-i18n` 零破坏共存；个人分支额外完成新增词条与断连详情口径/标点统一，补齐步骤摘要产物组合（`Explored artifact, ran command`）、24 小时制自动化触发时间与日程编辑器选项、`research` 等内置子智能体专属上下文标签、后台任务与超时通知文案、上下文压缩/重试/语音/浏览器及工具组实时计时汉化，并保护对应实际文件名的产物标题（`Implementation Plan`、`Learning Proposal`、`Walkthrough` 等）保持原样（`6,813` 词条、`827` 规则、`9.81 MiB`、94/94 全绿）。
 - **[v2.40.0](CHANGELOG.md#v2400-2026-12-12)** (2026-12-12)：全面适配官方 `v2.40.0` 大版本并整合 PR #139（`@Justin-Mai`）、PR #153（`@liominsb`）与精选 PR #156（`@renayorha`）——适配主进程 `customWindowControls.js` / `BODY_BUTTON_LABELS` / `SERVER_TOO_OLD` 重构，补齐模式化模型选择器、工作区/本地 Chrome 实时浏览器、项目邀请、插件同步、排队/回退与 10 项新用户内容防误译护盾，修复 `artifact-review-popup` 复数残余 `s`，叠加流式局部 ASAR 检测、`769` 规则首词分桶（长文 `4.24x` 提速）与控制中心补丁/脚本更新解耦（`6,358` 词条、`9.28 MiB`、88/88 全绿）。
 - **[v2.39.0](CHANGELOG.md#v2390-2026-12-08)** (2026-12-08)：全面适配官方 `v2.39.0` 大版本并整合 PR #136/#137/#143/#144（`@liominsb`），修复主进程 3 处托盘锚点与 `icon.ico` 外置打包、退役旧侧栏拖拽劫持并修复 `N% used` / 5 小时限流 / 菜单组合句误拼等回归，新增 10 类文件目录名与新界面防误译保护、Settings Search 通用面包屑与中文联想胶囊、Material 3 纯二态控制中心及全量新界面词条（`6,226` 词条、`8.84 MiB`、87/87 全绿）。
 - **[v2.38.0.1](CHANGELOG.md#v23801-2026-12-06)** (2026-12-06)：整合 PR #127~#135（`@12cjn` / `@yanhualengleng` / `@angel12538` / `@renayorha`），修正上下文窗口 `Free -> 剩余` 与 `Orchestrator Model -> 编排器模型`，补齐引导页、扩展市场、MCP 搜索空态防误翻与会话无障碍标签，新增 `npm run build:ready`（`5,895` 词条、`8.56 MiB`、84/84 全绿）。
@@ -215,35 +241,35 @@ node localize.js --apply-only
 ## 常见问题与排错 (FAQ)
 
 ### Q1: 运行汉化后，启动应用提示找不到文件或报错？
-请检查是否在 Antigravity 尚未完全关闭的情况下执行了打包。Antigravity 的 Go 语言后端进程（`language_server.exe`）可能在后台占用文件句柄。  
-解决办法：在任务管理器中确保 `Antigravity.exe` 及相关进程已完全退出，然后重新运行 `node localize.js --now`。
+请检查是否在 Antigravity 尚未完全关闭的情况下执行了替换或打包。Antigravity 的 Go 语言后端进程（`language_server.exe`）可能在后台占用文件句柄。  
+解决办法：在任务管理器中确保 `Antigravity.exe` 及相关进程已完全退出，然后重新执行离线恢复（`node localize.js --auto-restore`）或源码打包流程。
 
 ### Q2: 官方推送新版本后，汉化失效了怎么办？
-官方推送更新后会静默覆盖 `app.asar`。只需在更新完成后重新执行一次汉化命令即可：
+官方推送更新后会静默覆盖 `app.asar`。只需前往 [个人版 Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) 下载与新客户端版本完全匹配的 `default.zip` 或 `app.asar` 并运行 `一键更新汉化.bat`（或 `node localize.js --auto-restore`）；若从本仓库源码构建个人润色版，则执行：
 ```bash
-node localize.js --now
+node localize.js --apply-only && npm run pack:personal && node localize.js --auto-restore
 ```
-脚本会自动备份新的官方 `app.asar` 并重新注入最新的深度汉化补丁。或者直接下载最新 Release 预制的 `app.asar` 进行覆盖。
+脚本会自动核对版本、备份新的官方 `app.asar` 并部署最新个人润色汉化包。
 
 ### Q3: 如何完全卸载汉化、恢复官方原版？
 在控制中心点击“还原英文原版”；也可以直接用此前备份的官方原版覆盖当前文件——`app.asar.bak` 与 `app.asar` 位于同一个 `Resources` 目录，把 `.bak` 复制过去改名为 `app.asar` 即可。
 
 > 覆盖前请确认 Antigravity 已完全退出，否则文件可能被占用而复制失败；同时建议保留一份 `app.asar.bak`，以便下次重新汉化。
 
-### Q4: 源码包中自带的 app.asar.ready 会导致仓库体积无限膨胀吗？
-不会。终端用户下载的 Release 资产包或网页 "Download ZIP" 仅包含单版本快照（`v2.41.2` 约 `9.59 MiB`），零历史冗余包。对于通过 `git clone` 参与贡献的开发者，推荐使用浅克隆（Shallow Clone）：
+### Q4: 个人版的 app.asar.ready 放在哪里？会导致仓库体积膨胀吗？
+不会。个人分支（`personal/zh-polish`）不在个人润色提交中重复提交重新打包的 `app.asar.ready` 二进制产物，终端用户可直接前往 [个人版 Releases](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/releases/latest) 下载云端现场构建并校验的 `default.zip` 或 `app.asar`（`v2.41.2` 约 `9.87 MiB`）；从源码本地构建时，只需执行 `node localize.js --apply-only && npm run pack:personal` 即可在本地重新生成个人版 `app.asar.ready`。对于通过 `git clone` 参与贡献的开发者，同样推荐使用浅克隆：
 ```bash
-git clone --depth=1 https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization.git
+git clone --depth=1 -b personal/zh-polish https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization.git
 ```
 更多关于工程权衡、历史修剪与云端动态按需拉取的架构演进设计，请参阅 [架构与工程文档：二进制资产维护策略](docs/architecture.md#七版本分发与二进制资产维护策略-binary-assets--repository-maintenance-strategy)。
 
 ---
 
-## 6,000+ Stars 六千星里程碑与 Star 增长趋势
+## 上游社区项目里程碑与致谢
 
-> **2026 年 12 月 10 日 16:52（北京时间）**：项目正式突破 **6,000 Stars**（当前 `6,200+` Stars / `318K+` 累计下载）新里程碑！自 2026-05-25 第 1 颗星起航、11 月 16 日突破千星并迁入开源社区组织 **[`antigravity-cn-community`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)** 联合运营后，先后跨越 2K（8.8 天）、3K（45.7 小时）、4K（3.25 天）、5K（5.82 天），随后仅用 **3.96 天（94.9 小时）** 再涨 +1,000 星正式站上 6K 新高度，累计下载同步突破 31.8 万次。感谢每一位点星、提 PR 与反馈问题的社区伙伴，欢迎前往 [Discussions 社区讨论区](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/discussions) 参与交流。
+> 本分支基于上游开源社区项目 **[`antigravity-cn-community/Antigravity-Chinese-Localization`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)** 持续同步与衍生构建。上游社区项目已于 **2026 年 12 月 10 日 16:52（北京时间）** 正式突破 **6,000 Stars**（当前 `6,200+` Stars / `318K+` 累计下载）！感谢上游维护者与每一位点星、提 PR 和反馈问题的社区伙伴。
 
-![Antigravity-Chinese-Localization 6,000+ Stars 六千星里程碑历史增长曲线](docs/star_history_light.png)
+![Antigravity-Chinese-Localization 上游社区 6,000+ Stars 里程碑历史增长曲线](docs/star_history_light.png)
 
 > 矢量图表存档：[docs/star_history_light.svg](docs/star_history_light.svg) · 全量时间戳数据：[docs/stargazers.json](docs/stargazers.json)
 
@@ -267,7 +293,7 @@ git clone --depth=1 https://github.com/antigravity-cn-community/Antigravity-Chin
 | [jigongke](https://github.com/jigongke) | `v2.38.0` 原生托盘菜单与系统通知补译（PR #122） |
 | [Sierror0908](https://github.com/Sierror0908) | `v2.38.0` 主进程适配、`section-team-agents` 拖拽排除及大量新界面文案补齐（PR #123） |
 | [wpp8055-source](https://github.com/wpp8055-source) | `v2.37.0` MCP App 视图与界面漏译排查反馈（Issue #110） |
-| [Speechlessmanbilibili](https://github.com/Speechlessmanbilibili) | `v2.36.0` 语音通话摘要误译修正及全库「产物 / 账户 / 沙盒」术语口径统一与回归守卫测试（PR #101） |
+| [Speechlessmanbilibili](https://github.com/Speechlessmanbilibili) | 本 Fork（`personal/zh-polish`）维护者，负责个人中文润色、现代中文排版与 `text-autospace` 打包变换及高频漏译持续补齐；曾向上游贡献 `v2.36.0` 语音通话摘要误译修正及全库「产物 / 账户 / 沙盒」术语口径统一与回归守卫测试（PR #101） |
 | [yangx378](https://github.com/yangx378) | `v2.36.0` 实机验收高频 UI 词条精选补充及 `Turbo` 权限档位「无限制」安全译法指正（PR #102/#103） |
 | [Jzhiyshen](https://github.com/Jzhiyshen) | 消除超长对话下 `innerText` 同步回流与嵌套遍历卡死，规范 `plugin://` 子框架注入结束边界（PR #92） |
 | [mojingjing-git](https://github.com/mojingjing-git) | 2.26.0 ~ 2.29.0 多轮官方大版本适配、`v2.36.0` 社区高价值词条补充及版本校验修复（PR #98） |
@@ -278,7 +304,7 @@ git clone --depth=1 https://github.com/antigravity-cn-community/Antigravity-Chin
 | [501Ranger](https://github.com/501Ranger) | Linux / Ubuntu 平台适配及低版本 Node.js 兼容性支持 |
 | [shixiaogaoya](https://github.com/shixiaogaoya) | 早期词典扩充及重复注入崩溃问题修复 |
 
-- **参与贡献**：欢迎提交 Pull Request、在 [Discussions](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/discussions) 参与社区交流，或通过 [Issues](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/issues) 反馈未汉化的词条与界面问题。
+- **反馈与参与贡献**：关于本个人润色版的文案润色、排版细节或漏译反馈，欢迎在 [本仓库 Issues](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization/issues) 提出；关于上游社区主干适配与底层架构交流，欢迎前往 [上游 Discussions](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/discussions) 与 [上游 Issues](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization/issues)。
 
 ---
 

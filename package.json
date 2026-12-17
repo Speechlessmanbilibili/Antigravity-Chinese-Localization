@@ -15,6 +15,7 @@
     "restore": "node localize.js --auto-restore",
     "status": "node localize.js --check-status",
     "build:ready": "node scripts/build-ready.js",
+    "pack:personal": "node scripts/pack-personal-asar.js",
     "export:i18n": "node scripts/export-i18n-corpus.js",
     "test": "node tests/run-all-tests.js"
   }

@@ -18,7 +18,11 @@
 ### 3. macOS 免改包防误杀与可选原生一键中文启动器（PR #179 & PR #180 `@jchen0102`）
 - **汉化失败保留官方运行中会话（PR #179）**：重构 `src/macos-launch.js` 四态生命周期，当 `--launch-signed` 发生超时、注入异常或管道断连且官方进程仍存活时，不再发送 `SIGTERM`/`SIGKILL` 强杀用户会话，改为清晰提示以英文继续运行并彻底清理管道、监听器和定时器资源（同步修复 `child.once('error')` 与 `connectPipe.close()` 监听器残留）。
 - **可选 macOS 原生一键中文启动器 `Antigravity 中文版.app`（PR #180）**：新增零侵入可选目录 `macos-launcher/`（`./macos-launcher/build.sh --install` 构建），直接复用主仓 `src/` 词典与匿名管道引擎（零 TCP 端口、双校验 Google `EQHXZ8M8AV` `codesign` 与 `spctl`、`getpgid`/`ESRCH` 存活核验与 `terminate()` 优雅切换），不影响 Windows/Linux 与 `default.zip` 发版流程；新增 `tests/macos-native-launcher.test.js`。
-- **全量打包与验收**：词典更新至 **`6,742` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`808` 组（`724` 首词索引 + `84` 通配）**，官方 `zh-CN.json` 6,299 条中文 **0 误改**，瘦身规格 `app.asar.ready` 体积 **`10,060,730` 字节（`9.59 MiB`）**（`202/202` `dist/*.js` + `378/378` unpacked 对齐），全工程 **92/92 组 TDD 测试套件 100% ALL GREEN**。
+- **全量打包与验收**：基于上游 `v2.41.2` 叠合个人润色、排版增强与专项补漏后，词典更新至 **`6,827` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`829` 组（`742` 首词索引 + `87` 通配）**，官方 `zh-CN.json` 6,299 条中文 **0 误改**，个人瘦身版 `app.asar.ready` 体积 **`10,349,801` 字节（`9.87 MiB`）**（`202/202` `dist/*.js` + `378/378` unpacked 对齐），全工程 **95/95 组 TDD 测试套件 100% ALL GREEN**。
+
+### 4. 个人润色与排版增强融合（`personal/zh-polish`）
+- **新增词条口径与打包态排版对齐**：将上游 `v2.41.2` / PR #176 新增的自动化缺项 `account connection` 统一为“账号连接”，企业遥测说明统一为“已禁用遥测 / 你的提示词”，`worked-for-collapsible` 接入 `formatActionDurationCn`（秒级组合自然输出“总耗时 2 分 47 秒” / 打包态“总耗时2分47秒”），并为 `computer-live-final-open-app` 的 `title` 属性与侧栏 `project-header-machine`（`· This computer` -> 打包态无空格 `·本机`）同步套用打包期紧贴排版。
+- **零开销保留设置页 24.7x 提速与个人气泡放行**：将用户消息气泡内的官方评论胶囊（`Commented on:` / `1 Comment`）、审批继续前缀（`Proceeded with`）及媒体占位放行按 `ctx.protectedAnchor` 条件接入 `shouldSkipElementInSyncPass`，在完整保留上游 O(1) 祖先位图剪枝提速的同时守护全部个人专项补漏（步骤摘要产物组合、24 小时制自动化触发时间、`research` 等内置子智能体标签、后台任务与超时通知、上下文压缩/重试/浏览器/语音与工具组实时计时及文件名产物标题原样保留）。
 
 ---
 
