@@ -7543,6 +7543,9 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     return null;
   }
 
+  // 个人特化：严格匹配紧凑时长格式（如 42s / 1m 42s / 1m 05s / 1h 2m 3s / <1m），避免误改非时长文本与单位交叉拼错
+  const ACTION_DURATION_RE = /^(?:<[ \t]*1[ \t]*(?:s(?:ec(?:ond)?s?)?|m(?:in(?:ute)?s?)?)|\d+[ \t]*[dhms](?:[ \t]+\d+[ \t]*[hms]){0,3})$/i;
+
   // 个人特化：动作耗时自然中文格式化（Worked for 2m 47s -> 2 分 47 秒）
   function formatActionDurationCn(rawDur) {
     const s = String(rawDur || '').trim();
@@ -8909,7 +8912,10 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       let _rx;
       // ===== 侧边栏、分支、浏览器与 Hooks 动态短语 =====
           if ((_rx = /^Compacting\s*·\s*(.+)$/i.exec(trimmed))) {
-            const fixed = ((_m, dur) => '正在压缩上下文 · ' + dur).apply(null, _rx);
+            const fixed = ((_m, dur) => {
+              const cleanDur = dur.trim();
+              return '正在压缩上下文 · ' + (ACTION_DURATION_RE.test(cleanDur) ? formatActionDurationCn(cleanDur) : cleanDur);
+            }).apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
@@ -8918,7 +8924,7 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
       let _rx;
       if ((_rx = /^Model unavailable,\s*retrying(?:\s+in\s+(\d+s))?(?:\s*\(attempt\s+(\d+)\/(\d+)\))?$/i.exec(trimmed))) {
             const fixed = ((_m, waitSec, cur, max) => {
-                const base = waitSec ? ('模型暂不可用，将在 ' + waitSec + ' 后重试') : '模型暂不可用，正在重试';
+                const base = waitSec ? ('模型暂不可用，将在 ' + formatDurationCn(waitSec) + '后重试') : '模型暂不可用，正在重试';
                 return (cur && max) ? (base + '（第 ' + cur + '/' + max + ' 次尝试）') : base;
               }).apply(null, _rx);
             cacheSet(trimmed, fixed);
@@ -8939,7 +8945,8 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
             const fixed = ((_m, target) => {
               const t = target
                 .replace(/^Thinking\s*\((\d+s)\)[.…]*$/i, (_mm, d) => '思考中（' + formatDurationCn(d) + '）……')
-                .replace(/^Thinking[.…]*$/i, '思考中……');
+                .replace(/^Thinking[.…]*$/i, '思考中……')
+                .replace(/(\S)[ \t]*\((\d+s)\)$/i, (_mm, prev, d) => prev + '（' + formatDurationCn(d) + '）');
               return '正在使用浏览器 · ' + t;
             }).apply(null, _rx);
             cacheSet(trimmed, fixed);
@@ -14594,12 +14601,15 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
         return replaceTrimmed(text, trimmed, fixed);
       }
     }],
-    [null, (trimmed, text) => {
-      if (/^(Started|Stopped) voice chat · ([^\r\n]{1,100})$/.test(trimmed)) {
-        const fixed = trimmed.replace(
-          /^(Started|Stopped) voice chat · ([^\r\n]{1,100})$/,
-          (_m, act, det) => (act === 'Started' ? '已开启语音对话 · ' : '已结束语音对话 · ') + det
-        );
+    [["started", "stopped"], (trimmed, text) => {
+      const mVoice = /^(Started|Stopped) voice chat · ([^\r\n]{1,100})$/.exec(trimmed);
+      if (mVoice) {
+        const act = mVoice[1];
+        const det = mVoice[2];
+        const cleanDet = det.trim();
+        const fixed = act === 'Started'
+          ? ('已开启语音对话 · ' + det)
+          : ('已结束语音对话 · ' + (ACTION_DURATION_RE.test(cleanDet) ? formatActionDurationCn(cleanDet) : det));
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -20932,6 +20942,27 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
     return null;
   }
 
+  // 仅命中官方工具组实时计时节点 data-testid="tool-group-elapsed"，严格排除 Markdown 正文（含内嵌放行控件）与代码块，全局裸时长仍保持原样
+  const TOOL_GROUP_ELAPSED_RE = /^(?:\d+h \d+m \d+s|\d+m \d+s|\d+s)$/;
+
+  function isToolGroupElapsedTextNode(node) {
+    const el = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
+    if (!hasSelfOrAncestorTestIdWithin(el, t => t === 'tool-group-elapsed', 2)) return false;
+    let cur = el;
+    for (let hop = 0; cur && cur !== document.body && hop < 24; hop++, cur = cur.parentElement) {
+      if (cur.nodeType !== Node.ELEMENT_NODE) continue;
+      if (
+        isMarkdownCarveOutBlockerEl(cur) ||
+        hasAttr(cur, 'data-markdown-root') ||
+        isProtectedMarkdownElement(cur)
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   function translateTextNode(node) {
     const original = node.nodeValue;
     if (node.parentElement && node.parentElement.tagName === 'P' && trySettingsSearchEmptyTranslation(node.parentElement)) return;
@@ -20950,17 +20981,19 @@ electron_1.contextBridge.exposeInMainWorld('wizardAPI', wizardAPI);
         ? ctxSub
         : ctxSys !== null
           ? ctxSys
-          : (trimmed === 'Raw' && isCodeBlockRawButtonTextNode(node))
-          ? replaceTrimmed(original, trimmed, '源码')
-          : (trimmed === 'New' && isSwarmUnreadDividerTextNode(node))
-            ? replaceTrimmed(original, trimmed, '新消息')
-            : (trimmed === 'New' && isNewBadgeTextNode(node))
-              ? replaceTrimmed(original, trimmed, '新')
-              : (trimmed === 'Free' && isContextUsagePanelTextNode(node))
-                ? replaceTrimmed(original, trimmed, '剩余')
-                : (trimmed === 'Approved' && isMcpStoreApprovedBadgeTextNode(node))
-                  ? replaceTrimmed(original, trimmed, '已批准')
-                  : translateString(original);
+          : (TOOL_GROUP_ELAPSED_RE.test(trimmed) && isToolGroupElapsedTextNode(node))
+            ? replaceTrimmed(original, trimmed, formatActionDurationCn(trimmed))
+            : (trimmed === 'Raw' && isCodeBlockRawButtonTextNode(node))
+              ? replaceTrimmed(original, trimmed, '源码')
+              : (trimmed === 'New' && isSwarmUnreadDividerTextNode(node))
+                ? replaceTrimmed(original, trimmed, '新消息')
+                : (trimmed === 'New' && isNewBadgeTextNode(node))
+                  ? replaceTrimmed(original, trimmed, '新')
+                  : (trimmed === 'Free' && isContextUsagePanelTextNode(node))
+                    ? replaceTrimmed(original, trimmed, '剩余')
+                    : (trimmed === 'Approved' && isMcpStoreApprovedBadgeTextNode(node))
+                      ? replaceTrimmed(original, trimmed, '已批准')
+                      : translateString(original);
     // 打包态统一清除非保护区 UI 文本节点中全角间隔号 · 两侧的半角空格；命中用户任务名、原始命令或任务 ID 时原样保留，并与 title 属性保持一致
     const skipMiddotCompact = ctxSys !== null || (translated && /^\s*(?:后台命令已运行|任务“|定时[^，。]*（任务“)/.test(translated));
     if (__AGY_PACK_AUTOSPACE_COMPACT__ && !skipMiddotCompact && translated && translated.includes('·')) {
