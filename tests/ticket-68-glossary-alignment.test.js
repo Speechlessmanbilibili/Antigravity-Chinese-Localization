@@ -41,17 +41,17 @@ check('Unlock the power of agent swarms.', translateString('Unlock the power of 
 check(
   'Swarm 技能卡 swarm_pane 统一协调器与 Swarm',
   translateString("What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline. Load it before you brief and add the first workers to a swarm."),
-  '协调器写入的内容，用于让 Swarm 界面的「概览」展示 Swarm 目标、工作分组与截图时间线。在为 Swarm 撰写简介并加入首批工作者之前加载本技能。'
+  '协调器写入的内容，用于让 Swarm 界面的“概览”展示 Swarm 目标、工作分组与截图时间线。在为 Swarm 撰写简介并加入首批工作者之前加载本技能。'
 );
 
 // 2. AI Credits -> AI 点数
-check('Enable AI Credit Overages', translateString('Enable AI Credit Overages'), '允许 AI 点数超限使用');
+check('Enable AI Credit Overages', translateString('Enable AI Credit Overages'), '允许 AI 点数超额使用');
 check('AI Credits Used to Generate Response', translateString('AI Credits Used to Generate Response'), '生成回复已使用的 AI 点数');
 check('Insufficient AI Credits', translateString('Insufficient AI Credits'), 'AI 点数不足');
 check(
   '模型配额与 AI 点数说明',
   translateString('View your available model quota and AI credits. Model quota refreshes periodically based on your plan. Enable AI Credit Overages to continue using models when your quota is exhausted.'),
-  '查看您的可用模型配额与 AI 点数。模型配额会根据您的订阅计划定期刷新。配额耗尽后，可开启 AI 点数超限使用以继续体验。'
+  '查看你的可用模型配额与 AI 点数。模型配额会根据你的订阅方案定期刷新。配额耗尽后，可开启 AI 点数超额使用以继续体验。'
 );
 
 // 3. 全角中文标点与无多余空格规范
@@ -95,7 +95,7 @@ check(
 );
 
 // 5. Issue #116 既定口径防回退守卫：Worktree -> 工作树、Turn -> 轮次、Script Jail -> 脚本安全沙箱、Monokai、省略号对齐
-check('Script Jail 保持脚本安全沙箱', translateString('Script Jail'), '脚本安全沙箱');
+check('Script Jail 统一为脚本安全沙盒', translateString('Script Jail'), '脚本安全沙盒');
 check('Monokai 纠偏为暗黑高彩', translateString('Monokai'), 'Monokai（暗黑高彩）');
 check('Worktree Name 统一为工作树名称', translateString('Worktree Name'), '工作树名称');
 check('Work in a New Worktree 统一为工作树', translateString('Work in a New Worktree'), '在新建工作树中工作');
@@ -113,12 +113,10 @@ check(
   0
 );
 check(
-  '词典省略号写法与英文原词 100% 对齐且无双中文省略号 ……',
-  entries.filter(([k, v]) => {
-    if (v.includes('……')) return true;
-    if (k.includes('...') && v.includes('…')) return true;
-    if (k.includes('…') && v.includes('...')) return true;
-    return false;
+  '词典省略号写法统一为中文六点省略号 ……（无三点 ... 或单字符 …）',
+  entries.filter(([, v]) => {
+    const stripped = v.replace(/……/g, '');
+    return /[\u4e00-\u9fff]/.test(v) && (stripped.includes('…') || stripped.includes('...'));
   }).length,
   0
 );
