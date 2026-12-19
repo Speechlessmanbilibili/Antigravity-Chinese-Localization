@@ -6305,11 +6305,49 @@
     }],
     [["saved"], (trimmed, text) => {
       let _rx;
-      if ((_rx = /^Saved Gemini API key ending in ([^\r\n]{2,20})$/.exec(trimmed))) {
+      if ((_rx = /^Saved Gemini API key ending in ([^\r\n]{1,20})$/.exec(trimmed))) {
             const fixed = ((_m, tail) => '已保存尾号为 ' + tail + ' 的 Gemini API 密钥').apply(null, _rx);
             cacheSet(trimmed, fixed);
             return replaceTrimmed(text, trimmed, fixed);
           }
+    }],
+    [["gemini"], (trimmed, text) => {
+      const mLen = /^Gemini API key exceeds maximum length of (\d+) bytes$/.exec(trimmed);
+      if (mLen) {
+        const fixed = 'Gemini API 密钥超出最大长度限制（' + mLen[1] + ' 字节）';
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["your"], (trimmed, text) => {
+      const mPlan = /^Your Gemini API key is only active for personal plans\. Relaunch ([^\r\n]{1,80}[^.\r\n\s]) to use your current plan\.?$/.exec(trimmed);
+      if (mPlan) {
+        const fixed = padCjk('你的 Gemini API 密钥仅对个人方案生效。请重新启动', mPlan[1].trim(), '以使用当前方案。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+    }],
+    [["successfully"], (trimmed, text) => {
+      // 先做 O(1) 前后缀剪枝并线性提取项目名，杜绝长空白失配回溯与纯空白项目名；保留项目名内部原有空格
+      const prefix = 'Successfully imported project:';
+      if (trimmed.startsWith(prefix)) {
+        const tailLen = trimmed.endsWith('from AI Studio.')
+          ? 15
+          : trimmed.endsWith('from AI Studio')
+            ? 14
+            : 0;
+        if (tailLen > 0) {
+          const rawMid = trimmed.slice(prefix.length, trimmed.length - tailLen);
+          if (/[ \t]$/.test(rawMid) && !/[\r\n]/.test(rawMid)) {
+            const proj = rawMid.trim();
+            if (proj && proj.length <= 200) {
+              const fixed = compactCjkAsciiSpacing('已成功从 AI Studio 导入项目：') + proj;
+              cacheSet(trimmed, fixed, true);
+              return replaceTrimmed(text, trimmed, fixed, true);
+            }
+          }
+        }
+      }
     }],
     [["changes"], (trimmed, text) => {
       let _rx;
@@ -6323,6 +6361,21 @@
       const m = /^Failed to relaunch ([^\r\n]{1,80}[^.\r\n\s])\. Please relaunch manually\.?$/.exec(trimmed);
       if (m) {
         const fixed = padCjk('重启', m[1], '失败，请手动重新启动。');
+        cacheSet(trimmed, fixed);
+        return replaceTrimmed(text, trimmed, fixed);
+      }
+      const mKey = /^failed to (save|delete|clear|reset|set|update|read) Gemini API key$/i.exec(trimmed);
+      if (mKey) {
+        const verbMap = {
+          save: '保存',
+          delete: '删除',
+          clear: '清除',
+          reset: '重置',
+          set: '设置',
+          update: '更新',
+          read: '读取',
+        };
+        const fixed = verbMap[mKey[1].toLowerCase()] + ' Gemini API 密钥失败';
         cacheSet(trimmed, fixed);
         return replaceTrimmed(text, trimmed, fixed);
       }
@@ -10527,7 +10580,7 @@
         const mCol = trimmed.match(/^(Add environment variable|Add network secret|Blocked|Cost summary|Environment|Fix with Agent|Plugin|Error while running|Couldn['’]t load plugin configuration|Replace environment variable|Enlarged media):\s*(.+)$/);
         const colMap = {
           'Add environment variable': '添加环境变量',
-          'Add network secret': '添加网络机密',
+          'Add network secret': '添加网络密钥',
           Blocked: '已阻止',
           'Cost summary': '费用摘要',
           Environment: '环境',
@@ -13831,30 +13884,50 @@
         }
         slots.push({ type: 'text', node: child });
       } else if (child.nodeType === Node.ELEMENT_NODE) {
-        let leafTextNode = null;
-        if (child.childNodes && child.childNodes.length === 1 && child.firstChild) {
-          if (child.firstChild.nodeType === Node.TEXT_NODE) {
-            leafTextNode = child.firstChild;
-          } else if (
-            child.firstChild.nodeType === Node.ELEMENT_NODE &&
-            child.firstChild.childNodes &&
-            child.firstChild.childNodes.length === 1 &&
-            child.firstChild.firstChild &&
-            child.firstChild.firstChild.nodeType === Node.TEXT_NODE
+        // 兼容最多三层单子节点内联包装元素（如右键菜单与链接组合 <span><span><a>your Google AI Studio key</a></span></span>）
+        let curWrap = child;
+        let wrapDepth = 0;
+        let isProtectedAnchor =
+          CODE_OR_LITERAL_TAGS.has((curWrap.tagName || '').toUpperCase()) ||
+          shouldSkipNode(curWrap);
+        while (
+          curWrap &&
+          curWrap.childNodes &&
+          curWrap.childNodes.length === 1 &&
+          curWrap.firstChild &&
+          curWrap.firstChild.nodeType === Node.ELEMENT_NODE &&
+          wrapDepth < 3
+        ) {
+          const nextEl = curWrap.firstChild;
+          const nextTag = (nextEl.tagName || '').toUpperCase();
+          const nextRole = nextEl.getAttribute ? (nextEl.getAttribute('role') || '').trim().toLowerCase() : '';
+          if (
+            COMBINED_SENTENCE_NON_INLINE_TAGS.has(nextTag) ||
+            (nextRole && COMBINED_SENTENCE_NON_INLINE_ROLES.has(nextRole))
           ) {
-            // 兼容一层嵌套包装元素（如 <span><a>your Google AI Studio key</a></span> / <span><a>Google Chrome</a></span>）
-            leafTextNode = child.firstChild.firstChild;
+            break;
           }
+          if (CODE_OR_LITERAL_TAGS.has(nextTag) || shouldSkipNode(nextEl)) {
+            isProtectedAnchor = true;
+          }
+          curWrap = nextEl;
+          wrapDepth++;
         }
+        const leafTextNode =
+          curWrap &&
+          curWrap.childNodes &&
+          curWrap.childNodes.length === 1 &&
+          curWrap.firstChild &&
+          curWrap.firstChild.nodeType === Node.TEXT_NODE
+            ? curWrap.firstChild
+            : null;
         if (!leafTextNode) {
           return false;
         }
-        const anchorTag = (child.tagName || '').toUpperCase();
-        const innerTag = leafTextNode.parentElement ? (leafTextNode.parentElement.tagName || '').toUpperCase() : anchorTag;
-        const isProtectedAnchor =
-          CODE_OR_LITERAL_TAGS.has(anchorTag) ||
-          CODE_OR_LITERAL_TAGS.has(innerTag) ||
-          shouldSkipNode(child);
+        if (leafTextNode.parentElement) {
+          const innerTag = (leafTextNode.parentElement.tagName || '').toUpperCase();
+          if (CODE_OR_LITERAL_TAGS.has(innerTag)) isProtectedAnchor = true;
+        }
         slots.push({
           type: 'anchor',
           node: child,
@@ -14499,7 +14572,51 @@
         }
       }
     }
-    // 2) （wait 工具步骤已前置至 slots 单节点筛选之前处理，此处保留扩展位）
+    // 2) Models 设置页企业消耗选项文档链接（避免将孤立单词 documentation 加入全局词典误伤用户路径或目录名）
+    if (
+      children.length === 3 &&
+      children[0].nodeType === Node.TEXT_NODE &&
+      children[1].nodeType === Node.ELEMENT_NODE &&
+      children[2].nodeType === Node.TEXT_NODE &&
+      anchors.length === 1 &&
+      anchors[0].node === children[1] &&
+      !anchors[0].isProtectedAnchor
+    ) {
+      const outerTag = (children[1].tagName || '').toUpperCase();
+      const outerRole = children[1].getAttribute ? (children[1].getAttribute('role') || '').trim().toLowerCase() : '';
+      const docAnchor = anchors[0].leafTextNode;
+      let hasLinkAncestor = outerTag === 'A';
+      for (let linkCur = docAnchor && docAnchor.parentElement, hops = 0; !hasLinkAncestor && linkCur && hops < 4; linkCur = linkCur.parentElement, hops++) {
+        if ((linkCur.tagName || '').toUpperCase() === 'A') {
+          hasLinkAncestor = true;
+        }
+        if (linkCur === children[1]) break;
+      }
+      const docText = docAnchor ? (docAnchor.nodeValue || '').trim() : '';
+      const b0Trim = (children[0].nodeValue || '').trim();
+      const b2 = children[2].nodeValue || '';
+      if (
+        !COMBINED_SENTENCE_NON_INLINE_TAGS.has(outerTag) &&
+        !(outerRole && COMBINED_SENTENCE_NON_INLINE_ROLES.has(outerRole)) &&
+        hasLinkAncestor &&
+        (b0Trim === 'For Antigravity Business consumption options, see' ||
+          b0Trim === '有关 Antigravity Business 的消耗选项，请参阅' ||
+          b0Trim === '有关Antigravity Business的消耗选项，请参阅') &&
+        (docText === 'documentation' || docText === '文档') &&
+        (b2 === '.' || b2 === '。')
+      ) {
+        setTextNodeValueIfChanged(
+          children[0],
+          __AGY_PACK_AUTOSPACE_COMPACT__
+            ? '有关Antigravity Business的消耗选项，请参阅'
+            : '有关 Antigravity Business 的消耗选项，请参阅'
+        );
+        setTextNodeValueIfChanged(docAnchor, '文档');
+        setTextNodeValueIfChanged(children[2], '。');
+        return true;
+      }
+    }
+    // 3) （wait 工具步骤已前置至 slots 单节点筛选之前处理，此处保留扩展位）
 
     // 锚点拼句仅用于“非空文本节点 + 内联锚点元素”混排句；纯元素兄弟列表（如菜单分组 <div>Version 2.39.0</div><div role="menuitem">Check for Updates</div>
     // 或并排 <span> 堆栈）与块级/列表项容器绝不应无缝拼接走整句/前缀正则，避免将未命中的兄弟项写入 translatedNodes 导致永久漏翻
@@ -14719,6 +14836,9 @@
     }
     if (value.startsWith('Open ') && value !== 'Open app' && (isFinalAppButton(el) || isFinalAppButton(el.parentElement))) {
       return '打开 ' + value.slice(5);
+    }
+    if (value === 'Active' && hasSelfOrAncestorTestIdWithin(el, t => t === 'api-keys-status-badge', 3)) {
+      return '使用中';
     }
     if (value.includes('\n\n') && hasAncestorTestIdWithin(el, t => t === 'telemetry-setting-row', 6)) {
       return value.split('\n\n').map(translateString).join('\n\n');

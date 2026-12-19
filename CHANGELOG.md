@@ -20,11 +20,12 @@
 - **内置简中复测指南（PR #183 `@jchen0102`）**：新增 `docs/native-zh-cn-verification.md` 及双语 README 索引，提供同窗口语言核对与离线 `zh-CN.json` 兼容性复测脚本。
 - **自动恢复同版官方原包防误判（PR #186 `@zzj2004`）**：在 `auto-restore.js` 候选筛选、手动/云端预检与暂存替换前统一复用 `isLocalizedAsar` 核验汉化标记，避免误放的同版本官方原包遮蔽有效缓存或误报 `RESTORED`（+4 组回归用例）。
 - **代码区空属性保护、WSL 发行版原名与无障碍标签补全（PR #187 `@zzj2004`）**：以 `hasCodeMarker()` 修复 `data-code=""` 空值属性穿透；保护 `Connect to WSL` 子菜单中本机发行版原名不被误译；修复无标题 `Open image 2 of 4, 3 more` 媒体解析；为 5 个原生 HTML 独立页补齐 `<html lang="zh-CN">` 并汉化通行密钥二维码 `aria-label`。
-- **全量打包与验收**：基于上游 `v2.42.0` 叠合个人润色、排版增强与专项补漏后，词典更新至 **`6,971` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`837` 组（`749` 首词索引 + `88` 通配）**，官方 `zh-CN.json` 7,003 条中文 **0 误改**，个人瘦身版 `app.asar.ready` 体积 **`11,018,873` 字节（`10.51 MiB`）**（`211/211` `dist/*.js` + `378/378` unpacked 精确对齐），全工程 **95/95 组 TDD 测试套件 100% ALL GREEN**。
+- **全量打包与验收**：基于上游 `v2.42.0` 叠合个人润色、排版增强与专项补漏后，词典更新至 **`6,991` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`840` 组（`752` 首词索引 + `88` 通配）**，官方 `zh-CN.json` 7,003 条中文 **0 误改**，个人瘦身版 `app.asar.ready` 体积 **`11,033,729` 字节（`10.52 MiB`）**（`211/211` `dist/*.js` + `378/378` unpacked 精确对齐），全工程 **95/95 组 TDD 测试套件 100% ALL GREEN**。
 
 ### 4. 个人润色与排版增强融合（`personal/zh-polish`）
 - **新增 144 条词典与 7 组动态规则全量个人化润色**：全面对齐个人中文规范，将上游 `v2.42.0` 新增的“您 / 账户 / 停用 / 单省略号 … / 快捷键半角括号 / 直单引号”统一润色为“你 / 账号 / 禁用 / 标准中文六点省略号 …… / 中文全角括号（） / 大陆弯引号“””，将标头禁用字符提示重构为清晰无括号误触的中文表述，并将 `Using computer` 计时规则接入 `formatActionDurationCn` 支持 `1m 12s` 等复合时长与打包态无空格间隔号（`正在使用电脑·Chrome·思考中（1分12秒）……`）。
 - **代码区空属性防穿透加固与完整保留全部个人特性**：同步在 `USER_UI_FORBIDDEN_ANCESTORS` 中纳入 `[data-code], [data-line], [data-line-number]`，确保用户气泡评论、审批继续前缀与媒体占位放行同样严格服从 PR #187 的空属性代码区保护；三方合入 `Updated` 组合规则与个人多动词时间戳翻译规则，完整保留 `v2.41.2` 及之前全部个人润色、打包期自动去空格、8 处内联 HTML `text-autospace` 增强与 95 组回归测试守卫。
+- **Gemini API Key Go 后端运行态补全与作用域修正**：针对 `language_server.exe` 运行时动态回传的 API Key 状态与报错（含 `Inactive — Relaunch to apply`、`Key still active — Relaunch to stop`、`Using previous key — Relaunch to update`、系统钥匙串读取失败、个人方案重启提示、最大字节长度限制、非法字符、远程控制限制、账号类型限制、登录过期与底层 BYOK 客户端报错等）及 AI Studio 导入成功提示完成全量补漏；将 `api-keys-status-badge` 内的 `Active` 精确限定译为“使用中”而不影响全局“活跃”，放宽 1 位密钥尾号匹配，加固 `tryCombinedSentenceTranslation` 支持最多三层单子节点内联包装解包，统一 `Add network secret` 为“添加网络密钥”，并为 Models 设置页企业消耗文档链接补齐零全局污染的组合句翻译。
 
 ---
 

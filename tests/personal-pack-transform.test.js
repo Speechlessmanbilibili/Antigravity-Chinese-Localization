@@ -1428,6 +1428,123 @@ check('v2.42.0 打包态：新增词条、复合耗时、引号与空属性 data
   '1 Comment',
 ]);
 
+// v2.42.0 API Keys 完整页面 DOM 与 Go 后端运行态提示打包态回归
+const apiKeyBadgeActiveTxt = mkDomText('Active');
+const apiKeyBadgePendingTxt = mkDomText('Inactive — Relaunch to apply');
+const apiKeyErrorTxt = mkDomText("Couldn't read your saved Gemini API key from the OS keychain. Check keychain access or reset.");
+const apiKeyInput = mkRichEl('INPUT', [], {
+  type: 'password',
+  placeholder: 'Enter API key',
+  'aria-label': 'Gemini API Key',
+  'data-testid': 'gemini-api-key-input',
+});
+const apiKeyToggleBtn = mkRichEl('BUTTON', [], {
+  'aria-label': 'Show API key',
+  'data-testid': 'gemini-api-key-visibility-toggle',
+});
+const apiKeyDelBtn = mkRichEl('BUTTON', [], {
+  'aria-label': 'Delete key',
+  title: 'Delete key',
+  'data-testid': 'gemini-api-key-clear-button',
+});
+const apiKeySubtitleDiv = mkRichEl('DIV', [
+  mkDomText('Add '),
+  mkRichEl('SPAN', [mkRichEl('A', [mkDomText('your Google AI Studio key')])]),
+  mkDomText(' to use Gemini models at API pricing for chats on this computer.'),
+]);
+const apiKeyBizDocDiv = mkRichEl('DIV', [
+  mkDomText('For Antigravity Business consumption options, see '),
+  mkRichEl('A', [mkDomText('documentation')]),
+  mkDomText('.'),
+]);
+const apiKeysSection = mkRichEl('DIV', [
+  mkRichEl('H3', [mkDomText('API Keys')]),
+  apiKeySubtitleDiv,
+  mkRichEl('SPAN', [mkRichEl('SPAN', [], { 'aria-hidden': 'true' }), mkRichEl('SPAN', [apiKeyBadgeActiveTxt])], { 'data-testid': 'api-keys-status-badge' }),
+  mkRichEl('SPAN', [mkRichEl('SPAN', [], { 'aria-hidden': 'true' }), mkRichEl('SPAN', [apiKeyBadgePendingTxt])], { 'data-testid': 'api-keys-status-badge' }),
+  mkRichEl('SPAN', [apiKeyErrorTxt], { 'data-testid': 'gemini-api-key-error' }),
+  mkRichEl('FORM', [apiKeyInput, apiKeyToggleBtn, apiKeyDelBtn], { 'data-testid': 'api-keys-form' }),
+  apiKeyBizDocDiv,
+], { 'data-testid': 'api-keys-section' });
+const nonBadgeActiveTxt = mkDomText('Active');
+const nonBadgeActiveWrap = mkRichEl('SPAN', [nonBadgeActiveTxt]);
+translatePackedNode(apiKeysSection);
+translatePackedNode(nonBadgeActiveWrap);
+check('v2.42.0 打包态：API Keys 完整组件 DOM、属性、作用域状态与企业文档链接全量验证', [
+  apiKeysSection.childNodes[0].childNodes[0].nodeValue,
+  apiKeySubtitleDiv.textContent,
+  apiKeyBadgeActiveTxt.nodeValue,
+  nonBadgeActiveTxt.nodeValue,
+  apiKeyBadgePendingTxt.nodeValue,
+  apiKeyErrorTxt.nodeValue,
+  apiKeyInput.getAttribute('placeholder'),
+  apiKeyInput.getAttribute('aria-label'),
+  apiKeyToggleBtn.getAttribute('aria-label'),
+  apiKeyDelBtn.getAttribute('aria-label'),
+  apiKeyDelBtn.getAttribute('title'),
+  apiKeyBizDocDiv.textContent,
+], [
+  'API密钥',
+  '添加你的Google AI Studio密钥，即可在本机对话中按API价格使用Gemini模型。',
+  '使用中',
+  '活跃',
+  '未生效 — 重新启动以应用',
+  '无法从系统钥匙串读取已保存的Gemini API密钥。请检查钥匙串访问权限或重置。',
+  '输入API密钥',
+  'Gemini API密钥',
+  '显示API密钥',
+  '删除密钥',
+  '删除密钥',
+  '有关Antigravity Business的消耗选项，请参阅文档。',
+]);
+check('v2.42.0 打包态：Go 后端 API Key 与 AI Studio 剩余动态/静态提示全覆盖', [
+  translatePacked('Key still active — Relaunch to stop'),
+  translatePacked('Using previous key — Relaunch to update'),
+  translatePacked('Your Gemini API key is only active for personal plans. Relaunch Antigravity to use your current plan.'),
+  translatePacked('Your Gemini API key is only active for personal plans. Relaunch Antigravity Dev to use your current plan.'),
+  translatePacked('Gemini API key contains invalid characters'),
+  translatePacked('Gemini API key exceeds maximum length of 1024 bytes'),
+  translatePacked('Gemini API key is not available over remote control'),
+  translatePacked('Gemini API key is only supported for personal consumer accounts in Antigravity Hub'),
+  translatePacked('authentication expired; please sign in again'),
+  translatePacked('unable to verify signed-in user'),
+  translatePacked('web search is not supported by underlying BYOK model client'),
+  translatePacked('image generation is not supported by underlying BYOK model client'),
+  translatePacked('failed to initialize Gemini API key secret store'),
+  translatePacked('failed to delete Gemini API key'),
+  translatePacked('Saved Gemini API key ending in 7'),
+  translatePacked('Successfully imported project: 测试 App from AI Studio'),
+], [
+  '密钥仍在使用中 — 重新启动以停用',
+  '仍在使用旧密钥 — 重新启动以更新',
+  '你的Gemini API密钥仅对个人方案生效。请重新启动Antigravity以使用当前方案。',
+  '你的Gemini API密钥仅对个人方案生效。请重新启动Antigravity Dev以使用当前方案。',
+  'Gemini API密钥包含无效字符',
+  'Gemini API密钥超出最大长度限制（1024字节）',
+  '远程控制模式下不支持使用Gemini API密钥',
+  'Antigravity Hub中仅个人消费级账号支持Gemini API密钥',
+  '身份验证已过期，请重新登录',
+  '无法验证已登录用户',
+  '底层BYOK模型客户端不支持网页搜索',
+  '底层BYOK模型客户端不支持图像生成',
+  '初始化Gemini API密钥存储失败',
+  '删除Gemini API密钥失败',
+  '已保存尾号为7的Gemini API密钥',
+  '已成功从AI Studio导入项目：测试 App',
+]);
+const packedAiStudioLongInput = 'Successfully imported project:' + ' '.repeat(50000) + 'x';
+const packedAiStudioT0 = Date.now();
+const packedAiStudioLongOut = translatePacked(packedAiStudioLongInput);
+check('v2.42.0 打包态：AI Studio 导入纯空白拒译与 5 万空格失配线性防回溯', [
+  translatePacked('Successfully imported project:   from AI Studio'),
+  packedAiStudioLongOut === packedAiStudioLongInput,
+  Date.now() - packedAiStudioT0 < 50,
+], [
+  'Successfully imported project:   from AI Studio',
+  true,
+  true,
+]);
+
 check('打包态动态规则：Updated Dec 3', translatePacked('Updated Dec 3'), '更新于12月3日');
 check('打包态动态规则：20h ago', translatePacked('20h ago'), '20小时前');
 check('打包态动态规则：Editing webviewPopupSecurity.js', translatePacked('Editing webviewPopupSecurity.js'), '正在编辑webviewPopupSecurity.js');

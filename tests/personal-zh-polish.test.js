@@ -18,7 +18,7 @@ const { loadTranslatorSandbox } = require('./helpers/translator-loader');
 
 console.log('=== 开始 personal/zh-polish 个人中文规范与动态翻译守卫测试 ===\n');
 
-const { translateString, tryCombinedSentenceTranslation } = loadTranslatorSandbox();
+const { translateString, translateNode, tryCombinedSentenceTranslation } = loadTranslatorSandbox();
 
 let passed = 0;
 let total = 0;
@@ -171,7 +171,11 @@ const mkEl = (tag, kids, attrs = {}) => {
     parentElement: null,
     classList: { contains: () => false },
     className: '',
+    get textContent() {
+      return this.childNodes.map((c) => (c.nodeType === 3 ? c.nodeValue : c.textContent)).join('');
+    },
     getAttribute: (k) => (Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null),
+    setAttribute: (k, v) => { attrs[k] = String(v); },
     hasAttribute: (k) => Object.prototype.hasOwnProperty.call(attrs, k),
     closest: (sel) => (sel.includes(attrs['data-testid'] || '__none__') ? el : null),
   };
@@ -193,6 +197,133 @@ check('Loading <app> 译文', loadDiv.childNodes.map((n) => n.nodeValue).join(''
 const selectSpan = mkEl('SPAN', [mkText('Select all in '), mkText('Backend')]);
 check('Select all in <title> 命中', tryCombinedSentenceTranslation(selectSpan), true);
 check('Select all in <title> 译文', selectSpan.childNodes.map((n) => n.nodeValue).join(''), '全选 Backend');
+
+// 4d. v2.42.0 Gemini API Key Go 后端运行时状态、报错、作用域徽章与邻近链接回归
+check('API Key 状态徽章 Go 运行时重启提示全覆盖', [
+  translateString('Inactive — Relaunch to apply'),
+  translateString('Key still active — Relaunch to stop'),
+  translateString('Using previous key — Relaunch to update'),
+], [
+  '未生效 — 重新启动以应用',
+  '密钥仍在使用中 — 重新启动以停用',
+  '仍在使用旧密钥 — 重新启动以更新',
+]);
+check('API Key Go 后端错误与 BYOK 限制提示全覆盖', [
+  translateString("Couldn't read your saved Gemini API key from the OS keychain. Check keychain access or reset."),
+  translateString('Couldn’t read your saved Gemini API key from the OS keychain. Check keychain access or reset.'),
+  translateString('Your Gemini API key is only active for personal plans. Relaunch Antigravity to use your current plan.'),
+  translateString('Your Gemini API key is only active for personal plans. Relaunch Antigravity Dev to use your current plan.'),
+  translateString('Gemini API key contains invalid characters'),
+  translateString('Gemini API key exceeds maximum length of 1024 bytes'),
+  translateString('Gemini API key is not available over remote control'),
+  translateString('Gemini API key is only supported for personal consumer accounts in Antigravity Hub'),
+  translateString('authentication expired; please sign in again'),
+  translateString('unable to verify signed-in user'),
+  translateString('web search is not supported by underlying BYOK model client'),
+  translateString('image generation is not supported by underlying BYOK model client'),
+  translateString('failed to initialize Gemini API key secret store'),
+  translateString('failed to save Gemini API key'),
+  translateString('failed to update Gemini API key'),
+  translateString('Saved Gemini API key ending in 9'),
+  translateString('Successfully imported project: 测试 App from AI Studio'),
+  translateString('Add network secret: MY_KEY'),
+], [
+  '无法从系统钥匙串读取已保存的 Gemini API 密钥。请检查钥匙串访问权限或重置。',
+  '无法从系统钥匙串读取已保存的 Gemini API 密钥。请检查钥匙串访问权限或重置。',
+  '你的 Gemini API 密钥仅对个人方案生效。请重新启动 Antigravity 以使用当前方案。',
+  '你的 Gemini API 密钥仅对个人方案生效。请重新启动 Antigravity Dev 以使用当前方案。',
+  'Gemini API 密钥包含无效字符',
+  'Gemini API 密钥超出最大长度限制（1024 字节）',
+  '远程控制模式下不支持使用 Gemini API 密钥',
+  'Antigravity Hub 中仅个人消费级账号支持 Gemini API 密钥',
+  '身份验证已过期，请重新登录',
+  '无法验证已登录用户',
+  '底层 BYOK 模型客户端不支持网页搜索',
+  '底层 BYOK 模型客户端不支持图像生成',
+  '初始化 Gemini API 密钥存储失败',
+  '保存 Gemini API 密钥失败',
+  '更新 Gemini API 密钥失败',
+  '已保存尾号为 9 的 Gemini API 密钥',
+  '已成功从 AI Studio 导入项目：测试 App',
+  '添加网络密钥：MY_KEY',
+]);
+
+const apiKeyActiveLeaf = mkText('Active');
+const apiKeyActiveBadge = mkEl('SPAN', [
+  mkEl('SPAN', [], { 'aria-hidden': 'true' }),
+  mkEl('SPAN', [apiKeyActiveLeaf]),
+], { 'data-testid': 'api-keys-status-badge' });
+const globalActiveLeaf = mkText('Active');
+const globalActiveSpan = mkEl('SPAN', [globalActiveLeaf]);
+translateNode(apiKeyActiveBadge);
+translateNode(globalActiveSpan);
+check('api-keys-status-badge 中 Active 限定译为使用中，全局 Active 保持活跃', [
+  apiKeyActiveLeaf.nodeValue,
+  globalActiveLeaf.nodeValue,
+], ['使用中', '活跃']);
+
+const nestedApiLink = mkEl('SPAN', [mkEl('SPAN', [mkEl('A', [mkText('your Google AI Studio key')])])]);
+const apiSubtitleDiv = mkEl('DIV', [
+  mkText('Add '),
+  nestedApiLink,
+  mkText(' to use Gemini models at API pricing for chats on this computer.'),
+]);
+check('API Keys 副标题支持多层单子内联包装解包', tryCombinedSentenceTranslation(apiSubtitleDiv), true);
+check('API Keys 副标题多层包装完整译文', apiSubtitleDiv.textContent, '添加你的 Google AI Studio 密钥，即可在本机对话中按 API 价格使用 Gemini 模型。');
+
+const bizDocLink = mkEl('A', [mkText('documentation')]);
+const bizDocDiv = mkEl('DIV', [
+  mkText('For Antigravity Business consumption options, see '),
+  bizDocLink,
+  mkText('.'),
+]);
+check('Models 企业消耗文档链接组合句命中', tryCombinedSentenceTranslation(bizDocDiv), true);
+check('Models 企业消耗文档链接完整译文与幂等重入', [
+  bizDocDiv.textContent,
+  tryCombinedSentenceTranslation(bizDocDiv),
+  bizDocDiv.textContent,
+], [
+  '有关 Antigravity Business 的消耗选项，请参阅文档。',
+  true,
+  '有关 Antigravity Business 的消耗选项，请参阅文档。',
+]);
+check('孤立单词 documentation 不被全局词典误译', translateString('documentation'), 'documentation');
+
+// 4e. 安全与边界守卫（AI Studio 导入线性防回溯、纯空白拒译、受保护代码锚点与内层非内联角色拦截）
+const aiStudioBlankInput = 'Successfully imported project:   from AI Studio';
+check('AI Studio 导入纯空白项目名保持原样不输出悬空冒号', translateString(aiStudioBlankInput), aiStudioBlankInput);
+const aiStudioLongInput = 'Successfully imported project:' + ' '.repeat(50000) + 'x';
+const aiStudioT0 = Date.now();
+const aiStudioLongOut = translateString(aiStudioLongInput);
+const aiStudioElapsed = Date.now() - aiStudioT0;
+check('AI Studio 导入 5 万空格失配线性耗时且保持原样', [aiStudioLongOut === aiStudioLongInput, aiStudioElapsed < 50], [true, true]);
+
+const bizCodeProtectedDiv = mkEl('DIV', [
+  mkText('For Antigravity Business consumption options, see '),
+  mkEl('CODE', [mkEl('A', [mkText('documentation')])]),
+  mkText('.'),
+]);
+check('Models 企业消耗文档链接在 <code> 包裹下不得误改受保护锚点', [
+  tryCombinedSentenceTranslation(bizCodeProtectedDiv),
+  bizCodeProtectedDiv.textContent,
+], [false, 'For Antigravity Business consumption options, see documentation.']);
+
+const bizPreTranslatedDiv = mkEl('DIV', [
+  mkText('有关 Antigravity Business 的消耗选项，请参阅 '),
+  mkEl('A', [mkEl('SPAN', [mkText('documentation')])]),
+  mkText('.'),
+]);
+check('Models 企业消耗文档链接兼容前置单节点尾随空格与 <a><span> 包装', [
+  tryCombinedSentenceTranslation(bizPreTranslatedDiv),
+  bizPreTranslatedDiv.textContent,
+], [true, '有关 Antigravity Business 的消耗选项，请参阅文档。']);
+
+const innerMenuItemWrapDiv = mkEl('DIV', [
+  mkText('Add '),
+  mkEl('SPAN', [mkEl('SPAN', [mkEl('A', [mkText('your Google AI Studio key')])], { role: 'menuitem' })]),
+  mkText(' to use Gemini models at API pricing for chats on this computer.'),
+]);
+check('多层内联解包拦截内层 role="menuitem" 非内联包装元素', tryCombinedSentenceTranslation(innerMenuItemWrapDiv), false);
 
 // 5. 词典级全库防回退守卫（未来同步上游新版自动检测遗漏）
 const entries = Object.entries(dictionary).filter(([, v]) => typeof v === 'string');
