@@ -20,6 +20,7 @@ test('.gitattributes enforces LF for JS/JSON files while keeping batch scripts C
   assert.match(content, /^\*\.mjs text eol=lf$/m);
   assert.match(content, /^\*\.cjs text eol=lf$/m);
   assert.match(content, /^\*\.json text eol=lf$/m);
+  assert.match(content, /^\*\.css text eol=lf$/m);
   assert.match(content, /^\*\.bat text eol=crlf$/m);
   assert.match(content, /^\*\.cmd text eol=crlf$/m);
 });

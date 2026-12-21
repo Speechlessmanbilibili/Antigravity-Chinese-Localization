@@ -6,7 +6,13 @@ const vm = require('vm');
 const assert = require('assert');
 const { readAsarPackageVersion } = require('../asar-version');
 const { isLocalizedAsar } = require('../auto-restore');
-const { buildPackedDomTranslatorInjection, transformExtractedFileForPack } = require('../src/personal-pack-transform');
+const {
+  buildPackedDomTranslatorInjection,
+  buildPersonalUserLatexInjection,
+  USER_LATEX_START_MARKER,
+  USER_LATEX_END_MARKER,
+  transformExtractedFileForPack,
+} = require('../src/personal-pack-transform');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const readyAsarPath = path.join(ROOT_DIR, 'app.asar.ready');
@@ -164,6 +170,7 @@ console.log(`3. isLocalizedAsar 指纹识别: ${localized}`);
 assert.strictEqual(localized, true, 'isLocalizedAsar(app.asar.ready) 必须返回 true');
 
 const expectedInjection = buildPackedDomTranslatorInjection();
+const expectedUserLatexInjection = buildPersonalUserLatexInjection();
 const preloadStr = extractFileFromAsar(readyAsarPath, 'dist/preload.js');
 const wizardPreloadStr = extractFileFromAsar(readyAsarPath, 'dist/ideInstall/wizardPreload.js');
 const menuStr = extractFileFromAsar(readyAsarPath, 'dist/menu.js');
@@ -177,6 +184,24 @@ const windowControlsStr = distJsFilesPreCheck.includes('dist/customWindowControl
 
 assertSingleInjectionMatchesSource(preloadStr, 'app.asar.ready/dist/preload.js', expectedInjection);
 assertSingleInjectionMatchesSource(wizardPreloadStr, 'app.asar.ready/dist/ideInstall/wizardPreload.js', expectedInjection);
+
+// 校验主窗口 preload.js 唯一且逐字节一致地内嵌用户消息气泡 LaTeX 渲染模块，且向导页不冗余携带
+const latexStart = preloadStr.indexOf(USER_LATEX_START_MARKER);
+assert.notStrictEqual(latexStart, -1, 'app.asar.ready/dist/preload.js 缺少用户消息 LaTeX 渲染模块起始标记');
+assert.strictEqual(preloadStr.indexOf(USER_LATEX_START_MARKER, latexStart + USER_LATEX_START_MARKER.length), -1, 'app.asar.ready/dist/preload.js 存在重复的用户消息 LaTeX 渲染模块');
+const latexEnd = preloadStr.indexOf(USER_LATEX_END_MARKER, latexStart);
+assert.notStrictEqual(latexEnd, -1, 'app.asar.ready/dist/preload.js 缺少用户消息 LaTeX 渲染模块结束标记');
+assert.strictEqual(
+  preloadStr.indexOf(USER_LATEX_END_MARKER, latexEnd + USER_LATEX_END_MARKER.length),
+  -1,
+  'app.asar.ready/dist/preload.js 存在重复的用户消息 LaTeX 渲染模块结束标记'
+);
+assert.strictEqual(
+  preloadStr.slice(latexStart, latexEnd + USER_LATEX_END_MARKER.length),
+  expectedUserLatexInjection,
+  'app.asar.ready/dist/preload.js 内嵌的用户消息 LaTeX 渲染模块与 src/personal-user-latex.js 构建结果不一致'
+);
+assert.strictEqual(wizardPreloadStr.includes(USER_LATEX_START_MARKER), false, 'wizardPreload.js 不应冗余包含用户消息 LaTeX 渲染模块');
 assert.ok(menuStr.includes('const menuTranslationMap = {'), 'dist/menu.js 缺少原生菜单翻译映射');
 assert.ok(ipcStr.includes('const contextMenuTranslationMap = {'), 'dist/ipcHandlers.js 缺少原生右键菜单翻译映射');
 assert.ok(trayStr.includes('退出'), 'dist/tray.js 缺少系统托盘汉化文案');
@@ -206,7 +231,7 @@ for (const rel of distJsFiles) {
   if (hasExtractedDist) {
     const extPath = path.join(extractedDir, rel);
     const extCode = fs.readFileSync(extPath, 'utf-8');
-    const expectedCode = transformExtractedFileForPack(rel, extCode, expectedInjection);
+    const expectedCode = transformExtractedFileForPack(rel, extCode, expectedInjection, expectedUserLatexInjection);
     assert.strictEqual(code, expectedCode, `app.asar.ready/${rel} 与 extracted/${rel} 打包期预期产物不一致`);
     parityChecked++;
   }

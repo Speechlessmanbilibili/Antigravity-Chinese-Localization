@@ -2,7 +2,7 @@
 
 /**
  * 个人分支专用轻量 app.asar.ready 打包脚本：
- * 在临时暂存目录对 extracted/ 执行打包期去空格与内联 HTML 排版增强变换，
+ * 在临时暂存目录对 extracted/ 执行打包期去空格、主窗口 preload.js 用户消息气泡 LaTeX 渲染注入与内联 HTML 排版增强变换，
  * 不污染 Git 跟踪的 src/ 与 extracted/，并逐个校验所有 dist/*.js 语法合法性后调用 @electron/asar@3.2.18 瘦身打包。
  */
 
@@ -15,6 +15,7 @@ const { spawnSync } = require('child_process');
 const {
   INLINE_HTML_TARGETS,
   buildPackedDomTranslatorInjection,
+  buildPersonalUserLatexInjection,
   transformExtractedFileForPack,
 } = require('../src/personal-pack-transform');
 
@@ -48,6 +49,7 @@ function main() {
     fs.cpSync(EXTRACTED_DIR, stagingDir, { recursive: true });
 
     const packedInjection = buildPackedDomTranslatorInjection();
+    const userLatexInjection = buildPersonalUserLatexInjection();
     const distDir = path.join(stagingDir, 'dist');
     const distJsFiles = [];
     walkDistJs(distDir, 'dist', distJsFiles);
@@ -58,7 +60,7 @@ function main() {
 
     for (const { abs, rel } of distJsFiles) {
       const original = fs.readFileSync(abs, 'utf8');
-      const transformed = transformExtractedFileForPack(rel, original, packedInjection);
+      const transformed = transformExtractedFileForPack(rel, original, packedInjection, userLatexInjection);
       if (transformed !== original) {
         fs.writeFileSync(abs, transformed, 'utf8');
         if (rel === 'dist/preload.js' || rel === 'dist/ideInstall/wizardPreload.js') {

@@ -118,10 +118,11 @@ function buildPersonalReleaseNotes({
     '   - 标点与排版细节统一：省略号统一为“……”，日式直角引号统一为大陆弯引号，中文句内半角括号统一为全角括号，动态标点回退自动规范为标准中文标点。',
     '2. **实时状态、定时器与动态界面深度补齐**：',
     '   - 完整覆盖定时器与底部状态栏组合态（如“Waiting for 30s timer, 9s left”、多定时器、子智能体与任务并行状态、单条定时任务标签）、相对时间、折叠工具栏中文任务摘要前缀、单文件与目录操作步骤、分屏悬浮态无障碍标签，以及复合耗时与自动化运行状态。',
-    '3. **全域中文排版增强与打包期自动去空格**：',
+    '3. **全域中文排版增强、打包期自动去空格与用户消息气泡 LaTeX 渲染**：',
     '   - 在 `src/personal-typography.js` 及全部 8 个独立内联 HTML 页面注入 `lang="zh-CN"`、`text-spacing-trim: trim-start`、`text-autospace: normal` 与 `font-kerning: normal`，同时排除 `code`、`pre`、`kbd`、`.monaco-editor`、`.xterm`、`.katex` 等代码、终端与数学公式区域。',
     '   - 通过 `npm run pack:personal`（`scripts/pack-personal-asar.js`）在打包期预清洗 Web 界面词典、动态模板输出及 8 个内联 HTML 中汉字与字母或数字间的手动半角空格，将间距交由 Chromium 的 `text-autospace: normal` 接管；同时保留符号边界、西文单位、中中分隔空格，以及 Windows 原生菜单、托盘与系统对话框中的手动空格。',
-    `4. **全量测试门禁**：${testDesc}（含 \`personal-typography.test.js\`、\`personal-zh-polish.test.js\`、\`personal-pack-transform.test.js\`、\`verify-ready-asar.js\` 与 \`lf-line-endings.test.js\`）。`,
+    '   - 在 `src/personal-user-latex.js` 中为已发送的用户消息气泡内联惰性 KaTeX 渲染器（仅打包期注入主窗口 `preload.js`），支持行内 `$...$`、`\\(...\\)` 与块级 `$$...$$`、`\\[...\\]`，保留原 React 节点无损并支持划选复制自动还原为原始 LaTeX 源码。',
+    `4. **全量测试门禁**：${testDesc}（含 \`personal-typography.test.js\`、\`personal-user-latex.test.js\`、\`personal-zh-polish.test.js\`、\`personal-pack-transform.test.js\`、\`verify-ready-asar.js\` 与 \`lf-line-endings.test.js\`）。`,
     ''
   );
 

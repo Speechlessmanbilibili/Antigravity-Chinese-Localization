@@ -8,10 +8,18 @@
  *    纯西文与单位空格（如 64 KB、20 MB）及中中分隔空格（如 正在运行 采集……）；
  * 3. 为 8 个不经由 preload.js 的独立内联 HTML 页面注入 lang="zh-CN" 与全域中文排版增强样式；
  * 4. 在打包期精准规范主进程与弹窗文案中的残留半角冒号、成对半角括号、直引号、单省略号及全角间隔号两侧空格，
- *    同时严格保留原生菜单、托盘与系统对话框中的手动中西文空格，避免原生控件因不支持 text-autospace 而挤成一团。
+ *    同时严格保留原生菜单、托盘与系统对话框中的手动中西文空格，避免原生控件因不支持 text-autospace 而挤成一团；
+ * 5. 在打包期仅向主窗口 dist/preload.js 幂等注入用户消息气泡 LaTeX 数学公式渲染模块（向导页 wizardPreload.js 不冗余携带）。
  */
 
-const { buildDomTranslatorInjection, dictionary, coreWords } = require('./build-injection');
+const {
+  buildDomTranslatorInjection,
+  buildPersonalUserLatexInjection,
+  USER_LATEX_START_MARKER,
+  USER_LATEX_END_MARKER,
+  dictionary,
+  coreWords,
+} = require('./build-injection');
 
 const START_MARKER = '// Antigravity 2.0 Chinese Localization Engine Enhanced';
 const END_MARKER = '// Antigravity 2.0 Chinese Localization Engine End';
@@ -78,6 +86,20 @@ function transformPreloadFileForPack(source, packedInjection = buildPackedDomTra
     throw new Error('preload 文件缺少标准汉化引擎起止标记，无法执行打包期替换');
   }
   return source.slice(0, startIdx) + packedInjection + source.slice(endIdx + END_MARKER.length);
+}
+
+// 幂等向主窗口 preload.js 注入或更新用户消息气泡 LaTeX 渲染模块（不注入向导页 wizardPreload.js）
+function injectUserLatexIntoPreload(source, userLatexInjection = buildPersonalUserLatexInjection()) {
+  const startIdx = source.indexOf(USER_LATEX_START_MARKER);
+  const endIdx = source.indexOf(USER_LATEX_END_MARKER);
+  if ((startIdx !== -1 && endIdx === -1) || (startIdx === -1 && endIdx !== -1) || (startIdx !== -1 && endIdx < startIdx)) {
+    throw new Error('preload 文件中的用户消息 LaTeX 渲染模块起止标记残缺或顺序异常，无法执行打包期替换');
+  }
+  if (startIdx !== -1 && endIdx !== -1) {
+    return source.slice(0, startIdx) + userLatexInjection + source.slice(endIdx + USER_LATEX_END_MARKER.length);
+  }
+  const normalizedTail = source.endsWith('\n') ? source : source + '\n';
+  return normalizedTail + '\n' + userLatexInjection + '\n';
 }
 
 // 为独立内联 HTML 页面注入简中语言标记、text-autospace 样式并移除汉字与字母或数字间的手动空格
@@ -228,9 +250,13 @@ function normalizeMainProcessPunctuation(relPath, source) {
 }
 
 // 统一文件级打包变换入口：处理 preload、主进程中文标点规范化及 8 个内联 HTML 排版增强
-function transformExtractedFileForPack(relPath, source, packedInjection) {
+function transformExtractedFileForPack(relPath, source, packedInjection, userLatexInjection) {
   const normalizedRel = String(relPath || '').replace(/\\/g, '/');
-  if (normalizedRel === 'dist/preload.js' || normalizedRel === 'dist/ideInstall/wizardPreload.js') {
+  if (normalizedRel === 'dist/preload.js') {
+    const withTranslator = transformPreloadFileForPack(source, packedInjection);
+    return injectUserLatexIntoPreload(withTranslator, userLatexInjection);
+  }
+  if (normalizedRel === 'dist/ideInstall/wizardPreload.js') {
     return transformPreloadFileForPack(source, packedInjection);
   }
   let out = normalizeMainProcessPunctuation(normalizedRel, source);
@@ -246,11 +272,15 @@ module.exports = {
   MAIN_PROCESS_PUNCTUATION_PATCHES,
   PACK_COMPACT_FLAG_OFF,
   PACK_COMPACT_FLAG_ON,
+  USER_LATEX_START_MARKER,
+  USER_LATEX_END_MARKER,
   stripCjkAsciiSpacing,
   compactDictionaryObject,
   buildPackedDomTranslatorInjection,
+  buildPersonalUserLatexInjection,
   normalizeMainProcessPunctuation,
   transformPreloadFileForPack,
+  injectUserLatexIntoPreload,
   transformInlineHtmlModule,
   transformExtractedFileForPack,
 };

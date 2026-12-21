@@ -90,6 +90,7 @@ const tests = [
   'ticket-74-v2400-features.test.js',
   'ticket-75-v2411-features.test.js',
   'personal-typography.test.js',
+  'personal-user-latex.test.js',
   'personal-zh-polish.test.js',
   'personal-pack-transform.test.js',
   'check-injection-syntax.js',
