@@ -93,6 +93,19 @@
     '  font-size: 1.1em;',
     '  unicode-bidi: isolate;',
     '}',
+    // 钉死隐藏的 MathML 辅助定位框，避免其飘移撑大外层 scrollHeight
+    '[data-agy-user-latex="1"] .katex .katex-mathml {',
+    '  top: 0;',
+    '  left: 0;',
+    '}',
+    // 截断 KaTeX 内部 .pstrut 向下 1～2px 不可见布局溢出，防止短公式气泡误触发 user-message-content 的溢出折叠与 cursor-pointer 手型光标；
+    // 上下留 2px 安全内边距保证可见笔画绝不被裁切，且不干扰真正多行长消息的正常折叠展开
+    '[data-testid="user-message-content"]:has([data-agy-user-latex="1"]) > [data-quotable="true"] {',
+    '  padding-top: 2px;',
+    '  padding-bottom: 2px;',
+    '  overflow-y: clip;',
+    '  overflow-x: visible;',
+    '}',
   ].join('\n');
 
   // 惰性初始化纯 JS 版 KaTeX 运行时，严格隔离 module/exports 避免污染 Electron preload 导出对象

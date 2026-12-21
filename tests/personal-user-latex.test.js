@@ -509,11 +509,13 @@ console.log('=== 开始运行用户消息气泡 LaTeX 渲染模块单元测试 =
   const katexStyle = env.doc.getElementById('agy-personal-user-latex-katex');
   const overrideStyle = env.doc.getElementById('agy-personal-user-latex-overrides');
   const katexStarBlockMatch = overrideStyle && overrideStyle.textContent.match(/\[data-agy-user-latex="1"\] \.katex,\s*\[data-agy-user-latex="1"\] \.katex \* \{[^}]*\}/);
-  check('2.2 首次遇到公式时惰性挂载 KaTeX 样式表与排版复位样式（不覆写 .katex * 的 white-space 与 unicode-bidi）',
+  check('2.2 首次遇到公式时惰性挂载 KaTeX 样式表与排版复位样式（不覆写 .katex * 的 white-space 与 unicode-bidi，且防分数溢出误触发折叠光标）',
     Boolean(katexStyle && katexStyle.textContent.includes('KaTeX_Main')) &&
     Boolean(overrideStyle &&
       overrideStyle.textContent.includes('text-autospace: no-autospace') &&
-      overrideStyle.textContent.includes('overflow-x: auto')) &&
+      overrideStyle.textContent.includes('overflow-x: auto') &&
+      overrideStyle.textContent.includes('.katex-mathml') &&
+      overrideStyle.textContent.includes('overflow-y: clip')) &&
     Boolean(katexStarBlockMatch &&
       !katexStarBlockMatch[0].includes('white-space') &&
       !katexStarBlockMatch[0].includes('unicode-bidi')));
