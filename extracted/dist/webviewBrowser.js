@@ -2569,8 +2569,8 @@ function configureWebviewBrowserContents(contents, options) {
                 cancelId: 1,
                 noLink: true,
                 title: '剪贴板访问权限',
-                message: `${origin} 请求读取您的剪贴板。`,
-                detail: '仅当您确实打算在此网站粘贴文本或数据时，才允许其读取剪贴板。',
+                message: `${origin} 请求读取你的剪贴板。`,
+                detail: '仅当你确实打算在此网站粘贴文本或数据时，才允许其读取剪贴板。',
             };
             pendingClipboardPromptWindows.add(parent);
             try {

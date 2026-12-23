@@ -40,14 +40,14 @@ function formatPopupSecurityLabel(state, displayUrl) {
     return POPUP_TITLE_SECURITY_LABELS[state.level];
 }
 const NOT_SECURE_SUMMARY = [
-    '您与此网站的连接不安全',
+    '你与此网站的连接不安全',
     '请勿在此网站输入任何敏感信息（例如密码或信用卡信息），否则可能会被攻击者窃取。',
 ];
 /** Chrome's page info wording for each level. */
 const SECURITY_LEVEL_SUMMARIES = {
     secure: [
         '连接安全',
-        '您的信息（例如密码或信用卡号）在发送到此网站时受隐私保护。',
+        '你的信息（例如密码或信用卡号）在发送到此网站时受隐私保护。',
     ],
     insecure: NOT_SECURE_SUMMARY,
     dangerous: NOT_SECURE_SUMMARY,
@@ -105,7 +105,7 @@ function attachPopupConnectionInfoMenu(popup, contents, getState) {
             { role: 'selectAll', label: '全选', enabled: canSelectAll },
             { type: 'separator' },
             {
-                label: '连接信息…',
+                label: '连接信息……',
                 click: () => {
                     if (popup.isDestroyed?.()) {
                         return;
