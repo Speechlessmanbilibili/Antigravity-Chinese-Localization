@@ -126,8 +126,8 @@ check('Idle 汉化', translateString('Idle'), '空闲');
 check('Canceling 汉化', translateString('Canceling'), '正在取消');
 check('Updated 当天时间动态汉化', translateString('Updated 13:22'), '更新于 13:22');
 check('Updated 历史时间动态汉化 (中文系统)', translateString('Updated 9月6日, 19:34'), '更新于 9月6日, 19:34');
-check('Updated 历史时间动态汉化 (英文月份自动本地化)', translateString('Updated Sep 6, 19:34'), '更新于 9月6日, 19:34');
-check('Updated 英文月份无逗号', translateString('Updated Oct 15, 08:30'), '更新于 10月15日, 08:30');
+check('Updated 历史时间动态汉化 (英文月份自动本地化)', translateString('Updated Sep 6, 19:34'), '更新于 9 月 6 日, 19:34');
+check('Updated 英文月份无逗号', translateString('Updated Oct 15, 08:30'), '更新于 10 月 15 日, 08:30');
 
 // 6. Electron 原生菜单映射测试
 console.log('\n--- 原生菜单映射测试 ---');

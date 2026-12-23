@@ -159,9 +159,9 @@ const commands = [
   ['fork-2', 'Fork in New Workspace', '在新工作区中派生'],
   ['group-new', 'New Group', '新建分组'],
   ['group-remove', 'Remove from Group', '从分组中移除'],
-  ['project-new', 'New Project...', '新建项目...'],
+  ['project-new', 'New Project...', '新建项目……'],
   ['project-remove', 'Remove from Project', '从项目中移除'],
-  ['project-new', 'New Workspace...', '新建工作区...'],
+  ['project-new', 'New Workspace...', '新建工作区……'],
   ['project-remove', 'Remove from Workspace', '从工作区中移除'],
   ['other', 'External Browser (Default)', '外部浏览器（默认）'],
   ['other', 'Pin Project', 'Pin Project'],
@@ -252,8 +252,8 @@ async function checkClipboardPrompt() {
     assert.equal(win, parent);
     assert.equal(options.type, 'question');
     assert.equal(options.title, '剪贴板访问权限');
-    assert.equal(options.message, `${origin} 请求读取您的剪贴板。`);
-    assert.equal(options.detail, '仅当您确实打算在此网站粘贴文本或数据时，才允许其读取剪贴板。');
+    assert.equal(options.message, `${origin} 请求读取你的剪贴板。`);
+    assert.equal(options.detail, '仅当你确实打算在此网站粘贴文本或数据时，才允许其读取剪贴板。');
     assert.deepEqual(Array.from(options.buttons), ['允许', '阻止']);
     assert.equal(options.defaultId, 1);
     assert.equal(options.cancelId, 1);

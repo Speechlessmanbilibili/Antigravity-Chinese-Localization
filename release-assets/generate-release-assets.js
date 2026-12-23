@@ -77,6 +77,7 @@ def add_file(zf, full_path, arcname):
         or lower.endswith(".json")
         or lower.endswith(".md")
         or lower.endswith(".html")
+        or lower.endswith(".css")
         or lower.endswith(".yml")
         or lower.endswith(".yaml")
         or lower == ".gitattributes"
