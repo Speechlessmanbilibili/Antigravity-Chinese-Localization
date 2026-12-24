@@ -6,7 +6,13 @@ const vm = require('vm');
 const assert = require('assert');
 const { readAsarPackageVersion } = require('../asar-version');
 const { isLocalizedAsar } = require('../auto-restore');
-const { buildDomTranslatorInjection } = require('../src/build-injection');
+const {
+  buildPackedDomTranslatorInjection,
+  buildPersonalUserLatexInjection,
+  USER_LATEX_START_MARKER,
+  USER_LATEX_END_MARKER,
+  transformExtractedFileForPack,
+} = require('../src/personal-pack-transform');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const readyAsarPath = path.join(ROOT_DIR, 'app.asar.ready');
@@ -143,7 +149,7 @@ function assertSingleInjectionMatchesSource(content, label, expectedPayload) {
   const secondEnd = content.indexOf(END_MARKER, firstEnd + END_MARKER.length);
   assert.strictEqual(secondEnd, -1, `${label} 存在重复的 DOM 汉化引擎结束标记`);
   const embedded = content.slice(firstStart, firstEnd + END_MARKER.length);
-  assert.strictEqual(embedded, expectedPayload, `${label} 内嵌的 DOM 汉化引擎与当前 src/build-injection.js 构建结果不一致，请重打 app.asar.ready`);
+  assert.strictEqual(embedded, expectedPayload, `${label} 内嵌的 DOM 汉化引擎与当前 src/personal-pack-transform.js 打包构建结果不一致，请重打 app.asar.ready`);
 }
 
 console.log('=== 开始 app.asar.ready 预编译包完整性与规格验收 ===\n');
@@ -163,7 +169,8 @@ const localized = isLocalizedAsar(readyAsarPath);
 console.log(`3. isLocalizedAsar 指纹识别: ${localized}`);
 assert.strictEqual(localized, true, 'isLocalizedAsar(app.asar.ready) 必须返回 true');
 
-const expectedInjection = buildDomTranslatorInjection();
+const expectedInjection = buildPackedDomTranslatorInjection();
+const expectedUserLatexInjection = buildPersonalUserLatexInjection();
 const preloadStr = extractFileFromAsar(readyAsarPath, 'dist/preload.js');
 const wizardPreloadStr = extractFileFromAsar(readyAsarPath, 'dist/ideInstall/wizardPreload.js');
 const menuStr = extractFileFromAsar(readyAsarPath, 'dist/menu.js');
@@ -177,34 +184,64 @@ const windowControlsStr = distJsFilesPreCheck.includes('dist/customWindowControl
 
 assertSingleInjectionMatchesSource(preloadStr, 'app.asar.ready/dist/preload.js', expectedInjection);
 assertSingleInjectionMatchesSource(wizardPreloadStr, 'app.asar.ready/dist/ideInstall/wizardPreload.js', expectedInjection);
+
+// 校验主窗口 preload.js 唯一且逐字节一致地内嵌用户消息气泡 LaTeX 渲染模块，且向导页不冗余携带
+const latexStart = preloadStr.indexOf(USER_LATEX_START_MARKER);
+assert.notStrictEqual(latexStart, -1, 'app.asar.ready/dist/preload.js 缺少用户消息 LaTeX 渲染模块起始标记');
+assert.strictEqual(preloadStr.indexOf(USER_LATEX_START_MARKER, latexStart + USER_LATEX_START_MARKER.length), -1, 'app.asar.ready/dist/preload.js 存在重复的用户消息 LaTeX 渲染模块');
+const latexEnd = preloadStr.indexOf(USER_LATEX_END_MARKER, latexStart);
+assert.notStrictEqual(latexEnd, -1, 'app.asar.ready/dist/preload.js 缺少用户消息 LaTeX 渲染模块结束标记');
+assert.strictEqual(
+  preloadStr.indexOf(USER_LATEX_END_MARKER, latexEnd + USER_LATEX_END_MARKER.length),
+  -1,
+  'app.asar.ready/dist/preload.js 存在重复的用户消息 LaTeX 渲染模块结束标记'
+);
+assert.strictEqual(
+  preloadStr.slice(latexStart, latexEnd + USER_LATEX_END_MARKER.length),
+  expectedUserLatexInjection,
+  'app.asar.ready/dist/preload.js 内嵌的用户消息 LaTeX 渲染模块与 src/personal-user-latex.js 构建结果不一致'
+);
+assert.strictEqual(wizardPreloadStr.includes(USER_LATEX_START_MARKER), false, 'wizardPreload.js 不应冗余包含用户消息 LaTeX 渲染模块');
 assert.ok(menuStr.includes('const menuTranslationMap = {'), 'dist/menu.js 缺少原生菜单翻译映射');
 assert.ok(ipcStr.includes('const contextMenuTranslationMap = {'), 'dist/ipcHandlers.js 缺少原生右键菜单翻译映射');
 assert.ok(trayStr.includes('退出'), 'dist/tray.js 缺少系统托盘汉化文案');
 assert.ok(updaterStr.includes('检查更新') && updaterStr.includes('重启以应用更新'), 'dist/updater.js 缺少更新菜单状态机汉化映射');
 assert.ok(windowControlsStr.includes('最小化') && windowControlsStr.includes('关闭'), '自定义窗口控制按钮模块 (customWindowControls.js / loadingOverlay.js) 缺少汉化');
-console.log('4. 注入一致性核验: preload.js 与 wizardPreload.js 内嵌引擎与 src/build-injection.js 逐字节一致且纯 LF');
+console.log('4. 注入一致性核验: preload.js 与 wizardPreload.js 内嵌引擎与打包期变换结果逐字节一致且纯 LF');
 
-// 5. 全量校验 app.asar.ready 内所有 dist/*.js 语法合法性，以及与 extracted/dist/ 的双向精确一致性
+// 5. 全量校验 app.asar.ready 内所有 dist/*.js 语法合法性，以及与 extracted/dist/ 经打包期变换后的双向精确一致性
 const distJsFiles = listAsarDistJsFiles(readyAsarPath);
 assert.ok(distJsFiles.length >= 20, `ASAR dist/*.js 数量异常 (${distJsFiles.length})`);
-const extractedDistJsFiles = listExtractedDistJsFiles(extractedDir);
-const asarDistSet = new Set(distJsFiles);
-const extractedDistSet = new Set(extractedDistJsFiles);
-const missingInAsar = extractedDistJsFiles.filter((rel) => !asarDistSet.has(rel));
-const extraInAsar = distJsFiles.filter((rel) => !extractedDistSet.has(rel));
-assert.deepStrictEqual(missingInAsar, [], `extracted/dist 中存在未打入 app.asar.ready 的 JS 文件: ${missingInAsar.join(', ')}`);
-assert.deepStrictEqual(extraInAsar, [], `app.asar.ready 中存在多余的陈旧 JS 文件（extracted/dist 中不存在）: ${extraInAsar.join(', ')}`);
+const hasExtractedDist = fs.existsSync(path.join(extractedDir, 'dist'));
+let extractedCount = 0;
+if (hasExtractedDist) {
+  const extractedDistJsFiles = listExtractedDistJsFiles(extractedDir);
+  extractedCount = extractedDistJsFiles.length;
+  const asarDistSet = new Set(distJsFiles);
+  const extractedDistSet = new Set(extractedDistJsFiles);
+  const missingInAsar = extractedDistJsFiles.filter((rel) => !asarDistSet.has(rel));
+  const extraInAsar = distJsFiles.filter((rel) => !extractedDistSet.has(rel));
+  assert.deepStrictEqual(missingInAsar, [], `extracted/dist 中存在未打入 app.asar.ready 的 JS 文件: ${missingInAsar.join(', ')}`);
+  assert.deepStrictEqual(extraInAsar, [], `app.asar.ready 中存在多余的陈旧 JS 文件（extracted/dist 中不存在）: ${extraInAsar.join(', ')}`);
+}
 let parityChecked = 0;
 for (const rel of distJsFiles) {
   const code = extractFileFromAsar(readyAsarPath, rel);
   new vm.Script(code, { filename: `app.asar.ready/${rel}` });
-  const extPath = path.join(extractedDir, rel);
-  const extCode = fs.readFileSync(extPath, 'utf-8');
-  assert.strictEqual(code, extCode, `app.asar.ready/${rel} 与 extracted/${rel} 内容不一致`);
-  parityChecked++;
+  if (hasExtractedDist) {
+    const extPath = path.join(extractedDir, rel);
+    const extCode = fs.readFileSync(extPath, 'utf-8');
+    const expectedCode = transformExtractedFileForPack(rel, extCode, expectedInjection, expectedUserLatexInjection);
+    assert.strictEqual(code, expectedCode, `app.asar.ready/${rel} 与 extracted/${rel} 打包期预期产物不一致`);
+    parityChecked++;
+  }
 }
-assert.strictEqual(parityChecked, distJsFiles.length, 'app.asar.ready 与 extracted/dist 双向一致性计数不匹配');
-console.log(`5. 语法与源码一致性: ${distJsFiles.length} 个 dist/*.js 全部通过 JS 语法校验（${parityChecked}/${extractedDistJsFiles.length} 个与 extracted/ 双向逐字节一致）`);
+if (hasExtractedDist) {
+  assert.strictEqual(parityChecked, distJsFiles.length, 'app.asar.ready 与 extracted/dist 双向一致性计数不匹配');
+  console.log(`5. 语法与源码一致性: ${distJsFiles.length} 个 dist/*.js 全部通过 JS 语法校验（${parityChecked}/${extractedCount} 个与 extracted/ 双向逐字节一致）`);
+} else {
+  console.log(`5. 语法与源码一致性: ${distJsFiles.length} 个 dist/*.js 全部通过 JS 语法校验（当前目录无 extracted/，跳过源码比对）`);
+}
 
 // 6. 校验 app.asar.ready unpacked 清单（确保 icon.ico 及 chrome-devtools-mcp 根目录 LICENSE / package.json 均保持 unpacked: true）
 const unpackedFiles = listAsarUnpackedFiles(readyAsarPath);

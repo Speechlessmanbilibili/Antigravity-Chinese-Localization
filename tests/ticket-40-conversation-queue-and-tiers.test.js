@@ -53,8 +53,8 @@ function check(desc, actual, expected) {
 }
 
 console.log('--- 1. 排队发送按钮与排队消息卡片文案 ---');
-check('Send all (1) 动态计数翻译', translateString('Send all (1)'), '全部发送 (1)');
-check('Send all (12) 两位计数翻译', translateString('Send all (12)'), '全部发送 (12)');
+check('Send all (1) 动态计数翻译', translateString('Send all (1)'), '全部发送（1）');
+check('Send all (12) 两位计数翻译', translateString('Send all (12)'), '全部发送（12）');
 check('Send all 纯按钮翻译', translateString('Send all'), '全部发送');
 check('Sends after agent finishes working 翻译', translateString('Sends after agent finishes working'), '智能体完成当前工作后发送');
 check('Queued message deleted 提示翻译', translateString('Queued message deleted'), '已删除排队消息');
@@ -72,22 +72,22 @@ check('3 models selected 多模型统计翻译', translateString('3 models selec
 console.log('\n--- 3. 对话页撤销弹窗、过长提示与反馈问卷 ---');
 check('过长对话历史提示 p5', translateString('This conversation grew too large, so the history before this point may be missing or incomplete.'), '此对话已过长，因此该节点之前的历史记录可能已缺失或不完整。');
 check('无法撤回消息提示', translateString('Cannot revert this message'), '无法撤回此消息');
-check('仅回退对话说明', translateString('Only the conversation will be rewound; your files will be left as-is.'), '仅会回退对话内容；您的文件将保持原样不变。');
+check('仅回退对话说明', translateString('Only the conversation will be rewound; your files will be left as-is.'), '仅会回退对话内容；你的文件将保持原样不变。');
 check('View Diff for app.js 动态翻译', translateString('View Diff for app.js'), '查看 app.js 的差异');
 check('错误Determining undo changes 动态翻译', translateString('There was an error determining the code changes that this undo action will make: timeout'), '确定此撤销操作将产生的代码更改时出错：timeout');
-check('等待您的回答', translateString('Waiting for your answer'), '等待您的回答');
-check('等待您的批准', translateString('Waiting for your approval'), '等待您的批准');
+check('等待你的回答', translateString('Waiting for your answer'), '等待你的回答');
+check('等待你的批准', translateString('Waiting for your approval'), '等待你的批准');
 check('已自动继续 Auto-proceeded with', translateString('Auto-proceeded with'), '已自动继续');
 check('Best of N 反馈问卷标题', translateString('Why did you choose this response?'), '你为什么选择此回复？');
 check('Worktree 仓库提示', translateString('Worktrees are available for Git repositories'), 'Git 仓库支持工作树');
 
 console.log('\n--- 4. 时间戳保持英文原样不被翻译（用户明确要求）---');
-check('2m ago 保持不变', translateString('2m ago'), '2m ago');
+check('2m ago 汉化为 2 分钟前', translateString('2m ago'), '2 分钟前');
 check('24m 保持不变', translateString('24m'), '24m');
 check('3m 保持不变', translateString('3m'), '3m');
 check('11h 保持不变', translateString('11h'), '11h');
 check('1mo 保持不变', translateString('1mo'), '1mo');
-check('Just now 保持不变', translateString('Just now'), 'Just now');
+check('Just now 汉化为 刚刚', translateString('Just now'), '刚刚');
 check('Today at 11:50 AM 保持不变', translateString('Today at 11:50 AM'), 'Today at 11:50 AM');
 
 console.log('\n--- 5. shouldSkipNode 装饰栏放行与用户正文绝对免疫校验 ---');
@@ -138,7 +138,7 @@ check('localize.js RELEASE_VERSION >= 2.32.2.1', require('./helpers/translator-l
 
 const asarBuf = fs.readFileSync(readyAsarPath);
 const asarSource = asarBuf.toString('utf-8', 0, Math.min(asarBuf.length, 30000000));
-check('app.asar.ready 包含 全部发送 ($1) 动态正则', asarSource.includes('全部发送 ($1)'), true);
+check('app.asar.ready 包含 全部发送（$1）动态正则', asarSource.includes('全部发送（$1）'), true);
 check('app.asar.ready 包含 智能体完成当前工作后发送', asarSource.includes('智能体完成当前工作后发送'), true);
 check('app.asar.ready 包含 Extra/Max 档位 极高/最高', asarSource.includes('"Extra": "极高"') && asarSource.includes('"Max": "最高"'), true);
 

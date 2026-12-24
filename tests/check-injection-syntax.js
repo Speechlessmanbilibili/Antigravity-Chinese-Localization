@@ -19,6 +19,14 @@ try {
   process.exit(1);
 }
 
+// 同步检查用户消息气泡 LaTeX 渲染模块拼装后语法合法且为纯 LF
+const { buildPersonalUserLatexInjection } = require('../src/build-injection');
+const userLatexCode = buildPersonalUserLatexInjection();
+assert.ok(typeof userLatexCode === 'string' && userLatexCode.length > 200000, 'userLatexCode 长度异常');
+assert.strictEqual(userLatexCode.includes('\r'), false, 'userLatexCode 必须保持纯 LF');
+new vm.Script(userLatexCode, { filename: 'personal-user-latex.bundle.js' });
+console.log('userLatexCode 语法完全合法 (Valid JavaScript, 长度:', userLatexCode.length, ')');
+
 // 同步检查 localize.js 本身语法合法
 const localizeSource = fs.readFileSync(path.join(__dirname, '..', 'localize.js'), 'utf-8');
 new vm.Script(localizeSource);

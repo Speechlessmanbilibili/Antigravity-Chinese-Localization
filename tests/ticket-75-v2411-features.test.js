@@ -210,8 +210,8 @@ check(
 const remoteMgrJs = fs.readFileSync(path.join(distDir, 'remote', 'remoteManager.js'), 'utf8');
 check(
   'dist/remote/remoteManager.js 包含 v2.41.1 新增两条断连详情汉化',
-  remoteMgrJs.includes('无法加载 ${label} (${errorDescription || errorCode})。') &&
-    remoteMgrJs.includes('窗口意外停止 (${reason})。'),
+  remoteMgrJs.includes('无法加载 ${label}（${errorDescription || errorCode}）。') &&
+    remoteMgrJs.includes('窗口意外停止（${reason}）。'),
   true
 );
 
@@ -254,7 +254,7 @@ const staticCases = [
   ['Usage past limits draws from prepaid AI credits.', '超出限额的部分将从预付 AI 点数中扣除。'],
   ['Try attaching fewer files at once or splitting large folders into smaller uploads.', '请减少单次添加的附件数量，或将大文件夹拆分后分批上传。'],
   ['Refresh plan and quota', '刷新方案与配额'],
-  ["We couldn't load your available plans. Please try again.", '无法加载您的可用方案，请重试。'],
+  ["We couldn't load your available plans. Please try again.", '无法加载你的可用方案，请重试。'],
   ['Your models and quota now reflect your new plan.', '已根据新方案更新可用模型和配额。'],
   ['High-stakes browser action', '高风险浏览器操作'],
   ['Add to Chat', '添加到对话'],
@@ -275,8 +275,8 @@ const staticCases = [
   ['by Organization', '由组织提供'],
   ['Blocked by Organization Policy', '已被组织策略阻止'],
   ['Organization MCP Allowlist (Read-Only)', '组织 MCP 白名单（只读）'],
-  ["Your organization's allowlist controls which MCP servers can be installed.", '您的组织白名单控制可安装的 MCP 服务器。'],
-  ['No MCP servers are currently allowed by your organization.', '您的组织目前未允许任何 MCP 服务器。'],
+  ["Your organization's allowlist controls which MCP servers can be installed.", '你的组织白名单控制可安装的 MCP 服务器。'],
+  ['No MCP servers are currently allowed by your organization.', '你的组织目前未允许任何 MCP 服务器。'],
   ['Cloud automation', '云端自动化'],
   ['Cloud automation credentials expired — re-authorize to resume scheduled runs.', '云端自动化凭据已过期。请重新授权以恢复定时运行。'],
   ['Cloud automation credentials expire soon — renew to keep runs going.', '云端自动化凭据即将过期。请及时续期，以免影响任务运行。'],
@@ -296,7 +296,7 @@ const dynamicCases = [
   ['Failed to start sign-in: Server domain is not allowed for this plugin. Allowed domains: example.com, *.test.dev.', '无法启动登录流程：此插件不允许使用该服务器域名。允许的域名为 example.com, *.test.dev。'],
   ['Server domain is not allowed for this plugin. Allowed domains: a.test, b.test.', '此插件不允许使用该服务器域名。允许的域名为 a.test, b.test。'],
   ['Failed to start sign-in: Settings $1 $&', '无法启动登录流程：Settings $1 $&'],
-  ['Telemetry is disabled for enterprise and Google Cloud plans. Antigravity does not collect any of your prompts, content, or model responses, but still collects general usage patterns (e.g., feature adoption, active user counts).', '企业版和 Google Cloud 方案已停用遥测。Antigravity 不会收集您的提示词、内容或模型回复，但仍会收集功能使用情况、活跃用户数等总体使用数据。'],
+  ['Telemetry is disabled for enterprise and Google Cloud plans. Antigravity does not collect any of your prompts, content, or model responses, but still collects general usage patterns (e.g., feature adoption, active user counts).', '企业版和 Google Cloud 方案已禁用遥测。Antigravity 不会收集你的提示词、内容或模型回复，但仍会收集功能使用情况、活跃用户数等总体使用数据。'],
   ['1 tool', '1 个工具'],
   ['12 tools', '12 个工具'],
   ['Waiting on @coordinator', '等待 @coordinator'],
@@ -307,7 +307,7 @@ const dynamicCases = [
   ['The folder "Run $&" exceeds the 1,000 file upload limit.', '文件夹“Run $&”超出 1,000 个文件的上传上限。'],
   ['Direct upload limits: up to 5 files and 20 MB per message, or 1,000 files per folder.', '直接上传限额：每条消息最多 5 个文件且总计 20 MB，或每个文件夹最多 1,000 个文件。'],
   ['Direct upload limits: up to 1,000 files and 2 GB per message, or 12,500 files per folder.', '直接上传限额：每条消息最多 1,000 个文件且总计 2 GB，或每个文件夹最多 12,500 个文件。'],
-  ['Required to create: title, available run location, project, account connection, trigger, instructions', '创建前请补全：标题、可用的运行位置、项目、账户连接、触发器、指令'],
+  ['Required to create: title, available run location, project, account connection, trigger, instructions', '创建前请补全：标题、可用的运行位置、项目、账号连接、触发器、指令'],
   ['Required to continue: unique name, hourly, daily, or weekly schedule, instructions', '继续前请补全：未被占用的名称、运行计划（每小时、每天或每周）、指令'],
   ['Required to save: prompt, valid schedule', '保存前请补全：提示词、有效的运行计划'],
   ['Required to save: unique title, Settings $&, Run, label, label', '保存前请补全：未被占用的标题、Settings $&、Run、label、label'],
@@ -325,7 +325,7 @@ const dynamicCases = [
   ['example.com refused to connect.', 'example.com 拒绝了连接请求。'],
   ['This site’s server IP address could not be found.', '找不到此网站的服务器 IP 地址。'],
   // 方案切换 / 组织策略 / 上传限额弹窗（含 $& 安全）
-  ['You are now on Pro', '您当前已切换至 Pro'],
+  ['You are now on Pro', '你当前已切换至 Pro'],
   ['Settings blocked by organization policy', 'Settings 已被组织策略阻止'],
   ['The folder "Settings" exceeds the 100 file upload limit.', '文件夹“Settings”超出 100 个文件的上传上限。'],
   ['The folder "Proj $&" exceeds the 50 MB upload limit.', '文件夹“Proj $&”超出 50 MB 的上传上限。'],
@@ -336,7 +336,7 @@ const dynamicCases = [
 
   // chrome.i18n 折叠为单节点的历史模板
   ['Invited by @Settings', '邀请人：@Settings'],
-  ["You're in control — the agent has stopped. Finish in Slack, then message the agent if you want it to continue.", '由您接管中——智能体已停止。请在 Slack 中完成操作，如需智能体继续执行请再发消息。'],
+  ["You're in control — the agent has stopped. Finish in Slack, then message the agent if you want it to continue.", '由你接管中——智能体已停止。请在 Slack 中完成操作，如需智能体继续执行请再发消息。'],
   ['Already turned on Voice?', '已开启 Voice？'],
   ['12,345 of 1,000,000 tokens', '12,345 / 1,000,000 Token'],
   ['12,345 / 1,000,000 tokens (1%)', '12,345 / 1,000,000 Token（1%）'],
@@ -346,7 +346,7 @@ const dynamicCases = [
   ['Command: git status', '命令：git status'],
   ['Opened from /Users/foo/rules.json — edits here update the single shared list.', '已从 /Users/foo/rules.json 打开——此处的编辑会更新同一份共享列表。'],
   ['Are you sure you want to delete Settings?', '确定要删除 Settings 吗？'],
-  ['Uploading Settings...', '正在上传 Settings...'],
+  ['Uploading Settings...', '正在上传 Settings……'],
   ['Download report.xlsx', '下载 report.xlsx'],
   ['Suggested plugin: antigravity-plugins-partners/plugin/firecrawl', '推荐插件：antigravity-plugins-partners/plugin/firecrawl'],
   ['Side Question: Settings', '侧边提问：Settings'],
@@ -473,7 +473,7 @@ for (const [en, zh] of dynamicCases) {
   check('markdown-root 放行 agent-embed html-selection-add-to-chat', addChatBtn.textContent, '添加到对话');
   check('markdown-root 放行 agent-embed html-selection-comment', commentBtn.textContent, '评论');
   check('markdown-root 放行 agent-embed-open-button aria-label', openTabBtn.getAttribute('aria-label'), '在标签页中打开');
-  check('markdown-root 放行 code-block-preview-toggle (Preview / Raw)', [previewBtn.textContent, rawBtn.textContent], ['预览', '原始数据']);
+  check('markdown-root 放行 code-block-preview-toggle (Preview / Raw)', [previewBtn.textContent, rawBtn.textContent], ['预览', '源码']);
   check('markdown-root 放行 plugin-card-fallback 且保护 <code> 插件 ID', [pluginFallback.textContent, fallbackCode.textContent], ['推荐插件：Settings', 'Settings']);
   check('markdown-root 放行 chat-credential-card-action 与 scope，保护 hosts', [credScope.textContent, credAction.textContent, credHosts.textContent], ['项目', '保存', 'Settings']);
   check('markdown-code-block-preview 内嵌伪造按钮严格跳过', fakeInsidePreview.textContent, 'Add to Chat');
@@ -620,7 +620,8 @@ for (const [en, zh] of dynamicCases) {
   const plainAlt = mockEl('img', [], { alt: 'Final result screenshot of Settings' });
   translateNode(plainAlt);
   check('普通图片 alt 保持原文', plainAlt.getAttribute('alt'), 'Final result screenshot of Settings');
-  check('普通时间与名称保留', ['Just now', 'Yes', 'Table', 'Arguments'].map(translateString), ['Just now', 'Yes', 'Table', 'Arguments']);
+  // 个人分支全局汉化 Just now -> 刚刚，其余通用 UI 短词（Yes / Table / Arguments）保持受控不全局抢译
+  check('普通时间与名称保留', ['Just now', 'Yes', 'Table', 'Arguments'].map(translateString), ['刚刚', 'Yes', 'Table', 'Arguments']);
 
   // 侧栏使用独立的时间标签。不要翻译与时间或普通菜单撞词的标题、文件名、徽章。
   const age = mockEl('span', [mockText('13d')], { 'data-screenshot-volatile': 'true' },
@@ -650,7 +651,7 @@ for (const [en, zh] of dynamicCases) {
   translateNode(mockEl('div', [otherTime, fileTitle]));
   check('普通时间和文件名不匹配侧栏规则', [otherTime.textContent, fileTitle.textContent, translateString('13d')], ['13d', '13d', '13d']);
 
-  // 用户消息、回复及错误消息底部的时间使用相同的格式，消息正文和示例中的时间不变。
+  // 用户消息、回复及错误消息底部的时间使用相同的格式；个人分支全局汉化带 ago 的相对时间，同时严格保护用户消息正文与代码块。
   for (const style of [
     ['text-sm', 'text-muted-foreground', 'select-none', 'px-1', 'whitespace-nowrap'],
     ['text-xs', 'text-muted-foreground', 'cursor-default', 'px-1', 'whitespace-nowrap'],
@@ -661,7 +662,7 @@ for (const [en, zh] of dynamicCases) {
     for (const [en, zh] of [['13d ago', '13 天前'], ['just now', '刚刚'], ['1m ago', '1 分钟前'], ['3mo ago', '3 个月前']]) {
       stamp.firstChild.nodeValue = en;
       translateNode(footer);
-      check('消息时间动态刷新 ' + en, [stamp.textContent, plain.textContent], [zh, '13d ago']);
+      check('消息时间动态刷新 ' + en, [stamp.textContent, plain.textContent], [zh, '13 天前']);
     }
   }
   const userTime = mockEl('span', [mockText('2h ago')], { 'data-screenshot-volatile': 'true', 'data-tooltip-id': 'stamp' },
@@ -905,9 +906,9 @@ for (const [en, zh] of [
   ['Add bundle installs 3 plugins; the ones you already have stay as they are.', '点击“添加组合包”将安装 3 个插件；已安装的插件将保持不变。'],
   ['Imported 2 cookies from Chrome.', '已从 Chrome 导入 2 条 Cookie。'],
   ['Imported 1 cookie.', '已导入 1 条 Cookie。'],
-  ['Using computer · Chrome · Thinking (4s)…', '正在使用电脑 · Chrome · 思考中（4 秒）…'],
+  ['Using computer · Chrome · Thinking (4s)…', '正在使用电脑 · Chrome · 思考中（4 秒）……'],
   ['Using computer · Safari · Open tab (12s)', '正在使用电脑 · Safari · Open tab（12 秒）'],
-  ['Chrome can\'t be controlled by Computer Use. Browser Use is disabled by your organization\'s administrator.', '计算机使用无法控制 Chrome。您的组织管理员已停用浏览器使用。'],
+  ['Chrome can\'t be controlled by Computer Use. Browser Use is disabled by your organization\'s administrator.', '计算机使用无法控制 Chrome。你的组织管理员已禁用浏览器使用。'],
   ['Expires in 04:59', '04:59 后过期'],
   ['Connected 3 mins ago', '3 分钟前连接'],
   ['2 remote devices connected to this computer.', '2 台远程设备已连接到此计算机。'],
@@ -1005,7 +1006,7 @@ for (const [en, zh] of [
   for (const [outcome, label, expected] of [
     ['ok', 'Settings', 'Settings'], ['unknown', 'Run', 'Run'], ['ok', 'Today 9:05 AM', 'Today 9:05 AM'],
     ['ok', 'Completed', '已完成'], ['unknown', 'Ran', '已运行'],
-    ['running', 'Running: Run $&', '正在运行：Run $&'], ['needsInput', 'Waiting for your input: Settings', '等待您的输入：Settings'],
+    ['running', 'Running: Run $&', '正在运行：Run $&'], ['needsInput', 'Waiting for your input: Settings', '等待你的输入：Settings'],
   ]) {
     const stamp = mockEl('span', [mockText('Dec 15, 2027, 5:32 PM')], {}, ['whitespace-nowrap', 'text-secondary-foreground', 'tabular-nums']);
     const detail = mockEl('span', [mockText(label)], {}, ['truncate', 'text-secondary-foreground']);
@@ -1018,7 +1019,7 @@ for (const [en, zh] of [
   }
   const other = mockEl('span', [mockText('Fri 3:05 PM')], { title: 'Settings' }, ['whitespace-nowrap', 'tabular-nums']);
   translateNode(other);
-  check('相同样式的普通控件仍按既有规则处理', [other.textContent, other.getAttribute('title')], ['Fri 3:05 PM', '设置']);
+  check('相同样式的普通控件按个人全局短星期时间规则处理', [other.textContent, other.getAttribute('title')], ['周五 15:05', '设置']);
 }
 
 // 自定义名称与系统按钮同名时，删除提示和详情标题使用原名。
@@ -1059,8 +1060,8 @@ for (const [en, zh] of [
     ['sidecar-side-panel-callout', 'div', "Stream and control Build Monitor directly in the side pane.", "可直接在侧边窗格中查看 Build Monitor 的实时画面并进行操作。"],
     ['automation-settings-edit', 'span', "Drive, read-only", "Drive（只读）"],
     ['automation-detail-page', 'p', "Sync $1, always on.", "Sync $1（常驻运行）"],
-    ['post-onboarding-terms-body', 'p', "Telemetry is turned off for your account. Antigravity does not collect any of your prompts, content, or model responses but will still collect general usage patterns (e.g., feature adoption, active user counts).", "您的账户已关闭遥测功能。Antigravity 不会收集您的提示词、内容或模型回复，但仍会收集功能使用情况、活跃用户数等总体使用数据。"],
-    ['post-onboarding-terms-body', 'p', "Antigravity does not collect any of your prompts, content, or model responses but does collect general usage patterns such as feature adoption and active user counts (“product analytics”). Telemetry data will be handled in accordance with the Google Privacy Policy.", "Antigravity 不会收集您的提示词、内容或模型回复，但会收集功能使用情况、活跃用户数等总体使用数据（“产品分析”）。遥测数据将按照《Google 隐私权政策》处理。"],
+    ['post-onboarding-terms-body', 'p', "Telemetry is turned off for your account. Antigravity does not collect any of your prompts, content, or model responses but will still collect general usage patterns (e.g., feature adoption, active user counts).", "你的账号已关闭遥测功能。Antigravity 不会收集你的提示词、内容或模型回复，但仍会收集功能使用情况、活跃用户数等总体使用数据。"],
+    ['post-onboarding-terms-body', 'p', "Antigravity does not collect any of your prompts, content, or model responses but does collect general usage patterns such as feature adoption and active user counts (“product analytics”). Telemetry data will be handled in accordance with the Google Privacy Policy.", "Antigravity 不会收集你的提示词、内容或模型回复，但会收集功能使用情况、活跃用户数等总体使用数据（“产品分析”）。遥测数据将按照《Google 隐私权政策》处理。"],
   ];
   for (const [id, tag, en, zh] of scopes) {
     const leaf = mockEl(tag, [mockText(en)], {}, ['leading-5', 'text-foreground', 'leading-7', 'text-[15px]']);
@@ -1087,11 +1088,15 @@ for (const [en, zh] of [
   const domain = "Web search prioritized results from docs.example.org. The LLM decided that this would yield the best results. If this is not desired, you can simply tell the agent to search without a domain filter.";
   check('含点的域名不截断', translateString(domain), "本次网页搜索优先显示了来自 docs.example.org 的结果。语言模型认为这样能获得最佳结果。如不需要，可直接让智能体搜索时不按域名筛选。");
   check('域名提示翻译幂等', translateString(translateString(domain)), translateString(domain));
-  for (const label of ['Drive, read-only', 'Reads Calendar', 'Sync $1, always on.', 'Drive can now read files']) {
+  for (const label of ['Reads Calendar', 'Sync $1, always on.', 'Drive can now read files']) {
     const ordinary = mockEl('span', [mockText(label)]);
     translateNode(ordinary);
     check('普通文本不套用控件规则 ' + label, ordinary.textContent, label);
   }
+  // 个人分支有意支持全局只读后缀（Drive, read-only -> Drive（只读））
+  const globalReadOnly = mockEl('span', [mockText('Drive, read-only')]);
+  translateNode(globalReadOnly);
+  check('个人分支全局只读后缀 Drive, read-only', globalReadOnly.textContent, 'Drive（只读）');
   // PR #192 收尾加固：ICU \u202f 窄空格时间、直引号条款及同屏「本地权限」统一
   check('同屏本地权限副标题统一 #1', translateString('Inherits from global settings. Local permissions have higher priority.'), '继承自全局设置。本地权限具有更高的优先级。');
   check('同屏本地权限副标题统一 #2', translateString('Local permissions have higher priority.'), '本地权限具有更高的优先级。');
@@ -1099,29 +1104,29 @@ for (const [en, zh] of [
   const straightQuoteP = mockEl('p', [mockText('Antigravity does not collect any of your prompts, content, or model responses but does collect general usage patterns such as feature adoption and active user counts ("product analytics"). Telemetry data will be handled in accordance with the Google Privacy Policy.')]);
   const straightQuoteTerms = mockEl('div', [straightQuoteP], { 'data-testid': 'post-onboarding-terms-body' });
   translateNode(straightQuoteTerms);
-  check('post-onboarding-terms-body 直引号兼容', straightQuoteP.textContent, 'Antigravity 不会收集您的提示词、内容或模型回复，但会收集功能使用情况、活跃用户数等总体使用数据（“产品分析”）。遥测数据将按照《Google 隐私权政策》处理。');
+  check('post-onboarding-terms-body 直引号兼容', straightQuoteP.textContent, 'Antigravity 不会收集你的提示词、内容或模型回复，但会收集功能使用情况、活跃用户数等总体使用数据（“产品分析”）。遥测数据将按照《Google 隐私权政策》处理。');
 }
 
 // v2.43.0 客户端文案，覆盖权限、发送时机、导入范围与扩展市场提示（PR #195）。
 {
   for (const [en, zh] of [
-    ['Manage your plan, model quota, and credits.', '管理您的订阅方案、模型配额和 AI 点数。'],
+    ['Manage your plan, model quota, and credits.', '管理你的订阅方案、模型配额和 AI 点数。'],
     ['Third-Party Models', '第三方模型'],
     ['More send options', '更多发送选项'],
     ['Send after current turn finishes', '本轮结束后发送'],
     ['Cancel active turn and send now', '取消当前轮次并立即发送'],
-    ['Remember your preferences across local chats. Uses your quota.', '在本机的不同对话中记住您的偏好。此功能会消耗配额。'],
+    ['Remember your preferences across local chats. Uses your quota.', '在本机的不同对话中记住你的偏好。此功能会消耗配额。'],
     ['Response Language', '回复语言'],
     ['Saved memories', '已保存的记忆'],
     ['Notification badge', '通知角标'],
-    ['Off until reviewed', '检查前保持停用'],
+    ['Off until reviewed', '检查前保持禁用'],
     ['Imports recent local chats from the last 30 days (up to 50).', '导入最近 30 天内的本地对话，最多 50 条。'],
     ['Allow cloud conversations to access this device', '允许云端对话访问此设备'],
     ['New Conversation in Separate Cloud Environment', '在独立的云端环境中新建对话'],
     ['Remote computer setting', '远程计算机设置'],
     ['Could not apply the selected permissions: remote computer permissions are unavailable', '无法应用所选权限，远程计算机权限当前不可用。'],
     ['Hide holiday hat', '隐藏节日帽'],
-    ['Your Gemini usage limits have been reset!', '您的 Gemini 用量额度已重置！'],
+    ['Your Gemini usage limits have been reset!', '你的 Gemini 用量额度已重置！'],
     ['Advanced (Git ref, sparse paths)', '高级选项（Git 引用、稀疏检出路径）'],
     ['Adding a marketplace installs nothing. It only makes its plugins browsable. It has not been reviewed.', '添加扩展市场后只能浏览其中的插件，不会自动安装任何内容。此扩展市场尚未经过审核。'],
     ['User location is not supported for the API use.', '当前所在地区不支持使用此 API。'],
@@ -1207,7 +1212,7 @@ for (const [en, zh] of [
   const tid = id => ({ 'data-testid': id });
   const button = (id, label, attrs = {}) => mockEl('button', [], { ...tid(id), 'aria-label': label, ...attrs });
   for (const [text, expected] of [
-    ['Loading QA $& permissions…', '正在加载“QA $&”的权限…'],
+    ['Loading QA $& permissions…', '正在加载“QA $&”的权限……'],
     ['Settings permissions are unavailable', '“Settings”的权限不可用'],
     ['Change permissions on Lab (Dev)', '在“Lab (Dev)”上更改权限'],
   ]) {
@@ -1242,7 +1247,7 @@ for (const [en, zh] of [
     tip.ownerDocument = { querySelectorAll: () => [trigger] };
     translateNode(trigger);
     translateNode(tip);
-    check('未关联的权限提示，焦点状态 ' + focused, tip.textContent, focused ? '正在加载“Lab 02”的权限…' : source);
+    check('未关联的权限提示，焦点状态 ' + focused, tip.textContent, focused ? '正在加载“Lab 02”的权限……' : source);
   }
   const hidden = button('project-selector-trigger', 'Select workspace, current: Settings');
   translateNode(mockEl('pre', [hidden]));
@@ -1262,10 +1267,15 @@ for (const [en, zh] of [
   translateNode(task);
   translateNode(task);
   check('任务进度刷新及重复处理', task.textContent, '已启动 Run QA ($1)');
-  for (const text of ['Always allow QA $&', 'Starting Run QA', 'Started Run QA ($1)']) {
+  for (const [text, expected] of [
+    ['Always allow QA $&', 'Always allow QA $&'],
+    // 个人分支有意支持全局子智能体动作前缀（Starting / Started <target>）
+    ['Starting Run QA', '正在启动 Run QA'],
+    ['Started Run QA ($1)', '已启动 Run QA ($1)'],
+  ]) {
     const other = mockEl('span', [mockText(text)]);
     translateNode(other);
-    check('无控件上下文时保留原文 ' + text, other.textContent, text);
+    check('无控件上下文时规则边界 ' + text, other.textContent, expected);
   }
   const live = button('computer-subagent-open-live', 'Started Run, QA $&, Watch live');
   translateNode(live);
@@ -1299,14 +1309,14 @@ for (const [en, zh] of [
   translateNode(cost);
   check('费用摘要内层保留美元精度', cost.getAttribute('aria-label'), '费用摘要：本轮：1.2K/42 $0.020 · 总计：2.5K/123 $0.070');
   for (const [id, tag, en, zh] of [
-    ['settings-import-modal', 'p', "Choose what to bring over from VS Code. Your existing setup won't be affected.", '请选择要从 VS Code 导入的内容。您现有的配置不会受到影响。'],
+    ['settings-import-modal', 'p', "Choose what to bring over from VS Code. Your existing setup won't be affected.", '请选择要从 VS Code 导入的内容。你现有的配置不会受到影响。'],
     ['settings-import-category-option-toolsAndSetup', 'span', 'Tools & setup (7)', '工具与配置（7）'],
     ['settings-import-category-option-chatSessions', 'span', 'Chat sessions (1,234)', '聊天会话（1,234）'],
     ['settings-import-category-option-mcp', 'span', 'MCP servers (3)', 'MCP 服务器（3）'],
     ['settings-import-category-option-prompts', 'span', 'Prompts (5)', '提示词（5）'],
-    ['auto-locale-butter-bar', 'span', 'Display language was automatically set to 简体中文 based on your system settings.', '已根据您的系统设置将显示语言自动设为“简体中文”。'],
+    ['auto-locale-butter-bar', 'span', 'Display language was automatically set to 简体中文 based on your system settings.', '已根据你的系统设置将显示语言自动设为“简体中文”。'],
     ['manage-marketplace-row-dev', 'div', '3 plugins · Synced 2 minutes ago · Maintained by Settings', '3 个插件 · 上次同步：2 分钟前 · 由 Settings 维护'],
-    ['bundle-detail', 'p', '4 个插件. Managed by your organization. Disabling the bundle turns off its plugins.', '4 个插件。由您的组织管理。停用此组合包会同时停用其中的插件。'],
+    ['bundle-detail', 'p', '4 个插件. Managed by your organization. Disabling the bundle turns off its plugins.', '4 个插件。由你的组织管理。禁用此组合包会同时禁用其中的插件。'],
   ]) {
     const item = mockEl(tag, [mockText(en)], {}, ['text-sm', 'text-muted-foreground']);
     const parent = mockEl('div', [item], tid(id));
@@ -1327,7 +1337,7 @@ for (const [en, zh] of [
     ['add-marketplace-preview', '1 个插件 · Maintained by Test $1', '1 个插件 · 由 Test $1 维护'],
     ['marketplace-unsynced', 'Settings has not synced yet. Its plugins show up here once it has.', 'Settings 尚未同步。同步后，其中的插件会显示在此处。'],
     ['bundle-detail', '3 个插件. Disabling or removing the bundle applies only to the ones it installed.', '共 3 个插件。禁用或移除组合包仅影响由该组合包安装的插件。'],
-    ['other', 'Synced yesterday', 'Synced yesterday'],
+    ['other', 'Synced yesterday', '同步于昨天'],
   ]) {
     const label = mockEl(id === 'bundle-detail' || id === 'marketplace-unsynced' ? 'p' : 'div',
       [mockText(source)], {}, ['text-sm', 'text-muted-foreground']);

@@ -97,7 +97,7 @@ try {
 const hudJs = fs.readFileSync(path.join(hudDistDir48, 'computer', 'hud.js'), 'utf-8');
 check(
   'hud.js 适配 v2.34.0 Allow again ➔ 重新允许 与中文 title 并保留 IPC 令牌',
-  hudJs.includes('AGY 正在控制您的 Mac') &&
+  hudJs.includes('AGY 正在控制你的 Mac') &&
     hudJs.includes('<button id="stop">停止</button>') &&
     hudJs.includes('title="重新允许智能体使用此 Mac。已停止的任务不会自动重启。">重新允许</button>') &&
     hudJs.includes('agy-hud:stop') &&
@@ -109,7 +109,7 @@ const hudState = require(path.join(hudDistDir48, 'computer', 'hudState.js'));
 check(
   'hudState.hudView user_takeover 输出接管文案',
   hudState.hudView({ agentActive: true, paused: true, pauseCause: 'user_takeover' }),
-  { state: 'paused', text: '您已接管 — 智能体已停止', visible: true }
+  { state: 'paused', text: '你已接管 — 智能体已停止', visible: true }
 );
 check(
   'hudState.hudView agent_stop 输出停止文案',
@@ -152,7 +152,7 @@ const dictChecks = [
   ['Skip', '跳过'],
   ['Skipped', '已跳过'],
   ['Add note', '添加备注'],
-  ['Add a note or condition...', '添加备注或条件...'],
+  ['Add a note or condition...', '添加备注或条件……'],
   ['In chat', '在对话中查看'],
   ['Resolved in chat', '已在对话中处理'],
   ['Replaced by newer request', '已被新请求替代'],
@@ -164,7 +164,7 @@ const dictChecks = [
   ['Yes, allow for this conversation', '是，在当前对话中允许'],
   ['Runtime permission', '运行时权限'],
   ['Permission approval scope', '权限审批作用域'],
-  ['Tell the agent what to do instead...', '告诉智能体改为执行什么操作...'],
+  ['Tell the agent what to do instead...', '告诉智能体改为执行什么操作……'],
   ['Deny with note', '附带备注拒绝'],
   ['Customize Sidebar', '自定义侧边栏'],
   ['Idle Conversations', '空闲对话'],
@@ -177,12 +177,12 @@ const dictChecks = [
   ['Manual Order', '手动排序'],
   ['Needs Input', '等待输入'],
   ['Unsent draft', '未发送的草稿'],
-  ["Screen locked: agents can't use this Mac until you unlock it", '屏幕已锁定：在您解锁之前，智能体无法使用此 Mac'],
-  ['Connecting to the live preview…', '正在连接实时预览…'],
+  ["Screen locked: agents can't use this Mac until you unlock it", '屏幕已锁定：在你解锁之前，智能体无法使用此 Mac'],
+  ['Connecting to the live preview…', '正在连接实时预览……'],
   ['Open System Settings ↗', '打开系统设置 ↗'],
   ['Allowed ✓', '已允许 ✓'],
   ['Continue Task →', '继续任务 →'],
-  ['Searching older messages…', '正在搜索更早的消息…'],
+  ['Searching older messages…', '正在搜索更早的消息……'],
   ['UI Plugin (SidePanel)', 'UI 插件（侧边栏面板）'],
   ['This plugin is currently stopped. Events and stdout streams will appear here once started.', '此插件当前已停止。启动后，事件和标准输出流将在此处显示。'],
   ['No sign-in required. This app is ready to use.', '无需登录，此应用已就绪可用。'],
@@ -201,11 +201,11 @@ const dynamicChecks = [
   [' menu).', ' 菜单）中查看。'],
   [
     'Telemetry is turned off for your account. This means Antigravity does not collect any of your prompts, content, or model responses, but will still collect general usage patterns (e.g., feature adoption, active user counts).',
-    '您的账户已关闭遥测功能。这意味着 Antigravity 不会收集您的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用率、活跃用户数）。',
+    '你的账号已关闭遥测功能。这意味着 Antigravity 不会收集你的任何提示词、内容或模型回复，但仍会收集常规使用模式（例如功能采用率、活跃用户数）。',
   ],
   ['Open Accessibility settings', '打开辅助功能设置'],
   ['Reopen Screen Recording settings', '重新打开屏幕录制设置'],
-  ['Antigravity needs both to use your computer.', 'Antigravity 需要辅助功能和屏幕录制权限才能控制您的电脑。'],
+  ['Antigravity needs both to use your computer.', 'Antigravity 需要辅助功能和屏幕录制权限才能控制你的电脑。'],
   ['Relaunch Antigravity to finish Screen Recording.', '重启 Antigravity 以完成屏幕录制权限配置。'],
   ['2 agents working, live preview unavailable', '2 个智能体正在工作，实时预览不可用'],
   ['Live preview unavailable · not installed', '实时预览不可用 · 未安装'],
@@ -258,7 +258,7 @@ for (const sample of [
 }
 
 check('模型名称与版本保持原生: Gemini 4', translateString('Gemini 4'), 'Gemini 4');
-check('相对时间保持原生: 2m ago', translateString('2m ago'), '2m ago');
+check('相对时间汉化: 2m ago', translateString('2m ago'), '2 分钟前');
 check('小写项目名保持原生: antigravity-cn', translateString('antigravity-cn'), 'antigravity-cn');
 check(
   '输入组件豁免: TEXTAREA 不翻译',

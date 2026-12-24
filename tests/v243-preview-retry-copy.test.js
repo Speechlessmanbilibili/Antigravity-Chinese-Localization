@@ -40,9 +40,9 @@ const staticCases = [
   ['Generated image preview', '生成的图片预览'],
   ['Generated media', '生成的媒体'],
   ['Artifact image', '产物图片'],
-  ["Let's review and manage my saved memories...", '我们来查看并管理我已保存的记忆...'],
+  ["Let's review and manage my saved memories...", '我们来查看并管理我已保存的记忆……'],
   ['hourly, daily, or weekly schedule', '每小时、每天或每周时间表'],
-  ['account connection', '账户连接'],
+  ['account connection', '账号连接'],
 ];
 
 for (const [input, expected] of staticCases) {
@@ -60,7 +60,9 @@ const dynamicCases = [
   ['Open video preview 1 of 2, demo.mp4', '打开第 1 个视频预览（共 2 个），“demo.mp4”'],
   ['Open video preview 1 of 2', '打开第 1 个视频预览（共 2 个）'],
   ['View video attachment 3', '查看视频附件 3'],
-  ['Delete side question: How does caching work?', '删除分支问题：How does caching work?'],
+  ['Delete side question: How does caching work?', '删除侧边提问：How does caching work?'],
+  ['Delete side question:foo', '删除侧边提问：foo'],
+  ['Delete side question: ' + 'a'.repeat(130), '删除侧边提问：' + 'a'.repeat(130)],
   ['Primary color picker', 'Primary颜色选择器'],
   ['Authenticated as alice@example.com', '已以 alice@example.com 身份通过身份验证'],
 ];
@@ -120,6 +122,8 @@ const passthroughCases = [
   '背景颜色选择器',
   '团队市场 尚未同步。同步后，其中的插件会显示在此处。',
   'Community Hub 尚未同步。同步后，其中的插件会显示在此处。',
+  'Delete side question: ',
+  'Delete side question: ' + 'a'.repeat(161),
 ];
 
 for (const input of passthroughCases) {

@@ -101,7 +101,7 @@ check('localize.js 包含 Pinned Conversations 映射', localizeSource.includes(
 check('localize.js 包含 See all (N) 动态正则', localizeSource.includes('/^See all\\\\s*\\\\(([^)]+)\\\\)$/i') || localizeSource.includes('/^See all\\s*\\(([^)]+)\\)$/i'), true);
 
 
-check('行为级验证: See all (12) 动态翻译', translateString('See all (12)'), '查看全部 (12)');
+check('行为级验证: See all (12) 动态翻译', translateString('See all (12)'), '查看全部（12）');
 check('行为级验证: Fold lines 10-25 动态翻译', translateString('Fold lines 10-25'), '折叠第 10-25 行');
 
 console.log('\n========================================');

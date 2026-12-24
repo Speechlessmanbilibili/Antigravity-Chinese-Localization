@@ -9,12 +9,12 @@
 
 ### 1. 官方 v2.43.1 拆包核验与冷启动竞态修复确认
 - **官方热修核验**：实测拆包官方 `v2.43.1` `language_server.exe` 内嵌前端 `main.js`（增量 `+1,189` 字节），确认 Google 官方已按发布说明（`Restores the Language setting in Appearance for returning signed-in users.`）将 `v2.43.0` 中的冷启动 `V6e` 死锁重写为 `v7e` / `t7e`（无论 `qa` 状态如何均放行 `setEnabled(true)`，仅抑制自动切语言闪烁），修复了 #203 所定位的竞态死锁。
-- **灰度状态核验**：`customFlag: "enable-i18n"` 仍受服务端 Mendel 灰度实验控制；已进入灰度的账户升级 `v2.43.1` 后现可正常显示官方语言菜单，但尚未进入灰度的账户升级后仍为默认英文界面，可直接使用本版社区汉化补丁无缝衔接。
+- **灰度状态核验**：`customFlag: "enable-i18n"` 仍受服务端 Mendel 灰度实验控制；已进入灰度的账号升级 `v2.43.1` 后现可正常显示官方语言菜单，但尚未进入灰度的账号升级后仍为默认英文界面，可直接使用本个人润色版补丁无缝衔接。
 - **全量零差异同步**：逐文件比对官方 `v2.43.1` `app.asar` 全部 `1,204` 个条目（`826` 个打包文件 + `378/378` `app.asar.unpacked`）与内嵌 `i18n/`——除 `package.json` 版本号由 `2.43.0` 升至 `2.43.1` 外，全部 `212/212` `dist/*.js` 主进程模块、`7,577` 条 `en.json` / `zh-CN.json`、`1,830` 个 `data-testid` 与 Electron Fuses（`101100011`）均与 `v2.43.0` 完全一致（0 增删改）。
 
 ### 2. 打包规格与全量回归验收
-- **版本元数据与预制包同步**：同步更新 `package.json`、`extracted/package.json`、`localize.js`（`CURRENT_VERSION` / `RELEASE_VERSION`）与控制中心 `index.html` 至 `2.43.1`；静态词典保持 **`7,067` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`821` 组（`736` 首词索引 + `85` 通配）**，对官方 `zh-CN.json` 全部 `7,418` 条中文持续保持 **0 误改**。
-- **精简包体与测试验收**：重打包 `app.asar.ready` 体积 **`11,288,863` 字节（`10.77 MiB`）**（SHA-256：`6f9e6c9d64048d78cf6edfe68c66d2cc9d2f248bce48d08c0b5518efee603b4f`，`212/212` `dist/*.js` + `378/378` unpacked 精确对齐），全工程 **94/94 组 TDD 测试套件 100% ALL GREEN**。
+- **版本元数据与预制包同步**：同步更新 `package.json`、`extracted/package.json`、`localize.js`（`CURRENT_VERSION` / `RELEASE_VERSION`）与控制中心 `index.html` 至 `2.43.1`；静态词典保持 **`7,171` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`845` 组（`757` 首词索引 + `88` 通配）**，对官方 `zh-CN.json` 全部 `7,418` 条中文持续保持 **0 误改**。
+- **精简包体与测试验收**：重打包个人瘦身版 `app.asar.ready` 约 **`11.39 MiB`**（`212/212` `dist/*.js` + `378/378` unpacked 精确对齐，完整保留个人中文润色、界面全角间隔号 ` · `、`text-autospace` 排版增强与用户消息气泡 KaTeX 离线公式渲染），全工程 **`98/98` 组 TDD 测试套件 100% ALL GREEN**。
 
 ---
 
@@ -24,27 +24,27 @@
 ### 1. 官方 v2.43.0 拆包核验与主进程架构同步
 - **官方 `enable-i18n` 进展核验**：实测拆包官方 `v2.43.0` `language_server.exe` 内嵌前端与 `app.asar`，官方内置 `i18n/zh-CN.json` 覆盖率提升至 **`97.90%`**（`7,418 / 7,577` 条含中文），但 `enable-i18n` 仍处于服务端 Mendel 灰度阶段，默认用户升级后仍显示英文界面。
 - **全量主进程与解包一致同步（PR #194 `@mojingjing-git`）**：完整同步官方 `v2.43.0` `app.asar` 全部 **`1,204`** 个条目（`826` 个打包文件含 `212/212` `dist/*.js`，新增 `dist/computer/hubWindowSpace.js` 支持 Foreground Side-by-Side Stage Mode；`378/378` `app.asar.unpacked` 文件精确对齐；`extracted/node_modules/` 零 CRLF 漂移）；Electron Fuses 保持 `101100011` 安全放行，`localize.js` 全量主进程补丁 **0 跳过**。
-- **原生上下文菜单与剪贴板授权弹窗汉化（PR #195 `@renayorha`）**：在 `localize.js` 的 `contextMenuCommandLabels` 补齐 4 项 Command-ID 上下文菜单（`feedback-good`、`feedback-bad`、`holiday-hat-hide-menu-item`、`open-in-new-tab`），并新增 `dist/webviewBrowser.js` `promptClipboardRead` 剪贴板访问确认弹窗本地化（保留 `origin`、`defaultId: 1`、`cancelId: 1` 与 `noLink: true`）。
+- **原生上下文菜单与剪贴板授权弹窗汉化（PR #195 `@renayorha`）**：在 `localize.js` 的 `contextMenuCommandLabels` 补齐 4 项 Command-ID 上下文菜单（`feedback-good`、`feedback-bad`、`holiday-hat-hide-menu-item`、`open-in-new-tab`），并新增 `dist/webviewBrowser.js` `promptClipboardRead` 剪贴板访问确认弹窗本地化（保留 `origin`、`defaultId: 1`、`cancelId: 1` 与 `noLink: true`，个人分支统一文案为“请求读取你的剪贴板”）。
 - **Windows 批处理原包拦截与保存提醒修复（PR #199 `@zzj2004`）**：在 `一键更新汉化.bat` 的预检与安装阶段新增 `Test-LocalizedAsar` 汉化标记核验（发现误放的官方原版包时返回退出码 `23` 并跳转 `:LEGACY_NOT_LOCALIZED`），同时修复安装/还原流程中被截断的关闭前保存提醒。
 
-### 2. Web UI v2.43.0 全量覆盖、4 类半译修复与 7 项媒体 `aria-label` 陷阱清零
-- **社区 PR 协同整合与 32 条审计增量补齐（+180 净增零重复静态词条、+6 组动态规则桶）**：
-  - **PR #194（`@mojingjing-git`）**：合入 20 条配额方案、自定义工作区创建与远程对等端词条（统一采用官方 `zh-CN.json` 对齐口径并保持「账户」术语规范）。
-  - **PR #195（`@renayorha`）**：合入 122 条净增词条，覆盖媒体/PDF 控件、自定义扩展市场、原生记忆（`Memory` / `Saved memories`）、本机桥接（Local Machine Bridge / 配对设备）、回复语言（`Response Language`）、通知角标（`Notification badge`）、节日帽（`Hide holiday hat`）、新版设置导入弹窗（含 `Prompts -> 提示词`）与远程计算机权限，并精修 `Manage your plan, model quota, and credits.` 为 `管理您的订阅方案、模型配额和 AI 点数。`、将 `bundle-detail` 统一敬称为 `由您的组织管理`；升级 `Cost summary:` 保留 `$0.020` / `1.2K/42` 精度，扩展设置搜索中文关键词映射。
-  - **PR #196（`@Violet-Evergarden1041`）**：合入 6 条媒体/记忆/账户连接静态词条与 8 组动态规则（`<field> color picker`、`Open image/video preview N of M`、`View video attachment N`、`Delete side question: <title>` -> `删除分支问题：<title>`、`Authenticated as <user>`）；对 `<name> has not synced yet...` 保留 DOM 作用域 `[data-testid="marketplace-unsynced"]` 隔离（避免全局通配误伤）并对齐官方 `zh-CN.json` 译文。
+### 2. Web UI v2.43.0 全量覆盖、4 类半译修复、7 项媒体 `aria-label` 陷阱清零与个人润色融合
+- **社区 PR 协同整合、32 条审计增量与个人润色统一（全库 `7,171` 零重复静态词条、`845` 组动态规则）**：
+  - **PR #194（`@mojingjing-git`）**：合入配额方案、自定义工作区创建与远程对等端词条，并按个人分支规范统一为“你 / 账号 / 方案”。
+  - **PR #195（`@renayorha`）**：合入 122 条净增词条，覆盖媒体/PDF 控件、自定义扩展市场、原生记忆（`Memory` / `Saved memories`）、本机桥接（Local Machine Bridge / 配对设备）、回复语言（`Response Language`）、通知角标（`Notification badge`）、节日帽（`Hide holiday hat`）、新版设置导入弹窗（含 `Prompts -> 提示词`）与远程计算机权限；升级 `Cost summary:` 保留 `$0.020` / `1.2K/42` 精度，扩展设置搜索中文关键词映射。
+  - **PR #196（`@Violet-Evergarden1041`）**：合入媒体/记忆/账号连接静态词条与动态规则（`<field> color picker`、`Open image/video preview N of M`、`View video attachment N`、`Delete side question: <title>` 个人分支统一为“删除侧边提问：”并增加空标题与混排保护、`Authenticated as <user>`）；对 `<name> has not synced yet...` 保留 DOM 作用域 `[data-testid="marketplace-unsynced"]` 隔离。
   - **PR #198（`@zzj2004`）**：新增 `context-provider-hover-card-{link,title,description}` 用户内容保护（保持 `context-provider-hover-card-copy` 正常汉化），并将 `Red` / `Amber` / `Subtle` 严格限定于 `sidebar-notification-badge-color-setting-row` 切换按钮组内。
-  - **v2.43.0 审计增量（+32 词条）**：补齐 20 条 `v2.43.0` 静态界面词条（`Authorize`、`Beta`、`Summary`、`Archive Cloud Conversation`、`Daily Limit Remaining`、`Custom Language`、`Add marketplace`、`Failed to load video/audio`、`Remote Execution/Project/Agents/Permissions/Conversations`、`New Custom Workspace` 等）与 12 条重写后的「开始之前（`Before you get started`）」首次启动引导弹窗完整文案（兼容弯/直撇号）。
+  - **v2.43.0 审计增量（+32 词条）与个人润色收口**：补齐 20 条 `v2.43.0` 静态界面词条与 12 条重写后的“开始之前（`Before you get started`）”首次启动引导弹窗完整文案（均已按个人分支规范统一为“你 / 账号 / 禁用 / 超额使用 / …… / 大陆弯引号 / 全角括号”），保留客户端界面全角间隔号 ` · ` 两侧半角空格以增强视觉区分度，加固打包紧凑态正则与千分位插件计数兼容，并将 2 条历史 Disabled 语义“停用”词条同步统一为“管理员已关闭”与“已被禁用该服务”。
 - **根治 4 类半译碰撞与 7 项媒体 `aria-label` 动词回退陷阱**：
   - 修复 `Managed by the Memory plugin. Disable the plugin to turn off or switch to built-in Memory.` 及任意多句 `Managed by X. Y.` 被通用规则半译截断的问题；
   - 修复 `Connecting to your cloud conversations...`/`…` 与 `Connecting to terminal...` 被主机名正则误伤的问题；
   - 修复两条 `Could not apply the selected permissions: ...`（远程计算机权限/组织权限策略不可用）及自定义远程主机权限不可用的半译问题；
-  - 在 `translateAriaActionLabel` 中前置精确词典与 `ARIA_EXACT_MEDIA_LABELS` 查找，根治 `Pause/Play/Mute/Unmute video/audio` 与 `Toggle loop` 被通用动词回退误拼成「暂停 video」的陷阱；
-  - 补齐 `Select workspace, current: ` 动态对齐及 `Imported N items.`、`Loaded (image|video|audio) from ...`、`Click to load ...`、`Playback speed ...`、`Subagent: ...`、5 类限流刷新时长模板（含 `less than a minute`）、`Import from <app>` 防误伤守卫、`Authorize in <app>`、`Stop all N items`、`View [all] N comments`、`Comment on <title>. Open` 等全新动态模板。
+  - 在 `translateAriaActionLabel` 中前置精确词典与 `ARIA_EXACT_MEDIA_LABELS` 查找，根治 `Pause/Play/Mute/Unmute video/audio` 与 `Toggle loop` 被通用动词回退误拼成“暂停 video”的陷阱；
+  - 补齐 `Select workspace, current: ` 动态对齐及 `Imported N items.`、`Loaded (image|video|audio) from ...`、`Click to load ...`、`Playback speed ...`、`Subagent: ...`、5 类限流刷新时长模板（含 `less than a minute`）、`Import from <app>` 防误伤守卫、`Authorize in <app>`、`Stop all N items`、`View [all] N comments`、`Comment on <title>. Open` 等全新动态模板（同步保护用户产物标题空格并兼容打包紧凑态）。
 
 ### 3. P0 & P1 DOM 用户内容护盾加固与全量验收
 - **P0 深度容器护盾（`PROTECTED_CONTENT_CONTAINER_TESTIDS`，不限嵌套深度）**：新增 `csv-scroll-viewport`（完整保护 CSV/TSV 表头与单元格及其 `title`，同级筛选栏保持汉化）、`pdf-text-layer`（保护 PDF.js 可选文本层，同级工具栏保持汉化）、`inline-artifact-comment-quote` 与 `inline-artifact-comment-body`（保护评论引用与正文，同时在 `.group/user-input-step` 内外精准放行 `inline-artifact-comment-header` 与 `inline-artifact-comment-view-all`），并将 `running-subagent-title` 纳入保护。
 - **P1 作用域护盾**：精准保护 `inline-artifact-comment-header` 内嵌产物标题（保留外层 `评论于` / `打开` 与 `title`/`aria-label` 汉化）、`settings-fullscreen-breadcrumbs` 中 `Projects`/`Workspace` 下的用户项目/工作区名（放行 `Unknown Project`/`Unknown Workspace` 与普通设置路径）、`mcp-app-context-group-pill` / `mcp-app-context-group-item` 正文与浮层标题（放行移除按钮 `aria-label`）、自定义 `marketplace-*`（预览/管理行/切换器保护自定义名称，放行内置 `All marketplaces`/`Built-in marketplace`）、`run-command-target-badge` 内层环境名（保留外层 `title="环境：..."`）以及 `inline-audio-player` / `inline-video-player` 的文件名、字幕与 `<video aria-label>`（放行 `Generated media` 与播控按钮）。
-- **全量打包与验收**：静态词典扩充至 **`7,067` 键（`+180` 净增、`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`821` 组（`736` 首词索引 + `85` 通配）**，官方 `zh-CN.json` 全部 `7,418` 条中文消息 **0 误改**，瘦身规格 `app.asar.ready` 体积 **`11,288,863` 字节（`10.77 MiB`）**（SHA-256：`0c76f60e9f4c237fe500024a6e91b2b664a15b08cf3f7ab7db9e1dd0ce31ac8a`，`212/212` `dist/*.js` + `378/378` unpacked 精确对齐），新增 `tests/ticket-76-v2430-features.test.js` 与 `tests/v243-preview-retry-copy.test.js`，全工程 **94/94 组 TDD 测试套件 100% ALL GREEN**。
+- **全量打包与验收**：静态词典扩充至 **`7,171` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`845` 组（`757` 首词索引 + `88` 通配）**，官方 `zh-CN.json` 全部 `7,418` 条中文消息 **0 误改**，个人瘦身版 `app.asar.ready` 约 **`11.39 MiB`**（`212/212` `dist/*.js` + `378/378` unpacked 精确对齐，含用户消息气泡 KaTeX 离线公式渲染与 `text-autospace` 增强），新增 `tests/ticket-76-v2430-features.test.js` 与 `tests/v243-preview-retry-copy.test.js`，全工程 **`98/98` 组 TDD 测试套件 100% ALL GREEN**。
 
 ---
 
@@ -57,15 +57,19 @@
 
 ### 2. Web UI v2.42.0 全量新增界面覆盖、半译碰撞清零与 9 项新用户内容护盾
 - **覆盖 v2.42.0 全部新增功能（+144 净增零重复词条、+7 组首词分桶动态规则）**：全面补齐计算机操作状态（`Using computer · ...` 与浏览器组织策略提示）、远程控制配对（10 位配对码、二维码链接、过期倒计时与取消配对）、原生音频语音听写与网络/TLS/配额错误提示、插件组合包与自动更新状态、Chrome Cookie 导入单节点扩展形态、暂停环境媒体/PDF/工作区恢复、Token 费用摘要浮层（`Input`/`Output`/`Cache` / `Turn` / `Tot`）、新沙盒 Fork 及显示语言设置文案；同步修复 `Updated N plugins/sites`、`Add bundle installs N plugins`、`Added plugins sync...`、`Retry loading media` 与 `Imported N cookies from Chrome.` 5 类半译碰撞。
-- **新增 9 项 v2.42.0 用户内容护盾与 4 项 Markdown 控件放行**：在 `V241_USER_CONTENT_TESTIDS` 中纳入 `computer-app-policy-path`、`permission-upload-file-{label,path,stem,tail}`、`configure-branches-folder-label`、`compact-media-caption`、`rc-pairing-code` 与 `custom-mcp-server-url-readonly`，防止本地路径、上传文件名、分支目录、媒体标题、配对码与 MCP URL 被误译；在 `MARKDOWN_CARVED_OUT_TESTIDS` 中精准放行 `chat-automation-card-{enable,open}` 与 `webview-picked-element-{add-to-chat,comment}`，并扩展 `translateAriaActionLabel` 支持自动化详情、关闭/更新/取消配对等无障碍动词。
+- **新增 9 项 v2.42.0 用户内容护盾与 4 项 Markdown 控件放行**：在 `V241_PROTECTED_USER_TESTIDS` 中纳入 `computer-app-policy-path`、`permission-upload-file-{label,path,stem,tail}`、`configure-branches-folder-label`、`compact-media-caption`、`rc-pairing-code` 与 `custom-mcp-server-url-readonly`，防止本地路径、上传文件名、分支目录、媒体标题、配对码与 MCP URL 被误译；在 `MARKDOWN_CARVED_OUT_TESTIDS` 中精准放行 `chat-automation-card-{enable,open}` 与 `webview-picked-element-{add-to-chat,comment}`，并扩展 `translateAriaActionLabel` 支持自动化详情、关闭/更新/取消配对等无障碍动词。
 - **官方 `zh-CN.json` 7,003 条中文零误改**：对官方 `v2.42.0` `zh-CN.json` 全部 `7,003` 条中文消息全量实测 **0 误改**，并覆盖 `203/308` 条官方未译完英文残留。
 
 ### 3. 整合社区高质量安全与体验 PR（PR #183、PR #186、PR #187、PR #192）
 - **内置简中复测指南（PR #183 `@jchen0102`）**：新增 `docs/native-zh-cn-verification.md` 及双语 README 索引，提供同窗口语言核对与离线 `zh-CN.json` 兼容性复测脚本。
 - **自动恢复同版官方原包防误判（PR #186 `@zzj2004`）**：在 `auto-restore.js` 候选筛选、手动/云端预检与暂存替换前统一复用 `isLocalizedAsar` 核验汉化标记，避免误放的同版本官方原包遮蔽有效缓存或误报 `RESTORED`（+4 组回归用例）。
 - **代码区空属性保护、WSL 发行版原名与无障碍标签补全（PR #187 `@zzj2004`）**：以 `hasCodeMarker()` 修复 `data-code=""` 空值属性穿透；保护 `Connect to WSL` 子菜单中本机发行版原名不被误译；修复无标题 `Open image 2 of 4, 3 more` 媒体解析；为 5 个原生 HTML 独立页补齐 `<html lang="zh-CN">` 并汉化通行密钥二维码 `aria-label`。
-- **自动化日期、Command-ID 原生菜单与用户命名/诊断隔离（PR #192 `@renayorha` + 收尾加固）**：在 `main.js` 将 3 处启动错误弹窗正文仅在展示层汉化（保留英文 `err.message` 与控制台输出）；将 `ipcHandlers.js` 上下文菜单升级为 Command-ID 精准映射以保护 `group-`/`project-` 用户自命名项；补全自动化闰年/时区日期、ICU `\u202f` 窄空格时间、直/弯引号条款、`Web search prioritized` 多级域名与同屏「本地权限」统一，并在 `.gitattributes` 增加 `extracted/** -text` 防止 Windows `autocrlf` 引发包体漂移。
-- **全量打包与验收**：词典更新至 **`6,887` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`815` 组（`730` 首词索引 + `85` 通配）**，官方 `zh-CN.json` 7,003 条中文 **0 误改**，瘦身规格 `app.asar.ready` 体积 **`10,748,443` 字节（`10.25 MiB`）**（`211/211` `dist/*.js` + `378/378` unpacked 精确对齐），全工程 **92/92 组 TDD 测试套件 100% ALL GREEN**。
+- **自动化日期、Command-ID 原生菜单与用户命名/诊断隔离（PR #192 `@renayorha` + 收尾加固）**：在 `main.js` 将 3 处启动错误弹窗正文仅在展示层汉化（保留英文 `err.message` 与控制台输出）；将 `ipcHandlers.js` 上下文菜单升级为 Command-ID 精准映射以保护 `group-`/`project-` 用户自命名项；补全自动化闰年/时区日期、ICU `\u202f` 窄空格时间、直/弯引号条款、`Web search prioritized` 多级域名与同屏“本地权限”统一，并在 `.gitattributes` 增加 `extracted/** -text` 防止 Windows `autocrlf` 引发包体漂移。
+- **全量打包与验收**：基于上游 `v2.42.0` 叠合个人润色、排版增强与专项补漏后，词典更新至 **`6,971` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`837` 组（`749` 首词索引 + `88` 通配）**，官方 `zh-CN.json` 7,003 条中文 **0 误改**，个人瘦身版 `app.asar.ready` 体积 **`11,018,873` 字节（`10.51 MiB`）**（`211/211` `dist/*.js` + `378/378` unpacked 精确对齐），全工程 **95/95 组 TDD 测试套件 100% ALL GREEN**。
+
+### 4. 个人润色与排版增强融合（`personal/zh-polish`）
+- **新增 144 条词典与 7 组动态规则全量个人化润色**：全面对齐个人中文规范，将上游 `v2.42.0` 新增的“您 / 账户 / 停用 / 单省略号 … / 快捷键半角括号 / 直单引号”统一润色为“你 / 账号 / 禁用 / 标准中文六点省略号 …… / 中文全角括号（） / 大陆弯引号“””，将标头禁用字符提示重构为清晰无括号误触的中文表述，并将 `Using computer` 计时规则接入 `formatActionDurationCn` 支持 `1m 12s` 等复合时长与打包态无空格间隔号（`正在使用电脑·Chrome·思考中（1分12秒）……`）。
+- **代码区空属性防穿透加固与完整保留全部个人特性**：同步在 `USER_UI_FORBIDDEN_ANCESTORS` 中纳入 `[data-code], [data-line], [data-line-number]`，确保用户气泡评论、审批继续前缀与媒体占位放行同样严格服从 PR #187 的空属性代码区保护；三方合入 `Updated` 组合规则与个人多动词时间戳翻译规则，完整保留 `v2.41.2` 及之前全部个人润色、打包期自动去空格、8 处内联 HTML `text-autospace` 增强与 95 组回归测试守卫。
 
 ---
 
@@ -83,7 +87,11 @@
 ### 3. macOS 免改包防误杀与可选原生一键中文启动器（PR #179 & PR #180 `@jchen0102`）
 - **汉化失败保留官方运行中会话（PR #179）**：重构 `src/macos-launch.js` 四态生命周期，当 `--launch-signed` 发生超时、注入异常或管道断连且官方进程仍存活时，不再发送 `SIGTERM`/`SIGKILL` 强杀用户会话，改为清晰提示以英文继续运行并彻底清理管道、监听器和定时器资源（同步修复 `child.once('error')` 与 `connectPipe.close()` 监听器残留）。
 - **可选 macOS 原生一键中文启动器 `Antigravity 中文版.app`（PR #180）**：新增零侵入可选目录 `macos-launcher/`（`./macos-launcher/build.sh --install` 构建），直接复用主仓 `src/` 词典与匿名管道引擎（零 TCP 端口、双校验 Google `EQHXZ8M8AV` `codesign` 与 `spctl`、`getpgid`/`ESRCH` 存活核验与 `terminate()` 优雅切换），不影响 Windows/Linux 与 `default.zip` 发版流程；新增 `tests/macos-native-launcher.test.js`。
-- **全量打包与验收**：词典更新至 **`6,742` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`808` 组（`724` 首词索引 + `84` 通配）**，官方 `zh-CN.json` 6,299 条中文 **0 误改**，瘦身规格 `app.asar.ready` 体积 **`10,060,730` 字节（`9.59 MiB`）**（`202/202` `dist/*.js` + `378/378` unpacked 对齐），全工程 **92/92 组 TDD 测试套件 100% ALL GREEN**。
+- **全量打包与验收**：基于上游 `v2.41.2` 叠合个人润色、排版增强与专项补漏后，词典更新至 **`6,827` 键（`0` 重复、`0` 大小写冲突）**，`coreWords` **`118` 词**，`DYNAMIC_RULES` **`829` 组（`742` 首词索引 + `87` 通配）**，官方 `zh-CN.json` 6,299 条中文 **0 误改**，个人瘦身版 `app.asar.ready` 体积 **`10,349,801` 字节（`9.87 MiB`）**（`202/202` `dist/*.js` + `378/378` unpacked 对齐），全工程 **95/95 组 TDD 测试套件 100% ALL GREEN**。
+
+### 4. 个人润色与排版增强融合（`personal/zh-polish`）
+- **新增词条口径与打包态排版对齐**：将上游 `v2.41.2` / PR #176 新增的自动化缺项 `account connection` 统一为“账号连接”，企业遥测说明统一为“已禁用遥测 / 你的提示词”，`worked-for-collapsible` 接入 `formatActionDurationCn`（秒级组合自然输出“总耗时 2 分 47 秒” / 打包态“总耗时2分47秒”），并为 `computer-live-final-open-app` 的 `title` 属性与侧栏 `project-header-machine`（`· This computer` -> 打包态无空格 `·本机`）同步套用打包期紧贴排版。
+- **零开销保留设置页 24.7x 提速与个人气泡放行**：将用户消息气泡内的官方评论胶囊（`Commented on:` / `1 Comment`）、审批继续前缀（`Proceeded with`）及媒体占位放行按 `ctx.protectedAnchor` 条件接入 `shouldSkipElementInSyncPass`，在完整保留上游 O(1) 祖先位图剪枝提速的同时守护全部个人专项补漏（步骤摘要产物组合、24 小时制自动化触发时间、`research` 等内置子智能体标签、后台任务与超时通知、上下文压缩/重试/浏览器/语音与工具组实时计时及文件名产物标题原样保留）。
 
 ---
 

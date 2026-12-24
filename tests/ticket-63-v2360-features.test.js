@@ -73,7 +73,7 @@ const staticChecks = [
   ['Fork in Current Folder', '在当前文件夹中派生'],
   ['Fork in New Git Worktree', '在新的 Git 工作树中派生'],
   ['Creates a git worktree of this repository, with a working copy of its own.', '创建此仓库的 Git 工作树，并拥有独立的工作副本。'],
-  ['Creating git worktree for the forked conversation...', '正在为派生的对话创建 Git 工作树...'],
+  ['Creating git worktree for the forked conversation...', '正在为派生的对话创建 Git 工作树……'],
   ['Paste .env entries', '粘贴 .env 条目'],
   ['Parse .env', '解析 .env'],
   ['Network secrets', '网络密钥'],
@@ -93,7 +93,7 @@ const staticChecks = [
   ['Available licenses', '可用许可证'],
   ['Auto-assignment not configured', '未配置自动分配'],
   ['Get started with Remote Control', '开始使用远程控制'],
-  ['Loading Remote Control QR code…', '正在加载远程控制二维码…'],
+  ['Loading Remote Control QR code…', '正在加载远程控制二维码……'],
   ['Are you sure you want to delete this handler?', '确定要删除此处理程序吗？'],
   ['Untrusted sidecar', '不受信任的 Sidecar'],
   ['Don\'t enter corp passwords', '请勿输入企业密码'],
@@ -112,10 +112,10 @@ const staticChecks = [
   ['Hide from Sidebar', '从侧边栏隐藏'],
   ['Configuration saved.', '配置已保存。'],
   ['Add your API key or configuration to use this plugin.', '添加你的 API 密钥或配置以使用此插件。'],
-  ['Filter agents…', '筛选智能体…'],
-  ['Searching messages…', '正在搜索消息…'],
-  ['Resuming environment…', '正在恢复环境…'],
-  ['Waiting for you to finish signing in…', '正在等待你完成登录…'],
+  ['Filter agents…', '筛选智能体……'],
+  ['Searching messages…', '正在搜索消息……'],
+  ['Resuming environment…', '正在恢复环境……'],
+  ['Waiting for you to finish signing in…', '正在等待你完成登录……'],
   ['Value is required.', '值不能为空。'],
   ['Key is required.', '键名不能为空。'],
   ['Key can only use letters, numbers, and underscores, and cannot start with a number or $.', '键名只能包含字母、数字和下划线，且不能以数字或 $ 开头。'],
@@ -144,8 +144,8 @@ const dynamicChecks = [
   ['Add network secret: MESHY_API_KEY', '添加网络密钥：MESHY_API_KEY'],
   ['Please fill in all required fields: API Key, URL', '请填写所有必填字段：API Key, URL'],
   ['Environment variable "PATH" is reserved by the system and cannot be used. Choose a different key.', '环境变量“PATH”为系统保留名称，无法使用，请换一个键名。'],
-  ['Environment variable "TOKEN" is already used by a Network Secret ("Demo") in this scope. Choose a different name or delete the existing credential.', '环境变量“TOKEN”在当前作用域内已被 网络密钥 ("Demo") 占用，请换一个名称，或删除现有凭证。'],
-  ['Environment variable "TOKEN" is already used by another credential in this scope. Choose a different name or update the existing credential.', '环境变量“TOKEN”在当前作用域内已被 其他凭证 占用，请换一个名称，或更新现有凭证。'],
+  ['Environment variable "TOKEN" is already used by a Network Secret ("Demo") in this scope. Choose a different name or delete the existing credential.', '环境变量“TOKEN”在当前作用域内已被 网络密钥 ("Demo") 占用，请换一个名称，或删除现有凭据。'],
+  ['Environment variable "TOKEN" is already used by another credential in this scope. Choose a different name or update the existing credential.', '环境变量“TOKEN”在当前作用域内已被 其他凭据 占用，请换一个名称，或更新现有凭据。'],
   ['3 agents are working quietly in the background. Anything that needs your input will show up here.', '3 个智能体正在后台静默运行。任何需要你确认的内容都会显示在这里。'],
   ['1 agent is working quietly in the background. Anything that needs your input will show up here.', '1 个智能体正在后台静默运行。任何需要你确认的内容都会显示在这里。'],
   ['Looks good on plan.md — go ahead and proceed.', '关于“plan.md”的内容没有问题 — 请继续执行。'],
@@ -174,7 +174,7 @@ const dynamicChecks = [
   ['Error toggling MCP server: timeout', '切换 MCP 服务器出错：timeout'],
   ['This deletes 2 call recordings (4.5 MB) from your machine. You can\'t undo this.', '此操作将从你的设备中删除 2 条通话录音（4.5 MB），且无法撤销。'],
   ['This deletes 2 call recordings (4.5 MB) and cannot be undone.', '此操作将删除 2 条通话录音（4.5 MB），且无法撤销。'],
-  ['Secret for a new GitHub account', '新 GitHub 账户的密钥'],
+  ['Secret for a new GitHub account', '新 GitHub 账号的密钥'],
   ['New secret for user@example.com', '新建密钥：user@example.com'],
   ['Secret for GitHub', '密钥：GitHub'],
   ['More for my-plugin', '更多操作：my-plugin'],
@@ -214,35 +214,35 @@ const dynamicChecks = [
   ['failed to load image', '图片加载失败'],
   [
     'You have hit your weekly limit, it refreshes in 3 days, 13 hours. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier.',
-    '您已达到每周限额，将在 3 天 13 小时后刷新。若您使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高套餐。',
+    '你已达到每周限额，将在 3 天 13 小时后刷新。若你使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高方案。',
   ],
   [
     'You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 3 days, 13 hours.',
-    '您已达到每周限额，当前不适用 5 小时限额。您的每周限额将在 3 天 13 小时后完全刷新。',
+    '你已达到每周限额，当前不适用 5 小时限额。你的每周限额将在 3 天 13 小时后完全刷新。',
   ],
   [
     'You have hit your 5-hour limit, it refreshes in 4 hours, 30 minutes.',
-    '您已达到 5 小时限额，将在 4 小时 30 分钟后刷新。',
+    '你已达到 5 小时限额，将在 4 小时 30 分钟后刷新。',
   ],
   [
     'You have hit your 5-hour limit, it refreshes in < 1 minute.',
-    '您已达到 5 小时限额，将在不到 1 分钟后刷新。',
+    '你已达到 5 小时限额，将在不到 1 分钟后刷新。',
   ],
   [
     'You have hit your 5-hour limit, it refreshes in 4 hours, 30 minutes',
-    '您已达到 5 小时限额，将在 4 小时 30 分钟后刷新。',
+    '你已达到 5 小时限额，将在 4 小时 30 分钟后刷新。',
   ],
   [
     'You have used some of your weekly limit, it will fully refresh in 4 days, 12 hours.',
-    '您已使用了部分每周限额。它将在以下时间后完全刷新：4 天 12 小时',
+    '你已使用了部分每周限额。它将在以下时间后完全刷新：4 天 12 小时',
   ],
   [
     'Your weekly limit will fully refresh in 1 day, 2 hours.',
-    '您的每周限额将在 1 天 2 小时后完全刷新。',
+    '你的每周限额将在 1 天 2 小时后完全刷新。',
   ],
   [
     'If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier.',
-    '若您使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高套餐。',
+    '若你使用受支持的付费方案，在此期间可使用 AI 点数或升级至更高方案。',
   ],
 ];
 
@@ -496,10 +496,10 @@ check(
   preloadJs.includes('在新的 Git 工作树中派生') &&
     preloadJs.includes('组织预付钱包余额已耗尽') &&
     preloadJs.includes('加载实例失败：') &&
-    preloadJs.includes('您已达到') &&
+    preloadJs.includes('你已达到') &&
     wizardPreloadJs.includes('在新的 Git 工作树中派生') &&
     wizardPreloadJs.includes('加载实例失败：') &&
-    wizardPreloadJs.includes('您已达到'),
+    wizardPreloadJs.includes('你已达到'),
   true
 );
 
