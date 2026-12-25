@@ -11,6 +11,9 @@ Google Antigravity 深度中文汉化、排版增强与高频漏译补齐分支�
 [![Node Runtime](https://img.shields.io/badge/Node.js-%3E%3D%2018.18.0-informational)](https://nodejs.org/)
 [![license](https://img.shields.io/github/license/Speechlessmanbilibili/Antigravity-Chinese-Localization)](LICENSE)
 
+> [!IMPORTANT]
+> **项目迁移提示**：Google Antigravity 已于 2026 年 12 月 25 日正式全量推送原生简体中文界面，上游社区仓库也已停止新版本翻译适配并将于 2026 年 12 月 31 日归档。本分支不再继续维护庞大的英译中前端词典，个人后续的**现代中文排版增强（`text-autospace` 与上下文标点挤压）、官方中文 UI 去手动中西文空格、用户消息气泡离线 KaTeX 公式渲染与 Electron 主进程原生层汉化**已整体迁移至全新独立仓库：**[`Speechlessmanbilibili/Antigravity-ZH-Enhancer`](https://github.com/Speechlessmanbilibili/Antigravity-ZH-Enhancer)**，欢迎移步使用。
+
 本仓库（`personal/zh-polish` 分支）由 **[`Speechlessmanbilibili`](https://github.com/Speechlessmanbilibili/Antigravity-Chinese-Localization)** 维护，基于上游开源社区项目 **[`antigravity-cn-community/Antigravity-Chinese-Localization`](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization)** 持续同步，面向 **Google Antigravity v2.43.1+** 提供个人向的中文润色、现代中文排版增强与高频界面漏译补齐：
 
 - **全链路深度覆盖**：`7,171` 条零重复词典 + `845` 组首词分桶动态规则（`757` 首词索引 + `88` 通配）+ 原生主进程补丁，完整适配 `v2.43.0` 重写版首次启动引导页、原生记忆、回复语言、通知角标配色、自定义扩展市场、本机桥接与配对设备、媒体/CSV/PDF 查看器、剪贴板权限弹窗、计算机操作、远程控制配对、原生音频听写、插件组合包自动更新、Token 费用摘要、`Add to Chat` 划词引用、MCP 商店组织白名单徽章及 `Settings Search` 中文联想；同步兼容官方 `chrome.i18n`（`enable-i18n`）`7,418` 条中文零误改共存。
